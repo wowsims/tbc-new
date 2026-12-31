@@ -11,7 +11,7 @@ func (mage *Mage) registerFireballSpell() {
 	fireballTick := fireballRank.Periodic.(shared.SpellDataPeriodic)
 
 	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: fireballRank.SpellID},
+		SpellID:        fireballRank.SpellID,
 		SpellSchool:    fireballRank.SpellSchool,
 		DefenseType:    fireballRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -30,19 +30,7 @@ func (mage *Mage) registerFireballSpell() {
 			},
 		},
 
-		Dot: core.DotConfig{
-			Aura: core.Aura{
-				Label: "FireballDoT",
-			},
-			NumberOfTicks: fireballTick.NumberOfTicks,
-			TickLength:    fireballTick.TickLength,
-			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.Snapshot(target, fireballTick.Tick)
-			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
-		},
+		Dot: fireballTick.DotConfig(core.Aura{Label: "FireballDoT"}),
 
 		DamageMultiplier: 1,
 		BonusCoefficient: fireballRank.Direct.BonusCoefficient(),

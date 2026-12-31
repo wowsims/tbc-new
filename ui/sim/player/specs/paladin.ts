@@ -1,133 +1,37 @@
 import { Class, Spec } from '@generated/proto/common';
 
-import { getSpecSitePath, LaunchStatus, Phase } from '../../constants/other';
-import { IconSize } from '../player_class';
-import { PlayerSpec, SimStatus } from '../player_spec';
+import { getSpecSitePath, LaunchStatus } from '../../constants/other';
+import { definePlayerSpec } from '../player_spec';
 
-export class HolyPaladin extends PlayerSpec<Spec.SpecHolyPaladin> {
-	static specIndex = 0;
-	static specID = Spec.SpecHolyPaladin as Spec.SpecHolyPaladin;
-	static classID = Class.ClassPaladin as Class.ClassPaladin;
-	static friendlyName = 'Holy';
-	static simLink = getSpecSitePath('paladin', 'holy');
+export const HolyPaladin = definePlayerSpec<Spec.SpecHolyPaladin>({
+	specIndex: 0,
+	specID: Spec.SpecHolyPaladin,
+	classID: Class.ClassPaladin,
+	friendlyName: 'Holy',
+	simLink: getSpecSitePath('paladin', 'holy'),
+	status: LaunchStatus.GearPlanner,
+	icon: 'spell_holy_holybolt',
+	isHealingSpec: true,
+});
 
-	static isTankSpec = false;
-	static isHealingSpec = true;
-	static isRangedDpsSpec = false;
-	static isMeleeDpsSpec = false;
+export const ProtectionPaladin = definePlayerSpec<Spec.SpecProtectionPaladin>({
+	specIndex: 1,
+	specID: Spec.SpecProtectionPaladin,
+	classID: Class.ClassPaladin,
+	friendlyName: 'Protection',
+	simLink: getSpecSitePath('paladin', 'protection'),
+	status: LaunchStatus.Alpha,
+	icon: 'ability_paladin_shieldofthetemplar',
+	isTankSpec: true,
+});
 
-	static canDualWield = false;
-
-	static launch: SimStatus = {
-		phase: Phase.Phase3,
-		status: LaunchStatus.GearPlanner,
-	};
-
-	readonly specIndex = HolyPaladin.specIndex;
-	readonly specID = HolyPaladin.specID;
-	readonly classID = HolyPaladin.classID;
-	readonly friendlyName = HolyPaladin.friendlyName;
-	readonly simLink = HolyPaladin.simLink;
-
-	readonly isTankSpec = HolyPaladin.isTankSpec;
-	readonly isHealingSpec = HolyPaladin.isHealingSpec;
-	readonly isRangedDpsSpec = HolyPaladin.isRangedDpsSpec;
-	readonly isMeleeDpsSpec = HolyPaladin.isMeleeDpsSpec;
-
-	readonly canDualWield = HolyPaladin.canDualWield;
-
-	readonly launch = HolyPaladin.launch;
-
-	static getIcon = (size: IconSize): string => {
-		return `https://wow.zamimg.com/images/wow/icons/${size}/spell_holy_holybolt.jpg`;
-	};
-
-	getIcon = (size: IconSize): string => {
-		return HolyPaladin.getIcon(size);
-	};
-}
-
-export class ProtectionPaladin extends PlayerSpec<Spec.SpecProtectionPaladin> {
-	static specIndex = 1;
-	static specID = Spec.SpecProtectionPaladin as Spec.SpecProtectionPaladin;
-	static classID = Class.ClassPaladin as Class.ClassPaladin;
-	static friendlyName = 'Protection';
-	static simLink = getSpecSitePath('paladin', 'protection');
-
-	static isTankSpec = true;
-	static isHealingSpec = false;
-	static isRangedDpsSpec = false;
-	static isMeleeDpsSpec = false;
-
-	static canDualWield = false;
-
-	static launch: SimStatus = {
-		phase: Phase.Phase3,
-		status: LaunchStatus.Alpha,
-	};
-
-	readonly specIndex = ProtectionPaladin.specIndex;
-	readonly specID = ProtectionPaladin.specID;
-	readonly classID = ProtectionPaladin.classID;
-	readonly friendlyName = ProtectionPaladin.friendlyName;
-	readonly simLink = ProtectionPaladin.simLink;
-
-	readonly isTankSpec = ProtectionPaladin.isTankSpec;
-	readonly isHealingSpec = ProtectionPaladin.isHealingSpec;
-	readonly isRangedDpsSpec = ProtectionPaladin.isRangedDpsSpec;
-	readonly isMeleeDpsSpec = ProtectionPaladin.isMeleeDpsSpec;
-
-	readonly canDualWield = ProtectionPaladin.canDualWield;
-
-	readonly launch = ProtectionPaladin.launch;
-
-	static getIcon = (size: IconSize): string => {
-		return `https://wow.zamimg.com/images/wow/icons/${size}/ability_paladin_shieldofthetemplar.jpg`;
-	};
-
-	getIcon = (size: IconSize): string => {
-		return ProtectionPaladin.getIcon(size);
-	};
-}
-
-export class RetributionPaladin extends PlayerSpec<Spec.SpecRetributionPaladin> {
-	static specIndex = 2;
-	static specID = Spec.SpecRetributionPaladin as Spec.SpecRetributionPaladin;
-	static classID = Class.ClassPaladin as Class.ClassPaladin;
-	static friendlyName = 'Retribution';
-	static simLink = getSpecSitePath('paladin', 'retribution');
-
-	static isTankSpec = false;
-	static isHealingSpec = false;
-	static isRangedDpsSpec = false;
-	static isMeleeDpsSpec = true;
-	static canDualWield = false;
-
-	static launch: SimStatus = {
-		phase: Phase.Phase3,
-		status: LaunchStatus.Alpha,
-	};
-
-	readonly specIndex = RetributionPaladin.specIndex;
-	readonly specID = RetributionPaladin.specID;
-	readonly classID = RetributionPaladin.classID;
-	readonly friendlyName = RetributionPaladin.friendlyName;
-	readonly simLink = RetributionPaladin.simLink;
-
-	readonly isTankSpec = RetributionPaladin.isTankSpec;
-	readonly isHealingSpec = RetributionPaladin.isHealingSpec;
-	readonly isRangedDpsSpec = RetributionPaladin.isRangedDpsSpec;
-	readonly isMeleeDpsSpec = RetributionPaladin.isMeleeDpsSpec;
-
-	readonly canDualWield = RetributionPaladin.canDualWield;
-
-	readonly launch = RetributionPaladin.launch;
-
-	static getIcon = (size: IconSize): string => {
-		return `https://wow.zamimg.com/images/wow/icons/${size}/spell_holy_auraoflight.jpg`;
-	};
-
-	getIcon = (size: IconSize): string => {
-		return RetributionPaladin.getIcon(size);
-	};
-}
+export const RetributionPaladin = definePlayerSpec<Spec.SpecRetributionPaladin>({
+	specIndex: 2,
+	specID: Spec.SpecRetributionPaladin,
+	classID: Class.ClassPaladin,
+	friendlyName: 'Retribution',
+	simLink: getSpecSitePath('paladin', 'retribution'),
+	status: LaunchStatus.Alpha,
+	icon: 'spell_holy_auraoflight',
+	isMeleeDpsSpec: true,
+});

@@ -34,9 +34,7 @@ func TestOmenOfClarityNeedsAHit(t *testing.T) {
 		for range 1000 {
 			cat.OnSpellHitDealt(sim, cat.AutoAttacks.MHAuto(), &core.SpellResult{Target: cat.CurrentTarget, Outcome: tc.outcome, Damage: 1})
 		}
-		for end := sim.CurrentTime + core.SpellBatchWindow; sim.CurrentTime <= end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 2*core.SpellBatchWindow)
 		if got := cat.ClearcastingAura.IsActive(); got != tc.want {
 			t.Errorf("Clearcasting %v after 1000 white swings with outcome %v, want %v", got, tc.outcome, tc.want)
 		}

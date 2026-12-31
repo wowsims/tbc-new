@@ -9,36 +9,24 @@ import (
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
-	"github.com/wowsims/tbc/sim/core/simsignals"
 )
 
 const sunfuryBowID, serpentSpineLongbowID = 28772, 30105
 
 func rangedOnly(ranged int32) []*proto.ItemSpec {
-	items := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-	for i := range items {
-		items[i] = &proto.ItemSpec{}
-	}
+	items := core.EmptyItemSpecs()
 	items[proto.ItemSlot_ItemSlotRanged] = &proto.ItemSpec{Id: ranged}
 	return items
 }
 
 // A hunter that wears one ranged weapon and swaps to another one.
 func swappingHunter(worn, swapped int32, talents string, quiver proto.HunterOptions_QuiverBonus) (*core.Simulation, *Hunter) {
-	sim := core.NewSim(&proto.RaidSimRequest{
-		Raid: core.SinglePlayerRaidProto(&proto.Player{
-			Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, TalentsString: talents,
-			Spec: &proto.Player_Hunter{Hunter: &proto.Hunter{Options: &proto.Hunter_Options{ClassOptions: &proto.HunterOptions{
-				Ammo: proto.HunterOptions_AdamantiteStinger, QuiverBonus: quiver,
-			}}}},
-			Equipment:      &proto.EquipmentSpec{Items: rangedOnly(worn)},
-			EnableItemSwap: true, ItemSwap: &proto.ItemSwap{Items: rangedOnly(swapped)},
-			Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
-		}, nil, nil, nil),
-		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
-		SimOptions: &proto.SimOptions{Iterations: 1},
-	}, simsignals.CreateSignals())
-	return sim, sim.Raid.Parties[0].Players[0].(*Hunter)
+	return newHunterSim(rangedOnly(worn), rangedOnly(swapped), func(player *proto.Player) {
+		player.TalentsString = talents
+		player.Spec = &proto.Player_Hunter{Hunter: &proto.Hunter{Options: &proto.Hunter_Options{ClassOptions: &proto.HunterOptions{
+			Ammo: proto.HunterOptions_AdamantiteStinger, QuiverBonus: quiver,
+		}}}}
+	})
 }
 
 // Hawk Eye's 6 yards belong to the hunter, so every ranged weapon an item swap puts on has them.

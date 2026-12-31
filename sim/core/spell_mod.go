@@ -30,6 +30,9 @@ type SpellModConfig struct {
 	RemoveCustom      SpellModRemove
 	ResetCustom       SpellModOnReset
 	ShouldApplyToPets bool
+
+	// A hit or crit percent mod that is a rating's worth on the attacks it reaches.
+	FromRating bool
 }
 
 type SpellMod struct {
@@ -40,6 +43,7 @@ type SpellMod struct {
 	ProcMask       ProcMask
 	SpellFlag      SpellFlag
 	ResourceType   proto.ResourceType
+	FromRating     bool
 	floatValue     float64
 	intValue       int32
 	timeValue      time.Duration
@@ -102,6 +106,7 @@ func buildMod(unit *Unit, config SpellModConfig) *SpellMod {
 		ProcMask:     config.ProcMask,
 		SpellFlag:    config.SpellFlag,
 		ResourceType: config.ResourceType,
+		FromRating:   config.FromRating,
 		floatValue:   config.FloatValue,
 		intValue:     config.IntValue,
 		timeValue:    config.TimeValue,
@@ -111,6 +116,7 @@ func buildMod(unit *Unit, config SpellModConfig) *SpellMod {
 		IsActive:     false,
 		OnReset:      resetFn,
 	}
+	unit.spellMods = append(unit.spellMods, mod)
 
 	unit.OnSpellRegistered(func(spell *Spell) {
 		if shouldApply(spell, mod) {
@@ -200,6 +206,44 @@ func shouldApply(spell *Spell, mod *SpellMod) bool {
 	}
 
 	return true
+}
+
+// The sums of the active hit, crit and expertise mods that reach every attack with this proc mask: those naming
+// no ClassMask, school or spell flag, whose proc mask matches the attack's.
+// HitFromRating and CritFromRating are the part the mods converted from a rating give.
+type ScopedPercents struct {
+	Hit, Crit, HitFromRating, CritFromRating float64
+	ExpertiseRating                          float64
+}
+
+func (unit *Unit) ScopedPercents(probe ProcMask) ScopedPercents {
+	probeSpell := &Spell{Unit: unit, ProcMask: probe}
+	switch {
+	case probe.Matches(ProcMaskMelee):
+		probeSpell.DefenseType = DefenseTypeMelee
+	case probe.Matches(ProcMaskRanged):
+		probeSpell.DefenseType = DefenseTypeRanged
+	}
+	var scoped ScopedPercents
+	for _, mod := range unit.spellMods {
+		if !mod.IsActive || (mod.Kind != SpellMod_BonusHit_Percent && mod.Kind != SpellMod_BonusCrit_Percent && mod.Kind != SpellMod_BonusExpertise_Rating) ||
+			!shouldApply(probeSpell, mod) {
+			continue
+		}
+		if mod.Kind == SpellMod_BonusExpertise_Rating {
+			scoped.ExpertiseRating += mod.floatValue
+			continue
+		}
+		total, fromRating := &scoped.Crit, &scoped.CritFromRating
+		if mod.Kind == SpellMod_BonusHit_Percent {
+			total, fromRating = &scoped.Hit, &scoped.HitFromRating
+		}
+		*total += mod.floatValue
+		if mod.FromRating {
+			*fromRating += mod.floatValue
+		}
+	}
+	return scoped
 }
 
 func (mod *SpellMod) UpdateIntValue(value int32) {
@@ -606,12 +650,20 @@ func removePowerCostFlat(mod *SpellMod, spell *Spell) {
 	}
 }
 
+// Holds CD.Duration at 0 and keeps what the mods take below it in cdFlatDeficit, so removing a mod
+// gives back exactly what applying it took.
+func addCooldownFlat(spell *Spell, value time.Duration) {
+	cooldown := spell.CD.Duration + spell.cdFlatDeficit + value
+	spell.CD.Duration = max(0, cooldown)
+	spell.cdFlatDeficit = min(0, cooldown)
+}
+
 func applyCooldownFlat(mod *SpellMod, spell *Spell) {
-	spell.CD.Duration += mod.timeValue
+	addCooldownFlat(spell, mod.timeValue)
 }
 
 func removeCooldownFlat(mod *SpellMod, spell *Spell) {
-	spell.CD.Duration -= mod.timeValue
+	addCooldownFlat(spell, -mod.timeValue)
 }
 
 func applyCooldownMultiplier(mod *SpellMod, spell *Spell) {
@@ -671,29 +723,11 @@ func removeBonusHitPercent(mod *SpellMod, spell *Spell) {
 }
 
 func applyDotNumberOfTicks(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BaseTickCount += mod.intValue
-			}
-		}
-	}
-	if spell.aoeDot != nil {
-		spell.aoeDot.BaseTickCount += mod.intValue
-	}
+	spell.eachDot(func(dot *Dot) { dot.BaseTickCount += mod.intValue })
 }
 
 func removeDotNumberOfTicks(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BaseTickCount -= mod.intValue
-			}
-		}
-	}
-	if spell.aoeDot != nil {
-		spell.aoeDot.BaseTickCount -= mod.intValue
-	}
+	spell.eachDot(func(dot *Dot) { dot.BaseTickCount -= mod.intValue })
 }
 
 func applyGlobalCooldownFlat(mod *SpellMod, spell *Spell) {
@@ -705,29 +739,11 @@ func removeGlobalCooldownFlat(mod *SpellMod, spell *Spell) {
 }
 
 func applyDotTickLengthFlat(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BaseTickLength += mod.timeValue
-			}
-		}
-	}
-	if spell.aoeDot != nil {
-		spell.aoeDot.BaseTickLength += mod.timeValue
-	}
+	spell.eachDot(func(dot *Dot) { dot.BaseTickLength += mod.timeValue })
 }
 
 func removeDotTickLengthFlat(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BaseTickLength -= mod.timeValue
-			}
-		}
-	}
-	if spell.aoeDot != nil {
-		spell.aoeDot.BaseTickLength -= mod.timeValue
-	}
+	spell.eachDot(func(dot *Dot) { dot.BaseTickLength -= mod.timeValue })
 }
 
 func applyBonusCoefficientFlat(mod *SpellMod, spell *Spell) {
@@ -835,85 +851,27 @@ func removeModChargesFlat(mod *SpellMod, spell *Spell) {
 }
 
 func applyDotDamageDonePercent(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.PeriodicDamageMultiplier *= (1 + mod.floatValue)
-			}
-		}
-	}
-	if spell.aoeDot != nil {
-		spell.aoeDot.PeriodicDamageMultiplier *= (1 + mod.floatValue)
-	}
+	spell.eachDot(func(dot *Dot) { dot.PeriodicDamageMultiplier *= (1 + mod.floatValue) })
 }
 
 func removeDotDamageDonePercent(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.PeriodicDamageMultiplier /= (1 + mod.floatValue)
-			}
-		}
-	}
-	if spell.aoeDot != nil {
-		spell.aoeDot.PeriodicDamageMultiplier /= (1 + mod.floatValue)
-	}
+	spell.eachDot(func(dot *Dot) { dot.PeriodicDamageMultiplier /= (1 + mod.floatValue) })
 }
 
 func applyDotBaseDurationMultiplier(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BaseDurationMultiplier *= (1 + mod.floatValue)
-			}
-		}
-	}
-
-	if spell.aoeDot != nil {
-		spell.aoeDot.BaseDurationMultiplier *= (1 + mod.floatValue)
-	}
+	spell.eachDot(func(dot *Dot) { dot.BaseDurationMultiplier *= (1 + mod.floatValue) })
 }
 
 func removeDotBaseDurationMultiplier(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BaseDurationMultiplier /= (1 + mod.floatValue)
-			}
-		}
-	}
-
-	if spell.aoeDot != nil {
-		spell.aoeDot.BaseDurationMultiplier /= (1 + mod.floatValue)
-	}
+	spell.eachDot(func(dot *Dot) { dot.BaseDurationMultiplier /= (1 + mod.floatValue) })
 }
 
 func applyDotBonusCoefficientFlat(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BonusCoefficient += mod.floatValue
-			}
-		}
-	}
-
-	if spell.aoeDot != nil {
-		spell.aoeDot.BonusCoefficient += mod.floatValue
-	}
+	spell.eachDot(func(dot *Dot) { dot.BonusCoefficient += mod.floatValue })
 }
 
 func removeDotBonusCoefficientFlat(mod *SpellMod, spell *Spell) {
-	if spell.dots != nil {
-		for _, dot := range spell.dots {
-			if dot != nil {
-				dot.BonusCoefficient -= mod.floatValue
-			}
-		}
-	}
-
-	if spell.aoeDot != nil {
-		spell.aoeDot.BonusCoefficient -= mod.floatValue
-	}
+	spell.eachDot(func(dot *Dot) { dot.BonusCoefficient -= mod.floatValue })
 }
 
 func applyThreatMultiplierPercent(mod *SpellMod, spell *Spell) {

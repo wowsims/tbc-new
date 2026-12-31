@@ -8,7 +8,7 @@ var wrathRank = spellData.Wrath.BySpellID(26985)
 
 func (druid *Druid) registerWrathSpell() {
 	druid.Wrath = druid.RegisterSpell(Humanoid|Moonkin, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: wrathRank.SpellID},
+		SpellID:        wrathRank.SpellID,
 		SpellSchool:    wrathRank.SpellSchool,
 		DefenseType:    wrathRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -41,9 +41,7 @@ func (druid *Druid) registerWrathSpell() {
 				druid.procNaturesGrace(sim)
 			}
 
-			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
-				spell.DealDamage(sim, result)
-			})
+			spell.DealDamageAfterTravel(sim, result)
 		},
 	})
 }

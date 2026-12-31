@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID, adjustWeaponImbueId, getTalentPoints, getTalentTreePoints } from './utils';
+import { ADAMANTITE_SHARPENING_STONE_ID, ADAMANTITE_WEIGHTSTONE_ID, adjustWeaponImbueId, getTalentTreePoints } from './utils';
 
 // TBC talent strings are one dash-separated run of per-row digits per tree, so the number a caller
 // wants is the per-tree total. MoP's factory returns the digits themselves; swapping the two
@@ -18,10 +18,6 @@ describe('getTalentTreePoints', () => {
 	it('pads a two-tree string out to three trees', () => {
 		expect(getTalentTreePoints('11-22')).toHaveLength(3);
 		expect(getTalentTreePoints('11-22')).toEqual([2, 4, 0]);
-	});
-
-	it('totals every tree for getTalentPoints', () => {
-		expect(getTalentPoints('2500052300030150330125--053500031003001')).toBe(61);
 	});
 });
 

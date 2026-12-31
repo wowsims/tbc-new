@@ -18,7 +18,7 @@ func (paladin *Paladin) registerJudgement() {
 	// Individual seals have their own effects that this spell triggers,
 	// that are handled in the implementations of the seal auras.
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 20271},
+		SpellID:     20271,
 		SpellSchool: core.SpellSchoolHoly,
 		ProcMask:    core.ProcMaskEmpty,
 		Flags:       core.SpellFlagMeleeMetrics | core.SpellFlagAPL | core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete,
@@ -57,14 +57,9 @@ func (paladin *Paladin) registerJudgement() {
 				paladin.CurrentSeal.Deactivate(sim)
 			}
 
-			pa := sim.GetConsumedPendingActionFromPool()
-			pa.NextActionAt = sim.CurrentTime + spell.TimeToReady(sim) + core.SpellBatchWindow
-
-			pa.OnAction = func(sim *core.Simulation) {
+			sim.RunAt(sim.CurrentTime+spell.TimeToReady(sim)+core.SpellBatchWindow, core.ActionPriorityGCD, func(sim *core.Simulation) {
 				paladin.ReactToEvent(sim, false, false)
-			}
-
-			sim.AddPendingAction(pa)
+			})
 		},
 	})
 }

@@ -1,6 +1,7 @@
 package mage
 
 import (
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -11,7 +12,7 @@ func (mage *Mage) registerConeOfColdSpell() {
 	coneOfColdCoefficient := 0.1930000037 // Per https://wago.tools/db2/SpellEffect?build=2.5.5.65295&filter%5BSpellID%5D=exact%253A120 Field "EffetBonusCoefficient"
 
 	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: coneOfColdRank.SpellID},
+		SpellID:        coneOfColdRank.SpellID,
 		SpellSchool:    coneOfColdRank.SpellSchool,
 		DefenseType:    coneOfColdRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -36,9 +37,6 @@ func (mage *Mage) registerConeOfColdSpell() {
 		BonusCoefficient: coneOfColdCoefficient,
 		ThreatMultiplier: 1,
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			baseDamage := coneOfColdRank.Direct.Damage(sim)
-			spell.CalcAndDealAoeDamage(sim, baseDamage, spell.OutcomeMagicHitAndCrit)
-		},
+		ApplyEffects: shared.DealAreaDamage(coneOfColdRank.Direct),
 	})
 }

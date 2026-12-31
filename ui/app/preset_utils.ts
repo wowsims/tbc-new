@@ -43,6 +43,9 @@ export type {
 	PresetTalentsOptions,
 } from '@sim/presets/types';
 
+const allOf = (conditions: Array<(player: Player<any>) => boolean>) =>
+	conditions.length ? (player: Player<any>) => conditions.every(cond => cond(player)) : undefined;
+
 export const makePresetGear = (name: string, gearJson: any, options?: PresetGearOptions): PresetGear => {
 	const gear = EquipmentSpec.fromJson(gearJson);
 	return makePresetGearHelper(name, gear, options || {});
@@ -62,15 +65,16 @@ const makePresetGearHelper = (name: string, gear: EquipmentSpec, options: Preset
 		name,
 		tooltip: options.tooltip || i18n.t('sim.basic_bis_disclaimer'),
 		gear,
-		enableWhen: !!conditions.length ? (player: Player<any>) => conditions.every(cond => cond(player)) : undefined,
+		enableWhen: allOf(conditions),
 		onLoad: options?.onLoad,
-		// TBC-only: the gear tab groups its preset chips by phase and named group.
+		// The gear tab groups its preset chips by phase and named group.
 		phase: options.phase,
 		group: options.group,
 	};
 };
 
-export const makePresetTalents = (name: string, data: SavedTalents, options?: PresetTalentsOptions): PresetTalents => {
+export const makePresetTalents = (name: string, talents: string | SavedTalents, options?: PresetTalentsOptions): PresetTalents => {
+	const data = typeof talents === 'string' ? SavedTalents.create({ talentsString: talents }) : talents;
 	const conditions: Array<(player: Player<any>) => boolean> = [];
 	if (options && options.customCondition) {
 		conditions.push(options.customCondition);
@@ -79,7 +83,7 @@ export const makePresetTalents = (name: string, data: SavedTalents, options?: Pr
 	return {
 		name,
 		data,
-		enableWhen: conditions.length > 0 ? (player: Player<any>) => conditions.every(cond => cond(player)) : undefined,
+		enableWhen: allOf(conditions),
 	};
 };
 
@@ -96,13 +100,13 @@ const makePresetEpWeightHelper = (name: string, epWeights: Stats, options?: Pres
 	return {
 		name,
 		epWeights,
-		enableWhen: !!conditions.length ? (player: Player<any>) => conditions.every(cond => cond(player)) : undefined,
+		enableWhen: allOf(conditions),
 		onLoad: options?.onLoad,
 	};
 };
 
-// JSON shape for presets/ep/*.ep.json. Enum keys are stored as names (e.g. "StatCritRating") so
-// they stay stable across proto regenerations, rather than as the numeric enum values.
+// JSON shape for an EP preset read from a file. Enum keys are stored as names so they stay stable across
+// proto regenerations.
 export type PresetEpWeightsJson = {
 	name: string;
 	stats?: Partial<Record<keyof typeof Stat, number>>;
@@ -177,7 +181,7 @@ const makePresetRotationHelper = (name: string, rotation: SavedRotation, options
 	return {
 		name,
 		rotation,
-		enableWhen: !!conditions.length ? (player: Player<any>) => conditions.every(cond => cond(player)) : undefined,
+		enableWhen: allOf(conditions),
 		onLoad: options?.onLoad,
 	};
 };
@@ -212,6 +216,8 @@ export const makePresetItemSwapGearHelper = (name: string, itemSwap: ItemSwap): 
 	};
 };
 
+// The tank specs' encounter builds state no spec options and do set where the player stands, so every file with a
+// player sets the player's settings.
 const makePresetSettingsHelper = (name: string, spec: Spec, simSettings: IndividualSimSettings): PresetSettings => {
 	const settings: PresetSettings = { name };
 
@@ -237,8 +243,8 @@ const makePresetSettingsHelper = (name: string, spec: Spec, simSettings: Individ
 		};
 
 		// proto3 cannot tell an absent scalar from a zero one, so a JSON that never mentions these
-		// timings parses to 0 for both. Leaving the field out here is what lets `applyBuild` keep a
-		// `typeof === 'number'` guard and so still honour a hand-written preset that means 0.
+		// timings parses to 0 for both. Leaving the field out here lets `applyBuild` still honour a
+		// hand-written preset that means 0.
 		// A build that states its reaction or clip delay states its top with it, so a fixed one over a ranged default
 		// stays fixed.
 		if (simSettings.player.reactionTimeMs) {
@@ -257,6 +263,10 @@ const makePresetSettingsHelper = (name: string, spec: Spec, simSettings: Individ
 
 		if (!!simSettings.player.profession2) {
 			settings.playerOptions.profession2 = simSettings.player.profession2;
+		}
+
+		if (simSettings.player.shattFaction) {
+			settings.playerOptions.shattFaction = simSettings.player.shattFaction;
 		}
 
 		if (simSettings.player.itemSwap) {
@@ -290,7 +300,7 @@ export const makePresetBuildFromJSON = (
 	{ settings: customSimSettings, ...customBuildOptions }: PresetBuildOptions = {},
 	options?: PresetOptionsBase,
 ): PresetBuild => {
-	const simSettings = IndividualSimSettings.fromJson(json);
+	const simSettings = IndividualSimSettings.fromJson(json, { ignoreUnknownFields: true });
 	const buildConfig: PresetBuildOptions = {};
 
 	if (simSettings.player) {
@@ -299,10 +309,12 @@ export const makePresetBuildFromJSON = (
 		}
 
 		if (simSettings.player?.talentsString) {
-			buildConfig.talents = makePresetTalents(name, SavedTalents.create({ talentsString: simSettings.player?.talentsString }), options);
+			buildConfig.talents = makePresetTalents(name, simSettings.player.talentsString, options);
 		}
 
-		if (simSettings.player?.rotation && simSettings.player?.rotation.type !== APLRotationType.TypeAuto) {
+		if (simSettings.player?.rotation?.type === APLRotationType.TypeAuto) {
+			buildConfig.rotationType = APLRotationType.TypeAuto;
+		} else if (simSettings.player?.rotation) {
 			buildConfig.rotation = makePresetRotationHelper(name, SavedRotation.create({ rotation: simSettings.player.rotation }), options);
 		}
 	}

@@ -34,24 +34,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		10696, // Enchanted Azsharite Felbane Sword
-		[
-			"Increases attack power by 33 when fighting Demons.", // 18079 - https://www.wowhead.com/tbc/spell=18079
-		]
-	],
-	[
-		10697, // Enchanted Azsharite Felbane Dagger
-		[
-			"Increases attack power by 33 when fighting Demons.", // 18079 - https://www.wowhead.com/tbc/spell=18079
-		]
-	],
-	[
-		10698, // Enchanted Azsharite Felbane Staff
-		[
-			"Increases attack power by 78 when fighting Demons.", // 18087 - https://www.wowhead.com/tbc/spell=18087
-		]
-	],
-	[
 		11684, // Ironfoe
 		[
 			"Grants 2 extra attacks on your next swing.", // 15494 - https://www.wowhead.com/tbc/spell=15494
@@ -103,12 +85,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		12641, // Invulnerable Mail
 		[
 			"When struck in combat has a 5% chance to make you invulnerable to melee damage for 3s. This effect can only occur once every 30 sec.", // 16621 - https://www.wowhead.com/tbc/spell=16621
-		]
-	],
-	[
-		12709, // Pip's Skinner
-		[
-			"Increases attack power by 45 when fighting Beasts.", // 18067 - https://www.wowhead.com/tbc/spell=18067
 		]
 	],
 	[
@@ -187,18 +163,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		13204, // Bashguuder
 		[
 			"Punctures target's armor lowering it by 200. Can be applied up to 3 times.", // 17315 - https://www.wowhead.com/tbc/spell=17315
-		]
-	],
-	[
-		13209, // Seal of the Dawn
-		[
-			"Increases attack power by 81 when fighting Undead. It also allows the acquisition of Scourgestones on behalf of the Argent Dawn.", // 23930 - https://www.wowhead.com/tbc/spell=23930
-		]
-	],
-	[
-		13212, // Halycon's Spiked Collar
-		[
-			"Increases attack power by 48 when fighting Beasts.", // 17482 - https://www.wowhead.com/tbc/spell=17482
 		]
 	],
 	[
@@ -312,7 +276,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		14154, // Truefaith Vestments
 		[
-			"Reduces the cooldown of your Fade ability by -2.0 sec.", // 18388 - https://www.wowhead.com/tbc/spell=18388
+			"Reduces the cooldown of your Fade ability by 2.0 sec.", // 18388 - https://www.wowhead.com/tbc/spell=18388
 		]
 	],
 	[
@@ -343,18 +307,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		15418, // Shimmering Platinum Warhammer
 		[
 			"Blasts a target for 250 Nature damage.", // 19874 - https://www.wowhead.com/tbc/spell=19874
-		]
-	],
-	[
-		15782, // Beaststalker Blade
-		[
-			"Increases attack power by 33 when fighting Beasts.", // 19380 - https://www.wowhead.com/tbc/spell=19380
-		]
-	],
-	[
-		15783, // Beasthunter Dagger
-		[
-			"Increases attack power by 33 when fighting Beasts.", // 19380 - https://www.wowhead.com/tbc/spell=19380
 		]
 	],
 	[
@@ -390,7 +342,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		16406, // Knight-Lieutenant's Plate Gauntlets
 		[
-			"Hamstring Rage cost reduced by -3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
+			"Hamstring Rage cost reduced by 3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
 		]
 	],
 	[
@@ -420,7 +372,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		16484, // Marshal's Plate Gauntlets
 		[
-			"Hamstring Rage cost reduced by -3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
+			"Hamstring Rage cost reduced by 3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
 		]
 	],
 	[
@@ -438,7 +390,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		16510, // Blood Guard's Plate Gloves
 		[
-			"Hamstring Rage cost reduced by -3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
+			"Hamstring Rage cost reduced by 3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
 		]
 	],
 	[
@@ -462,7 +414,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		16548, // General's Plate Gauntlets
 		[
-			"Hamstring Rage cost reduced by -3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
+			"Hamstring Rage cost reduced by 3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
 		]
 	],
 	[
@@ -707,12 +659,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		18346, // Threadbare Trousers
-		[
-			"Increases damage done to Undead by magical spells and effects by up to 35.", // 22849 - https://www.wowhead.com/tbc/spell=22849
-		]
-	],
-	[
 		18348, // Quel'Serrar
 		[
 			"When active, grants the wielder 20 defense rating and 300 armor for 10s.", // 22850 - https://www.wowhead.com/tbc/spell=22850
@@ -755,21 +701,9 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		18715, // Lok'delar, Stave of the Ancient Keepers
-		[
-			"Increases attack power by 45 when fighting Demons.", // 14097 - https://www.wowhead.com/tbc/spell=14097
-		]
-	],
-	[
 		18722, // Death Grips
 		[
 			"Disarm duration reduced by 50%.", // 43588 - https://www.wowhead.com/tbc/spell=43588
-		]
-	],
-	[
-		18758, // Specter's Blade
-		[
-			"Increases attack power by 45 when fighting Undead.", // 18098 - https://www.wowhead.com/tbc/spell=18098
 		]
 	],
 	[
@@ -865,7 +799,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		19336, // Arcane Infused Gem
 		[
-			"Infuses you with Arcane energy, causing your next Arcane Shot fired within 10s to detonate at the target. The Arcane Detonation will deal 15215 damage to enemies near the target.", // 23721 - https://www.wowhead.com/tbc/spell=23721
+			"Infuses you with Arcane energy, causing your next Arcane Shot fired within 10s to detonate at the target. The Arcane Detonation will deal 215 damage to enemies near the target.", // 23721 - https://www.wowhead.com/tbc/spell=23721
 		]
 	],
 	[
@@ -895,7 +829,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		19577, // Rage of Mugamba
 		[
-			"Reduces the cost of your Hamstring ability by -2.0 rage points.", // 24428 - https://www.wowhead.com/tbc/spell=24428
+			"Reduces the cost of your Hamstring ability by 2.0 rage points.", // 24428 - https://www.wowhead.com/tbc/spell=24428
 		]
 	],
 	[
@@ -913,7 +847,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		19601, // Jewel of Kajaro
 		[
-			"Reduces the cooldown of Counterspell by -2.0 sec.", // 24429 - https://www.wowhead.com/tbc/spell=24429
+			"Reduces the cooldown of Counterspell by 2.0 sec.", // 24429 - https://www.wowhead.com/tbc/spell=24429
 		]
 	],
 	[
@@ -931,19 +865,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		19617, // Zandalarian Shadow Mastery Talisman
 		[
-			"Decreases the cooldown of Kick by -0.5 sec.", // 24434 - https://www.wowhead.com/tbc/spell=24434
+			"Decreases the cooldown of Kick by 0.5 sec.", // 24434 - https://www.wowhead.com/tbc/spell=24434
 		]
 	],
 	[
 		19621, // Maelstrom's Wrath
 		[
-			"Decreases the cooldown of Feign Death by -2.0 sec.", // 24432 - https://www.wowhead.com/tbc/spell=24432
-		]
-	],
-	[
-		19812, // Rune of the Dawn
-		[
-			"Increases damage done to Undead by magical spells and effects by up to 48. It also allows the acquisition of Scourgestones on behalf of the Argent Dawn.", // 24198 - https://www.wowhead.com/tbc/spell=24198
+			"Decreases the cooldown of Feign Death by 2.0 sec.", // 24432 - https://www.wowhead.com/tbc/spell=24432
 		]
 	],
 	[
@@ -961,13 +889,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		19901, // Zulian Slicer
 		[
-			"Slices the enemy for 15096 Nature damage.", // 24251 - https://www.wowhead.com/tbc/spell=24251
+			"Slices the enemy for 96 Nature damage.", // 24251 - https://www.wowhead.com/tbc/spell=24251
 		]
 	],
 	[
 		19908, // Sceptre of Smiting
 		[
-			"Blasts the enemy with poison for 15093 Nature damage.", // 24254 - https://www.wowhead.com/tbc/spell=24254
+			"Blasts the enemy with poison for 93 Nature damage.", // 24254 - https://www.wowhead.com/tbc/spell=24254
 		]
 	],
 	[
@@ -986,12 +914,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		19930, // Mar'li's Eye
 		[
 			"Restores 60 mana every 5.0 sec for 30s.", // 24268 - https://www.wowhead.com/tbc/spell=24268
-		]
-	],
-	[
-		19946, // Tigule's Harpoon
-		[
-			"Increases attack power by 60 when fighting Beasts.", // 18207 - https://www.wowhead.com/tbc/spell=18207
 		]
 	],
 	[
@@ -1028,24 +950,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		19956, // Wushoolay's Charm of Spirits
 		[
 			"Increases the damage dealt by your Lightning Shield spell by 305 for 20s.", // 24499 - https://www.wowhead.com/tbc/spell=24499
-		]
-	],
-	[
-		19961, // Gri'lek's Grinder
-		[
-			"Increases attack power by 48 when fighting Dragonkin.", // 24291 - https://www.wowhead.com/tbc/spell=24291
-		]
-	],
-	[
-		19962, // Gri'lek's Carver
-		[
-			"Increases attack power by 117 when fighting Dragonkin.", // 24292 - https://www.wowhead.com/tbc/spell=24292
-		]
-	],
-	[
-		19963, // Pitchfork of Madness
-		[
-			"Increases attack power by 117 when fighting Demons.", // 14098 - https://www.wowhead.com/tbc/spell=14098
 		]
 	],
 	[
@@ -1142,12 +1046,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		20208, // Defiler's Plate Greaves
 		[
 			"Run speed increased slightly.", // 23990 - https://www.wowhead.com/tbc/spell=23990
-		]
-	],
-	[
-		20487, // Lok'delar, Stave of the Ancient Keepers DEP
-		[
-			"Increases attack power by 45 when fighting Demons.", // 14097 - https://www.wowhead.com/tbc/spell=14097
 		]
 	],
 	[
@@ -1285,7 +1183,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		22345, // Totem of Rebirth
 		[
-			"Reduces the cooldown of Reincarnation by -10.0 minutes.", // 27797 - https://www.wowhead.com/tbc/spell=27797
+			"Reduces the cooldown of Reincarnation by 10.0 minutes.", // 27797 - https://www.wowhead.com/tbc/spell=27797
 		]
 	],
 	[
@@ -1364,7 +1262,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		22868, // Blood Guard's Plate Gauntlets
 		[
-			"Hamstring Rage cost reduced by -3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
+			"Hamstring Rage cost reduced by 3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
 		]
 	],
 	[
@@ -1416,78 +1314,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		23078, // Gauntlets of Undead Slaying
-		[
-			"Increases attack power by 60 when fighting Undead.", // 28870 - https://www.wowhead.com/tbc/spell=28870
-		]
-	],
-	[
-		23081, // Handwraps of Undead Slaying
-		[
-			"Increases attack power by 60 when fighting Undead.", // 28870 - https://www.wowhead.com/tbc/spell=28870
-		]
-	],
-	[
-		23082, // Handguards of Undead Slaying
-		[
-			"Increases attack power by 60 when fighting Undead.", // 28870 - https://www.wowhead.com/tbc/spell=28870
-		]
-	],
-	[
-		23084, // Gloves of Undead Cleansing
-		[
-			"Increases damage done to Undead by magical spells and effects by up to 35.", // 22849 - https://www.wowhead.com/tbc/spell=22849
-		]
-	],
-	[
-		23085, // Robe of Undead Cleansing
-		[
-			"Increases damage done to Undead by magical spells and effects by up to 48.", // 24197 - https://www.wowhead.com/tbc/spell=24197
-		]
-	],
-	[
-		23087, // Breastplate of Undead Slaying
-		[
-			"Increases attack power by 81 when fighting Undead.", // 17319 - https://www.wowhead.com/tbc/spell=17319
-		]
-	],
-	[
-		23088, // Chestguard of Undead Slaying
-		[
-			"Increases attack power by 81 when fighting Undead.", // 17319 - https://www.wowhead.com/tbc/spell=17319
-		]
-	],
-	[
-		23089, // Tunic of Undead Slaying
-		[
-			"Increases attack power by 81 when fighting Undead.", // 17319 - https://www.wowhead.com/tbc/spell=17319
-		]
-	],
-	[
-		23090, // Bracers of Undead Slaying
-		[
-			"Increases attack power by 45 when fighting Undead.", // 18098 - https://www.wowhead.com/tbc/spell=18098
-		]
-	],
-	[
-		23091, // Bracers of Undead Cleansing
-		[
-			"Increases damage done to Undead by magical spells and effects by up to 26.", // 28876 - https://www.wowhead.com/tbc/spell=28876
-		]
-	],
-	[
-		23092, // Wristguards of Undead Slaying
-		[
-			"Increases attack power by 45 when fighting Undead.", // 18098 - https://www.wowhead.com/tbc/spell=18098
-		]
-	],
-	[
-		23093, // Wristwraps of Undead Slaying
-		[
-			"Increases attack power by 45 when fighting Undead.", // 18098 - https://www.wowhead.com/tbc/spell=18098
-		]
-	],
-	[
 		23200, // Totem of Sustaining
 		[
 			"Increases healing done by Lesser Healing Wave by up to 53.", // 28856 - https://www.wowhead.com/tbc/spell=28856
@@ -1526,7 +1352,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		23286, // Knight-Lieutenant's Plate Gauntlets
 		[
-			"Hamstring Rage cost reduced by -3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
+			"Hamstring Rage cost reduced by 3.0.", // 22778 - https://www.wowhead.com/tbc/spell=22778
 		]
 	],
 	[
@@ -1852,13 +1678,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		28126, // Gladiator's Dragonhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
 		28136, // Gladiator's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -1918,7 +1744,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		28618, // Grand Marshal's Dragonhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -1972,13 +1798,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		28719, // Grand Marshal's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
 		28811, // High Warlord's Dragonhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2038,7 +1864,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		28871, // High Warlord's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2069,12 +1895,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		29389, // Totem of the Pulsing Earth
 		[
 			"Reduces the mana cost of Lightning Bolt by 27.", // 37740 - https://www.wowhead.com/tbc/spell=37740
-		]
-	],
-	[
-		29398, // Circle of Banishing
-		[
-			"Increases attack power by 39 when fighting Demons.", // 35175 - https://www.wowhead.com/tbc/spell=35175
 		]
 	],
 	[
@@ -2169,24 +1989,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		30787, // Illidari-Bane Mageblade
-		[
-			"Increases damage done to Demons by magical spells and effects by up to 185.", // 37649 - https://www.wowhead.com/tbc/spell=37649
-		]
-	],
-	[
-		30788, // Illidari-Bane Broadsword
-		[
-			"Increases attack power by 93 when fighting Demons.", // 37651 - https://www.wowhead.com/tbc/spell=37651
-		]
-	],
-	[
-		30789, // Illidari-Bane Claymore
-		[
-			"Increases attack power by 150 when fighting Demons.", // 37652 - https://www.wowhead.com/tbc/spell=37652
-		]
-	],
-	[
 		30841, // Lower City Prayerbook
 		[
 			"Your heals each cost 22 less mana for the next 15s.", // 37877 - https://www.wowhead.com/tbc/spell=37877
@@ -2231,7 +2033,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		31375, // Gladiator's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2249,13 +2051,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		31584, // High Warlord's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
 		31589, // Grand Marshal's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2301,12 +2103,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		31745, // Illidari-Bane Dagger
-		[
-			"Increases attack power by 93 when fighting Demons.", // 37651 - https://www.wowhead.com/tbc/spell=37651
-		]
-	],
-	[
 		31859, // Darkmoon Card: Madness
 		[
 			"Each time you land a killing blow on an enemy that yields experience or honor, you gain the Power of Madness.", // 39446 - https://www.wowhead.com/tbc/spell=39446
@@ -2315,7 +2111,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		31967, // Merciless Gladiator's Dragonhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2333,7 +2129,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		31987, // Merciless Gladiator's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2399,7 +2195,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		32056, // Merciless Gladiator's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2429,13 +2225,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		32113, // Chancellor's Dragonhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
 		32118, // Chancellor's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2447,7 +2243,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		32128, // Chancellor's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2597,7 +2393,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		33690, // Vengeful Gladiator's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2663,7 +2459,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		33767, // Vengeful Gladiator's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2782,24 +2578,6 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 		]
 	],
 	[
-		34678, // Shattered Sun Pendant of Acumen
-		[
-			"Your spells have a chance to call on the power of the Arcane if you're exalted with the Scryers, or the Light if you're exalted with the Aldor.", // 45481 - https://www.wowhead.com/tbc/spell=45481
-		]
-	],
-	[
-		34679, // Shattered Sun Pendant of Might
-		[
-			"Your melee and ranged attacks have a chance to call on the power of the Arcane if you're exalted with the Scryers, or the Light if you're exalted with the Aldor.", // 45482 - https://www.wowhead.com/tbc/spell=45482
-		]
-	],
-	[
-		34680, // Shattered Sun Pendant of Resolve
-		[
-			"Your melee and ranged attacks have a chance to call on the power of the Arcane if you're exalted with the Scryers, or the Light if you're exalted with the Aldor.", // 45483 - https://www.wowhead.com/tbc/spell=45483
-		]
-	],
-	[
 		34998, // Brutal Gladiator's Dragonhide Gloves
 		[
 			"Causes your Maim ability to interrupt spellcasting and prevent any spell in that school from being cast for 3s.", // 44835 - https://www.wowhead.com/tbc/spell=44835
@@ -2838,7 +2616,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		35022, // Brutal Gladiator's Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2928,7 +2706,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		35111, // Brutal Gladiator's Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2964,13 +2742,13 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		35356, // Dragonhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
 		35361, // Kodohide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -2982,7 +2760,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		35371, // Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[
@@ -3024,7 +2802,7 @@ export const MISSING_ITEM_EFFECTS = new Map<number, string[]>([
 	[
 		35471, // Wyrmhide Gloves
 		[
-			"Reduces the cast time of your Cyclone spell by -0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
+			"Reduces the cast time of your Cyclone spell by 0.1 sec.", // 33830 - https://www.wowhead.com/tbc/spell=33830
 		]
 	],
 	[

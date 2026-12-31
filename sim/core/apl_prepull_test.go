@@ -49,7 +49,7 @@ const (
 func registerPrepullTestSpells(character *Character) {
 	register := func(id int32, cast Cast) *Spell {
 		return character.RegisterSpell(SpellConfig{
-			ActionID:     ActionID{SpellID: id},
+			SpellID:      id,
 			SpellSchool:  SpellSchoolHoly,
 			ProcMask:     ProcMaskEmpty,
 			Flags:        SpellFlagNoMetrics,
@@ -133,5 +133,71 @@ func TestPrepullCastFailureIsLogged(t *testing.T) {
 	logs := RunRaidSim(request).Logs
 	if want := "[-2.00] [Caster (#1)] {SpellID: 1001} failed to cast: GCD on cooldown"; !strings.Contains(logs, want) {
 		t.Errorf("the log has no line %q", want)
+	}
+}
+
+// A prepull action runs only when its condition holds: a prepull Change Target to the second target, on more targets
+// than minTargets.
+func TestPrepullActionCondition(t *testing.T) {
+	runPrepull := func(minTargets string) (current *Unit, second *Unit) {
+		changeTarget := changeTargetTo(1)
+		changeTarget.Condition = &proto.APLValue{Value: &proto.APLValue_Cmp{Cmp: &proto.APLValueCompare{
+			Op:  proto.APLValueCompare_OpGt,
+			Lhs: &proto.APLValue{Value: &proto.APLValue_NumberTargets{NumberTargets: &proto.APLValueNumberTargets{}}},
+			Rhs: constValue(minTargets),
+		}}}
+		request := fakeRageSimRequest()
+		request.Encounter.Targets = append(request.Encounter.Targets, request.Encounter.Targets[0])
+		request.Raid.Parties[0].Players[0].Rotation.PrepullActions = []*proto.APLPrepullAction{{DoAtValue: constValue("-1s"), Action: changeTarget}}
+
+		sim := setupFakeRageSimFrom(request)
+		for _, prepull := range sim.prepullActions {
+			prepull.Action(sim)
+		}
+		return sim.Raid.Parties[0].Players[0].(*FakeRageWarrior).CurrentTarget, sim.Encounter.AllTargetUnits[1]
+	}
+
+	if current, second := runPrepull("1"); current != second {
+		t.Errorf("2 targets > 1: current target is %q, want %q", current.Label, second.Label)
+	}
+	if current, second := runPrepull("2"); current == second {
+		t.Errorf("2 targets > 2: current target is %q, want the first target", current.Label)
+	}
+}
+
+// Each prepull action's condition reads the state at its own time, through a variable as written directly: the rage is
+// 0 at the first of two actions and 80 at the second.
+func TestPrepullConditionReadsAVariableAnew(t *testing.T) {
+	overFifty := &proto.APLValue{Value: &proto.APLValue_Cmp{Cmp: &proto.APLValueCompare{
+		Op:  proto.APLValueCompare_OpGt,
+		Lhs: &proto.APLValue{Value: &proto.APLValue_CurrentRage{CurrentRage: &proto.APLValueCurrentRage{}}},
+		Rhs: constValue("50"),
+	}}}
+	for name, condition := range map[string]*proto.APLValue{
+		"written directly":   overFifty,
+		"through a variable": {Value: &proto.APLValue_VariableRef{VariableRef: &proto.APLValueVariableRef{Name: "over fifty"}}},
+	} {
+		request := fakeRageSimRequest()
+		request.Encounter.Targets = append(request.Encounter.Targets, request.Encounter.Targets[0])
+		rotation := request.Raid.Parties[0].Players[0].Rotation
+		rotation.ValueVariables = []*proto.APLValueVariable{{Name: "over fifty", Value: overFifty}}
+		for _, doAt := range []string{"-3s", "-1s"} {
+			changeTarget := changeTargetTo(1)
+			changeTarget.Condition = condition
+			rotation.PrepullActions = append(rotation.PrepullActions, &proto.APLPrepullAction{DoAtValue: constValue(doAt), Action: changeTarget})
+		}
+		sim := setupFakeRageSimFrom(request)
+		fw := sim.Raid.Parties[0].Players[0].(*FakeRageWarrior)
+		second := sim.Encounter.AllTargetUnits[1]
+
+		sim.prepullActions[0].Action(sim)
+		if fw.CurrentTarget == second {
+			t.Errorf("%s: the first action ran at 0 rage", name)
+		}
+		fw.currentRage = 80
+		sim.prepullActions[1].Action(sim)
+		if fw.CurrentTarget != second {
+			t.Errorf("%s: the second action did not run at 80 rage", name)
+		}
 	}
 }

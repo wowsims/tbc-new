@@ -9,7 +9,7 @@ var ShadowWordDeathRankMap = spellData.ShadowWordDeath
 
 func (priest *Priest) registerShadowWordDeathSpell(rank shared.SpellData, cdTimer *core.Timer) {
 	priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: rank.SpellID},
+		SpellID:        rank.SpellID,
 		SpellSchool:    core.SpellSchoolShadow,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -43,7 +43,7 @@ func (priest *Priest) registerShadowWordDeathSpell(rank shared.SpellData, cdTime
 			spell.DealDamage(sim, result)
 
 			// Set to always remove for purpose of sim
-			priest.RemoveHealth(sim, result.Damage)
+			priest.SpendHealth(sim, result.Damage, spell.HealthMetrics(&priest.Unit))
 		},
 	})
 }

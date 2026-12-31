@@ -34,44 +34,30 @@ func (shaman *Shaman) applyNaturesSwiftness() {
 	if !shaman.Talents.NaturesSwiftness {
 		return
 	}
-	var nsSpell *core.Spell
 	nsAura := shaman.RegisterAura(core.Aura{
-		ActionID: core.ActionID{SpellID: 16188},
-		Label:    "Nature's Swiftness",
-		Duration: core.NeverExpires,
-		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			// 16188 has Cooldown On Event: its cooldown starts when the aura ends.
-			nsSpell.CD.Use(sim)
-		},
-		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if !spell.Matches(SpellMaskChainLightning | SpellMaskLightningBolt) {
-				return
-			}
-			aura.Deactivate(sim)
-		},
+		ActionID:       core.ActionID{SpellID: 16188},
+		Label:          "Nature's Swiftness",
+		Duration:       core.NeverExpires,
+		OnCastComplete: core.ConsumedByCast(SpellMaskChainLightning | SpellMaskLightningBolt),
 	}).AttachSpellMod(core.SpellModConfig{
 		Kind:       core.SpellMod_CastTime_Pct,
 		FloatValue: -100,
 		ClassMask:  SpellMaskChainLightning | SpellMaskLightningBolt,
 	})
 
-	nsSpell = shaman.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 16188},
+	shaman.RegisterSpell(core.SpellConfig{
+		SpellID:     16188,
 		SpellSchool: core.SpellSchoolPhysical,
 		DefenseType: core.DefenseTypeMagic,
-		Flags:       core.SpellFlagAPL | core.SpellFlagNoOnCastComplete | SpellFlagInstant,
+		Flags:       core.SpellFlagAPL | core.SpellFlagNoOnCastComplete | core.SpellFlagCooldownOnEvent | SpellFlagInstant,
 		Cast: core.CastConfig{
 			CD: core.Cooldown{
 				Timer:    shaman.NewTimer(),
 				Duration: time.Second * 180,
 			},
 		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return !nsAura.IsActive()
-		},
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			nsAura.Activate(sim)
-		},
+		ApplyEffects:    nsAura.ActivateOnCast,
+		RelatedSelfBuff: nsAura,
 	})
 }
 

@@ -12,7 +12,7 @@ func (hunter *Hunter) registerScorpidStingSpell() {
 	})
 
 	hunter.ScorpidSting = hunter.RegisterRangedSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 3043},
+		SpellID:     3043,
 		SpellSchool: core.SpellSchoolNature,
 		DefenseType: core.DefenseTypeRanged,
 		// A cast, not a proc, but one that must not read as a ranged hit to on-hit listeners; what

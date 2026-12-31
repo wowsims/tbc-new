@@ -1,6 +1,7 @@
 package warlock
 
 import (
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -10,7 +11,7 @@ var shadowFuryCoeff = shadowFuryRank.Direct.BonusCoefficient()
 func (warlock *Warlock) registerShadowfury() {
 
 	warlock.Shadowfury = warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: shadowFuryRank.SpellID},
+		SpellID:        shadowFuryRank.SpellID,
 		SpellSchool:    shadowFuryRank.SpellSchool,
 		ProcMask:       core.ProcMaskSpellDamage,
 		Flags:          core.SpellFlagAPL,
@@ -35,8 +36,6 @@ func (warlock *Warlock) registerShadowfury() {
 		ThreatMultiplier: 1,
 		BonusCoefficient: shadowFuryCoeff,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.CalcAndDealAoeDamage(sim, shadowFuryRank.Direct.Damage(sim), spell.OutcomeMagicHitAndCrit)
-		},
+		ApplyEffects: shared.DealAreaDamage(shadowFuryRank.Direct),
 	})
 }

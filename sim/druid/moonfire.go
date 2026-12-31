@@ -25,22 +25,7 @@ func (druid *Druid) registerMoonfireDoTSpell() {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 
-		Dot: core.DotConfig{
-			Aura: core.Aura{
-				Label: "Moonfire",
-			},
-			NumberOfTicks:       moonfireTick.NumberOfTicks,
-			TickLength:          moonfireTick.TickLength,
-			AffectedByCastSpeed: false,
-			BonusCoefficient:    moonfireTick.Coef,
-
-			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.Snapshot(target, moonfireTick.Tick)
-			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
-		},
+		Dot: moonfireTick.DotConfig(core.Aura{Label: "Moonfire"}),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.Dot(target).Apply(sim)
@@ -50,7 +35,7 @@ func (druid *Druid) registerMoonfireDoTSpell() {
 
 func (druid *Druid) registerMoonfireImpactSpell() {
 	druid.Moonfire = druid.RegisterSpell(Humanoid|Moonkin, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: moonfireRank.SpellID},
+		SpellID:        moonfireRank.SpellID,
 		SpellSchool:    moonfireRank.SpellSchool,
 		DefenseType:    moonfireRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

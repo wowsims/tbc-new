@@ -6,8 +6,8 @@ import { updateIndividualSimProtoVersion } from '@sim/state/serialization';
 import { toastManager } from '@ui-kit/Toast';
 
 // Party drums moved out of the player's consumables and into PartyBuffs in api version 7. The
-// converter lives here rather than beside the shared migrations in `ui/sim` because it reports
-// itself with a toast, and that layer may not reach `@ui-kit`.
+// converter lives here rather than beside the shared migrations in `ui/sim` because the move is
+// reported with a toast, and that layer may not reach `@ui-kit`.
 const TBC_CONVERSION_MAP: ProtoConversionMap<IndividualSimSettings> = new Map([
 	[
 		7,
@@ -28,12 +28,6 @@ const TBC_CONVERSION_MAP: ProtoConversionMap<IndividualSimSettings> = new Map([
 				}
 
 				if (oldProto.player?.consumables) oldProto.player.consumables.drumsId = 0;
-
-				toastManager.add({
-					variant: 'warning',
-					delay: 8000,
-					body: i18n.t('protoVersion.7.body', { ns: 'updates' }),
-				});
 			}
 
 			return oldProto;
@@ -49,9 +43,18 @@ const TBC_CONVERSION_MAP: ProtoConversionMap<IndividualSimSettings> = new Map([
 
 /**
  * TBC's own migrations, then the shared ones. The order matters: the shared pass stamps the proto
- * as current, after which nothing below would ever run again.
+ * as current, after which nothing below would ever run again. `quiet` leaves out the drums toast.
  */
-export function updateIndividualProtoVersion(settingsProto: IndividualSimSettings) {
+export function updateIndividualProtoVersion(settingsProto: IndividualSimSettings, quiet = false) {
+	const oldDrums = settingsProto.player?.consumables?.drumsId;
 	migrateOldProto(settingsProto, settingsProto.apiVersion, TBC_CONVERSION_MAP);
+	const drumsMoved = !!oldDrums && !settingsProto.player?.consumables?.drumsId;
+	if (drumsMoved && !quiet) {
+		toastManager.add({
+			variant: 'warning',
+			delay: 8000,
+			body: i18n.t('protoVersion.7.body', { ns: 'updates' }),
+		});
+	}
 	updateIndividualSimProtoVersion(settingsProto);
 }

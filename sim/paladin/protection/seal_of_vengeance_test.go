@@ -2,6 +2,7 @@ package protection
 
 import (
 	"testing"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -158,9 +159,7 @@ func TestJudgementOfVengeanceWithoutStacks(t *testing.T) {
 		judgementOfVengeance.BonusHitPercent, judgementOfVengeance.BonusCritPercent = 100, -100
 		paladin.GetSpell(core.ActionID{SpellID: 31801}).Cast(sim, target)
 		paladin.GetSpell(core.ActionID{SpellID: 20271}).Cast(sim, target)
-		for sim.CurrentTime <= core.SpellBatchWindow {
-			sim.Step()
-		}
+		core.StepTo(sim, core.SpellBatchWindow+time.Millisecond)
 		return judgementOfVengeance.SpellMetrics[target.UnitIndex].TotalDamage
 	}
 

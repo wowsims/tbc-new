@@ -5,13 +5,6 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 )
 
-func (paladin *Paladin) getHammerOfWrathTimer() *core.Timer {
-	if paladin.hammerOfWrathTimer == nil {
-		paladin.hammerOfWrathTimer = paladin.NewTimer()
-	}
-	return paladin.hammerOfWrathTimer
-}
-
 var HammerOfWrathRankMap = spellData.HammerOfWrath
 
 // Hammer of Wrath
@@ -25,7 +18,7 @@ func (paladin *Paladin) registerHammerOfWrath(rankConfig shared.SpellData) {
 	coefficient := rankConfig.Direct.BonusCoefficient()
 
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: spellID},
+		SpellID:        spellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeRanged,
 		ProcMask:       core.ProcMaskRangedSpecial,
@@ -51,26 +44,21 @@ func (paladin *Paladin) registerHammerOfWrath(rankConfig shared.SpellData) {
 				CastTime: rankConfig.CastTime,
 			},
 			CD: core.Cooldown{
-				Timer:    paladin.getHammerOfWrathTimer(),
+				Timer:    paladin.GetOrInitTimer(&paladin.hammerOfWrathTimer),
 				Duration: rankConfig.Cooldown,
 			},
-			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				castTime := paladin.ApplyCastSpeedForSpell(cast.CastTime, spell)
-				paladin.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+castTime)
-			},
+			ModifyCast: paladin.stopMeleeForCast,
 		},
 
 		BonusCoefficient: coefficient,
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return sim.IsExecutePhase20()
+		ExtraCastCondition: func(_ *core.Simulation, target *core.Unit) bool {
+			return target.IsExecutePhase20()
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			result := spell.CalcDamage(sim, target, rankConfig.Direct.Damage(sim), spell.OutcomeRangedHitAndCrit)
-			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
-				spell.DealDamage(sim, result)
-			})
+			spell.DealDamageAfterTravel(sim, result)
 		},
 	})
 }

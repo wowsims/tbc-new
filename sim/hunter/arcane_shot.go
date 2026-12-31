@@ -8,7 +8,7 @@ var arcaneShotRank = spellData.ArcaneShot.BySpellID(27019)
 
 func (hunter *Hunter) registerArcaneShotSpell() {
 	hunter.ArcaneShot = hunter.RegisterRangedSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: arcaneShotRank.SpellID},
+		SpellID:        arcaneShotRank.SpellID,
 		SpellSchool:    arcaneShotRank.SpellSchool,
 		DefenseType:    arcaneShotRank.DefenseType,
 		ClassSpellMask: HunterSpellArcaneShot,
@@ -33,9 +33,7 @@ func (hunter *Hunter) registerArcaneShotSpell() {
 
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
 
-			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
-				spell.DealDamage(sim, result)
-			})
+			spell.DealDamageAfterTravel(sim, result)
 		},
 	})
 }

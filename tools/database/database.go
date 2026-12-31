@@ -150,11 +150,7 @@ func (db *WowDatabase) MergeZones(arr []*proto.UIZone) {
 	}
 }
 func (db *WowDatabase) MergeZone(src *proto.UIZone) {
-	if dst, ok := db.Zones[src.Id]; ok {
-		googleProto.Merge(dst, src)
-	} else {
-		db.Zones[src.Id] = src
-	}
+	mergeByID(db.Zones, src)
 }
 
 func (db *WowDatabase) MergeNpcs(arr []*proto.UINPC) {
@@ -164,11 +160,7 @@ func (db *WowDatabase) MergeNpcs(arr []*proto.UINPC) {
 }
 
 func (db *WowDatabase) MergeNpc(src *proto.UINPC) {
-	if dst, ok := db.Npcs[src.Id]; ok {
-		googleProto.Merge(dst, src)
-	} else {
-		db.Npcs[src.Id] = src
-	}
+	mergeByID(db.Npcs, src)
 }
 
 func (db *WowDatabase) MergeConsumable(src *proto.Consumable) {
@@ -184,11 +176,7 @@ func (db *WowDatabase) MergeConsumable(src *proto.Consumable) {
 }
 
 func (db *WowDatabase) MergeEffect(src *proto.SpellEffect) {
-	if dst, ok := db.Effects[src.Id]; ok {
-		googleProto.Merge(dst, src)
-	} else {
-		db.Effects[src.Id] = src
-	}
+	mergeByID(db.Effects, src)
 }
 
 func (db *WowDatabase) AddItemIcon(id int32, icon string, name string) {
@@ -209,6 +197,17 @@ func (db *WowDatabase) AddSpellIcon(id int32, icon string, name string) {
 
 type idKeyed interface {
 	GetId() int32
+}
+
+func mergeByID[T interface {
+	idKeyed
+	googleProto.Message
+}](into map[int32]T, src T) {
+	if dst, ok := into[src.GetId()]; ok {
+		googleProto.Merge(dst, src)
+	} else {
+		into[src.GetId()] = src
+	}
 }
 
 func mapToSlice[T idKeyed](m map[int32]T) []T {

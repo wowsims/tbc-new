@@ -11,46 +11,24 @@ import (
 func init() {
 	// https://www.wowhead.com/tbc/item=27484/libram-of-avengement
 	// Your Judgement spells grant +53 melee and spell crit rating for 5s.
-	core.NewItemEffect(27484, func(agent core.Agent) {
-		paladin := agent.(PaladinAgent).GetPaladin()
-
-		buffAura := paladin.NewTemporaryStatsAura(
+	newLibramProc(27484, "Libram of Avengement", 34258, func(paladin *Paladin) *core.StatBuffAura {
+		return paladin.NewTemporaryStatsAura(
 			"Justice",
 			core.ActionID{SpellID: 34260},
 			stats.Stats{stats.MeleeCritRating: 53, stats.SpellCritRating: 53},
 			time.Second*5,
 		)
-
-		aura := core.MakePermanent(paladin.RegisterAura(core.Aura{
-			Label:    "Libram of Avengement",
-			ActionID: core.ActionID{SpellID: 34258},
-		}).AttachProcTrigger(core.ProcTrigger{
-			Callback:       core.CallbackOnSpellHitDealt,
-			ClassSpellMask: SpellMaskJudgementOfCommand | SpellMaskJudgementOfRighteousness | SpellMaskJudgementOfBlood | SpellMaskJudgementOfVengeance,
-
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				buffAura.Activate(sim)
-			},
-		}))
-
-		paladin.ItemSwap.RegisterProc(27484, aura)
+	}, core.ProcTrigger{
+		Callback:       core.CallbackOnSpellHitDealt,
+		ClassSpellMask: SpellMaskJudgementOfCommand | SpellMaskJudgementOfRighteousness | SpellMaskJudgementOfBlood | SpellMaskJudgementOfVengeance,
 	})
 
 	// https://www.wowhead.com/tbc/item=22401/libram-of-hope
 	// Reduces the base mana cost of your Seal spells by 20.
-	core.NewItemEffect(22401, func(agent core.Agent) {
-		paladin := agent.(PaladinAgent).GetPaladin()
-
-		aura := core.MakePermanent(paladin.RegisterAura(core.Aura{
-			Label:    "Libram of Hope",
-			ActionID: core.ActionID{SpellID: 27848},
-		}).AttachSpellMod(core.SpellModConfig{
-			ClassMask: SpellMaskAllSeals,
-			Kind:      core.SpellMod_PowerCost_Flat,
-			IntValue:  -20,
-		}))
-
-		paladin.ItemSwap.RegisterProc(22401, aura)
+	newLibramMod(22401, "Libram of Hope", 27848, core.SpellModConfig{
+		ClassMask: SpellMaskAllSeals,
+		Kind:      core.SpellMod_PowerCost_Flat,
+		IntValue:  -20,
 	})
 
 	LibramMap{
@@ -78,23 +56,7 @@ func init() {
 				// Bonus judge damage implemented in sim/paladin/seals.go
 			}
 
-			paladin.OnSpellRegistered(func(spell *core.Spell) {
-				if !spell.Matches(SpellMaskSealOfTheCrusader) {
-					return
-				}
-
-				// On each cast: one that renews the seal counts for a libram swapped in since the last.
-				applyEffects := spell.ApplyEffects
-				spell.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-					applyEffects(sim, target, spell)
-					if paladin.Ranged().ID == config.ItemID {
-						aura.Activate(sim)
-					}
-				}
-				spell.RelatedSelfBuff.ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) {
-					aura.Deactivate(sim)
-				})
-			})
+			paladin.activateLibramDuring(SpellMaskSealOfTheCrusader, config.ItemID, aura)
 
 			// Only the seal starts it, so a swap to the libram must not.
 			paladin.RegisterItemSwapCallback([]proto.ItemSlot{proto.ItemSlot_ItemSlotRanged}, func(sim *core.Simulation, _ proto.ItemSlot) {
@@ -107,40 +69,22 @@ func init() {
 
 	// https://www.wowhead.com/tbc/item=27917/libram-of-the-eternal-rest
 	// Increases the damage of your Consecration spell by up to 47.
-	core.NewItemEffect(27917, func(agent core.Agent) {
-		paladin := agent.(PaladinAgent).GetPaladin()
-
-		// For some ungodly reason, Libram of the Eternal Rest has its own spell coeff...
-		// This means the coef has to be divided by the default Consecration spell coefficient
-		// to get the correct damage increase when it's then being multiplied in the dmg calc...
-		coef := 0.09525 / ConsecrationRankMap.HighestRank().Periodic.BonusCoefficient()
-		aura := core.MakePermanent(paladin.RegisterAura(core.Aura{
-			Label:    "Libram of the Eternal Rest",
-			ActionID: core.ActionID{SpellID: 34252},
-		}).AttachSpellMod(core.SpellModConfig{
-			ClassMask:  SpellMaskConsecration,
-			Kind:       core.SpellMod_BaseDamage_Flat,
-			FloatValue: 47.0 * coef,
-		}))
-
-		paladin.ItemSwap.RegisterProc(27917, aura)
+	// For some ungodly reason, Libram of the Eternal Rest has its own spell coeff...
+	// This means the coef has to be divided by the default Consecration spell coefficient
+	// to get the correct damage increase when it's then being multiplied in the dmg calc...
+	coef := 0.09525 / ConsecrationRankMap.HighestRank().Periodic.BonusCoefficient()
+	newLibramMod(27917, "Libram of the Eternal Rest", 34252, core.SpellModConfig{
+		ClassMask:  SpellMaskConsecration,
+		Kind:       core.SpellMod_BaseDamage_Flat,
+		FloatValue: 47.0 * coef,
 	})
 
 	// https://www.wowhead.com/tbc/item=28065/libram-of-wracking
 	// Increases the damage done by your Exorcism and Holy Wrath spells by up to 120.
-	core.NewItemEffect(28065, func(agent core.Agent) {
-		paladin := agent.(PaladinAgent).GetPaladin()
-
-		aura := core.MakePermanent(paladin.RegisterAura(core.Aura{
-			Label:    "Libram of Wracking",
-			ActionID: core.ActionID{SpellID: 33695},
-		}).AttachSpellMod(core.SpellModConfig{
-			ClassMask:  SpellMaskExorcism | SpellMaskHolyWrath,
-			Kind:       core.SpellMod_BaseDamage_Flat,
-			FloatValue: 120.0,
-		}))
-
-		paladin.ItemSwap.RegisterProc(28065, aura)
+	newLibramMod(28065, "Libram of Wracking", 33695, core.SpellModConfig{
+		ClassMask:  SpellMaskExorcism | SpellMaskHolyWrath,
+		Kind:       core.SpellMod_BaseDamage_Flat,
+		FloatValue: 120.0,
 	})
 
 	// https://www.wowhead.com/tbc/item=29388/libram-of-repentance
@@ -159,81 +103,38 @@ func init() {
 			core.NeverExpires,
 		)
 
-		paladin.OnSpellRegistered(func(spell *core.Spell) {
-			if !spell.Matches(SpellMaskHolyShield) {
-				return
-			}
-
-			spell.RelatedSelfBuff.ApplyOnGain(func(_ *core.Aura, sim *core.Simulation) {
-				if paladin.Ranged().ID == 29388 {
-					aura.Activate(sim)
-				}
-			}).ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) {
-				aura.Deactivate(sim)
-			})
-		})
+		paladin.activateLibramDuring(SpellMaskHolyShield, 29388, aura.Aura)
 	})
 
 	// https://www.wowhead.com/tbc/item=31033/libram-of-righteous-power
 	// Increases the damage dealt by Crusader Strike by 36.
-	core.NewItemEffect(31033, func(agent core.Agent) {
-		paladin := agent.(PaladinAgent).GetPaladin()
-
-		aura := core.MakePermanent(paladin.RegisterAura(core.Aura{
-			Label:    "Libram of Righteous Power",
-			ActionID: core.ActionID{SpellID: 37763},
-		}).AttachSpellMod(core.SpellModConfig{
-			ClassMask:  SpellMaskCrusaderStrike,
-			Kind:       core.SpellMod_BaseDamage_Flat,
-			FloatValue: 36.0,
-		}))
-
-		paladin.ItemSwap.RegisterProc(31033, aura)
+	newLibramMod(31033, "Libram of Righteous Power", 37763, core.SpellModConfig{
+		ClassMask:  SpellMaskCrusaderStrike,
+		Kind:       core.SpellMod_BaseDamage_Flat,
+		FloatValue: 36.0,
 	})
 
 	// https://www.wowhead.com/tbc/item=33503/libram-of-divine-judgement
 	// Your Judgement of Command ability has a chance to grant 200 attack power for 10s.
-	core.NewItemEffect(33503, func(agent core.Agent) {
-		paladin := agent.(PaladinAgent).GetPaladin()
-
-		buffAura := paladin.NewTemporaryStatsAura(
+	newLibramProc(33503, "Libram of Divine Judgement", 43745, func(paladin *Paladin) *core.StatBuffAura {
+		return paladin.NewTemporaryStatsAura(
 			"Crusader's Command",
 			core.ActionID{SpellID: 43747},
 			stats.Stats{stats.AttackPower: 200},
 			time.Second*10,
 		)
-
-		aura := core.MakePermanent(paladin.RegisterAura(core.Aura{
-			Label:    "Libram of Divine Judgement",
-			ActionID: core.ActionID{SpellID: 43745},
-		}).AttachProcTrigger(core.ProcTrigger{
-			Callback:       core.CallbackOnSpellHitDealt,
-			ClassSpellMask: SpellMaskJudgementOfCommand,
-			ProcChance:     0.4,
-
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				buffAura.Activate(sim)
-			},
-		}))
-
-		paladin.ItemSwap.RegisterProc(33503, aura)
+	}, core.ProcTrigger{
+		Callback:       core.CallbackOnSpellHitDealt,
+		ClassSpellMask: SpellMaskJudgementOfCommand,
+		ProcChance:     0.4,
 	})
 
 	// https://www.wowhead.com/tbc/item=33504/libram-of-divine-purpose
 	// Increases the damage done by your Seal of Righteousness and Judgement of Righteousness abilities by up to 94.
-	core.NewItemEffect(33504, func(agent core.Agent) {
-		paladin := agent.(PaladinAgent).GetPaladin()
-
-		aura := core.MakePermanent(paladin.RegisterAura(core.Aura{
-			Label:    "Libram of Divine Purpose",
-			ActionID: core.ActionID{SpellID: 43743},
-		}).AttachSpellMod(core.SpellModConfig{
-			ClassMask:  SpellMaskSealOfRighteousness | SpellMaskJudgementOfRighteousness,
-			Kind:       core.SpellMod_BaseDamage_Flat,
-			FloatValue: 94.0,
-		}))
-
-		paladin.ItemSwap.RegisterProc(33504, aura)
+	newLibramMod(33504, "Libram of Divine Purpose", 43743, core.SpellModConfig{
+		ClassMask:  SpellMaskSealOfRighteousness | SpellMaskJudgementOfRighteousness,
+		Kind:       core.SpellMod_BaseDamage_Flat,
+		FloatValue: 94.0,
 	})
 
 	LibramMap{
@@ -257,29 +158,65 @@ func init() {
 		// https://www.wowhead.com/tbc/item=35041/brutal-gladiators-libram-of-vengeance
 		{ItemID: 35041, AuraID: 46089, TriggerID: 46095, StatValue: 39, Label: "Brutal Gladiator's Libram of Vengeance", SpellMask: SpellMaskHolyShield},
 	}.RegisterAll(func(config LibramConfig) {
-		core.NewItemEffect(config.ItemID, func(agent core.Agent) {
-			paladin := agent.(PaladinAgent).GetPaladin()
-
-			buffAura := paladin.NewTemporaryStatsAura(
+		newLibramProc(config.ItemID, config.Label+" Trigger", config.TriggerID, func(paladin *Paladin) *core.StatBuffAura {
+			return paladin.NewTemporaryStatsAura(
 				config.Label,
 				core.ActionID{SpellID: config.AuraID},
 				stats.Stats{stats.ResilienceRating: config.StatValue},
 				time.Second*6,
 			)
+		}, core.ProcTrigger{
+			Callback:       core.CallbackOnCastComplete,
+			ClassSpellMask: config.SpellMask,
+		})
+	})
+}
 
-			aura := core.MakePermanent(paladin.RegisterAura(core.Aura{
-				Label:    config.Label + " Trigger",
-				ActionID: core.ActionID{SpellID: config.TriggerID},
-			}).AttachProcTrigger(core.ProcTrigger{
-				Callback:       core.CallbackOnCastComplete,
-				ClassSpellMask: config.SpellMask,
+// A libram that is one spell mod while it is worn.
+func newLibramMod(itemID int32, label string, spellID int32, config core.SpellModConfig) {
+	core.NewItemEffect(itemID, func(agent core.Agent) {
+		paladin := agent.(PaladinAgent).GetPaladin()
+		aura := core.MakePermanent(paladin.RegisterAura(core.Aura{
+			Label:    label,
+			ActionID: core.ActionID{SpellID: spellID},
+		}).AttachSpellMod(config))
 
-				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					buffAura.Activate(sim)
-				},
-			}))
+		paladin.ItemSwap.RegisterProc(itemID, aura)
+	})
+}
 
-			paladin.ItemSwap.RegisterProc(config.ItemID, aura)
+// A libram whose trigger puts a stat buff up.
+func newLibramProc(itemID int32, label string, spellID int32, newBuff func(*Paladin) *core.StatBuffAura, trigger core.ProcTrigger) {
+	core.NewItemEffect(itemID, func(agent core.Agent) {
+		paladin := agent.(PaladinAgent).GetPaladin()
+		trigger := trigger
+		trigger.Handler = core.ActivateAura(newBuff(paladin).Aura)
+		aura := core.MakePermanent(paladin.RegisterAura(core.Aura{
+			Label:    label,
+			ActionID: core.ActionID{SpellID: spellID},
+		}).AttachProcTrigger(trigger))
+
+		paladin.ItemSwap.RegisterProc(itemID, aura)
+	})
+}
+
+// Keeps a libram's aura up with the buff of the spell in the mask, while the libram is worn at the cast. A cast that
+// renews the buff counts for a libram swapped in since the last.
+func (paladin *Paladin) activateLibramDuring(classMask int64, itemID int32, aura *core.Aura) {
+	paladin.OnSpellRegistered(func(spell *core.Spell) {
+		if !spell.Matches(classMask) {
+			return
+		}
+
+		applyEffects := spell.ApplyEffects
+		spell.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			applyEffects(sim, target, spell)
+			if paladin.Ranged().ID == itemID {
+				aura.Activate(sim)
+			}
+		}
+		spell.RelatedSelfBuff.ApplyOnExpire(func(_ *core.Aura, sim *core.Simulation) {
+			aura.Deactivate(sim)
 		})
 	})
 }

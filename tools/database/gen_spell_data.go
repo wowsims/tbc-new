@@ -7,6 +7,7 @@ import (
 	"go/format"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -114,7 +115,8 @@ func discoverLadders(db *sql.DB, class dbc.DbcClass) ([]rankLadder, []string, er
 		return nil, nil, err
 	}
 
-	rows, err := db.Query(`
+	byName := map[string]map[int32][]rankCandidate{}
+	if err := eachRow(db, `
 		SELECT n.Name_lang, sla.Spell, s.NameSubtext_lang, sla.ClassMask, sla.SkillLine
 		FROM SkillLineAbility sla
 		JOIN SpellName n ON n.ID = sla.Spell
@@ -126,22 +128,15 @@ func discoverLadders(db *sql.DB, class dbc.DbcClass) ([]rankLadder, []string, er
 			WHERE (sla2.ClassMask & ?) != 0
 		)
 		AND s.NameSubtext_lang LIKE 'Rank %'
-		ORDER BY n.Name_lang, sla.Spell`, mask)
-	if err != nil {
-		return nil, nil, err
-	}
-	defer rows.Close()
-
-	byName := map[string]map[int32][]rankCandidate{}
-	for rows.Next() {
+		ORDER BY n.Name_lang, sla.Spell`, func(rows *sql.Rows) error {
 		var name, subtext string
 		var c rankCandidate
 		if err := rows.Scan(&name, &c.SpellID, &subtext, &c.ClassMask, &c.SkillLine); err != nil {
-			return nil, nil, err
+			return err
 		}
 		m := rankSubtext.FindStringSubmatch(subtext)
 		if m == nil {
-			continue
+			return nil
 		}
 		rank, _ := strconv.Atoi(m[1])
 		c.Rank = int32(rank)
@@ -149,8 +144,8 @@ func discoverLadders(db *sql.DB, class dbc.DbcClass) ([]rankLadder, []string, er
 			byName[name] = map[int32][]rankCandidate{}
 		}
 		byName[name][c.Rank] = append(byName[name][c.Rank], c)
-	}
-	if err := rows.Err(); err != nil {
+		return nil
+	}, mask); err != nil {
 		return nil, nil, err
 	}
 
@@ -199,23 +194,17 @@ func discoverLadders(db *sql.DB, class dbc.DbcClass) ([]rankLadder, []string, er
 // priest bit, which is how paladin Holy Shock reached the priest file. Inside an exclusive line a
 // ClassMask-0 spell must be this class's, which is what makes Ignite attributable.
 func exclusiveSkillLines(db *sql.DB, mask int) (map[int32]bool, error) {
-	rows, err := db.Query(`
-		SELECT SkillLine, group_concat(DISTINCT ClassMask)
-		FROM SkillLineAbility WHERE ClassMask != 0 GROUP BY SkillLine`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
 	lines := map[int32]bool{}
-	for rows.Next() {
+	err := eachRow(db, `
+		SELECT SkillLine, group_concat(DISTINCT ClassMask)
+		FROM SkillLineAbility WHERE ClassMask != 0 GROUP BY SkillLine`, func(rows *sql.Rows) error {
 		var line int32
 		var masks string
 		if err := rows.Scan(&line, &masks); err != nil {
-			return nil, err
+			return err
 		}
 		union := 0
-		for _, part := range strings.Split(masks, ",") {
+		for part := range strings.SplitSeq(masks, ",") {
 			m, err := strconv.Atoi(part)
 			if err != nil {
 				continue
@@ -225,8 +214,9 @@ func exclusiveSkillLines(db *sql.DB, mask int) (map[int32]bool, error) {
 		if union == mask {
 			lines[line] = true
 		}
-	}
-	return lines, rows.Err()
+		return nil
+	})
+	return lines, err
 }
 
 // A family is this class's if one of its ranks carries the class bit, or if its ranks sit in a skill
@@ -261,7 +251,7 @@ func resolveLadder(db *sql.DB, name string, byRank map[int32][]rankCandidate, ma
 	for rank := range byRank {
 		rankNums = append(rankNums, rank)
 	}
-	sort.Slice(rankNums, func(i, j int) bool { return rankNums[i] < rankNums[j] })
+	slices.Sort(rankNums)
 
 	var ambiguous []string
 	for _, rank := range rankNums {
@@ -563,7 +553,7 @@ func renderClassFile(db *sql.DB, pkg string, class dbc.DbcClass, namer *rankEnum
 		for rank := range l.Ranks {
 			ranks = append(ranks, rank)
 		}
-		sort.Slice(ranks, func(i, j int) bool { return ranks[i] < ranks[j] })
+		slices.Sort(ranks)
 
 		fmt.Fprintf(&b, "\t%s: shared.SpellDataTable{\n", l.Field)
 		for _, rank := range ranks {

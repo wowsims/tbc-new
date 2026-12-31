@@ -38,9 +38,9 @@ func (rogue *Rogue) registerStealthAura() {
 	})
 
 	rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: stealthRank.SpellID},
+		SpellID:        stealthRank.SpellID,
 		SpellSchool:    stealthRank.SpellSchool,
-		Flags:          core.SpellFlagAPL,
+		Flags:          core.SpellFlagAPL | core.SpellFlagCooldownOnEvent,
 		ClassSpellMask: RogueSpellStealth,
 
 		Cast: core.CastConfig{
@@ -52,9 +52,7 @@ func (rogue *Rogue) registerStealthAura() {
 		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
 			return sim.CurrentTime < 0
 		},
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.RelatedSelfBuff.Activate(sim)
-		},
+		ApplyEffects:    rogue.StealthAura.ActivateOnCast,
 		RelatedSelfBuff: rogue.StealthAura,
 	})
 }

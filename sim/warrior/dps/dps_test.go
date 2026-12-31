@@ -79,6 +79,25 @@ func dpsWarriorSuite() core.CharacterSuiteConfig {
 	}
 }
 
+// Runs an orc Arms warrior in the P1 gear with no raid buffs. change edits the player first and sets the rotation.
+func runArms(t *testing.T, encounter *proto.Encounter, iterations int32, change func(*proto.Player)) *proto.RaidSimResult {
+	t.Helper()
+	player := &proto.Player{
+		Class: proto.Class_ClassWarrior, Race: proto.Race_RaceOrc, TalentsString: DefaultArmsTalents, Spec: DefaultOptions,
+		Equipment: core.GetGearSet("../../../ui/specs/warrior/dps/gear_sets", "p1_arms").GearSet,
+	}
+	change(player)
+	result := core.RunRaidSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
+		Encounter:  encounter,
+		SimOptions: &proto.SimOptions{Iterations: iterations, RandomSeed: 101, IsTest: true},
+	})
+	if result.Error != nil {
+		t.Fatalf("the sim failed: %s", result.Error.Message)
+	}
+	return result
+}
+
 var DefaultOptions = &proto.Player_DpsWarrior{
 	DpsWarrior: &proto.DpsWarrior{
 		Options: &proto.DpsWarrior_Options{
@@ -94,13 +113,15 @@ var DefaultFuryTalents = "3500501130201-05050005505012050115"
 var DefaultArmsTalents = "32005011352010500221-0550000500521203"
 
 var DefaultConsumables = &proto.ConsumesSpec{
-	PotId:       22838,
-	FlaskId:     22854,
-	FoodId:      27658,
-	ConjuredId:  22788,
-	ExplosiveId: 30217,
-	SuperSapper: true,
-	OhImbueId:   29453,
-	ScrollAgi:   true,
-	ScrollStr:   true,
+	OffensivePotId: 22838, // Haste Potion
+	ConjuredId:     22788, // Flame Cap
+	FlaskId:        22854,
+	FoodId:         27658,
+	ExplosiveId:    23737, // Adamantite Grenade
+	ExtraIds: []int32{
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		23827, // Super Sapper Charge
+	},
+	OhImbueId: 23529, // Adamantite Sharpening Stone
 }

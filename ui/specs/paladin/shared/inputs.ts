@@ -1,9 +1,9 @@
 // Shared rotation inputs used by both protection and retribution paladin.
 // Holy has no simple rotation fields so it's not covered here.
+import * as InputHelpers from '@features/inputs/input_helpers';
 import { Spec } from '@generated/proto/common';
 import { PaladinAura } from '@generated/proto/paladin';
 import { ActionId } from '@sim/proto/action_id';
-import * as InputHelpers from '@ui-kit/input_helpers';
 
 type PaladinSimpleSpec = Spec.SpecProtectionPaladin | Spec.SpecRetributionPaladin;
 
@@ -32,7 +32,7 @@ export const AuraInput = <SpecType extends PaladinSimpleSpec>(labelTooltip: stri
 		label: 'Aura',
 		labelTooltip,
 		values: [
-			{ color: 'grey', value: PaladinAura.AuraNone, tooltip: 'None' },
+			{ value: PaladinAura.AuraNone },
 			{ actionId: ActionId.fromSpellId(27149), value: PaladinAura.DevotionAura, tooltip: 'Devotion Aura' },
 			{ actionId: ActionId.fromSpellId(27150), value: PaladinAura.RetributionAura, tooltip: 'Retribution Aura' },
 			{ actionId: ActionId.fromSpellId(19746), value: PaladinAura.ConcentrationAura, tooltip: 'Concentration Aura' },

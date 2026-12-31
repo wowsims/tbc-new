@@ -7,6 +7,7 @@ import (
 )
 
 type APLValueAutoSwingTime struct {
+	APLDurationValue
 	DefaultAPLValueImpl
 	unit     *Unit
 	autoType proto.APLValueAutoSwingTime_SwingType
@@ -17,9 +18,6 @@ func (rot *APLRotation) newValueAutoSwingTime(config *proto.APLValueAutoSwingTim
 		unit:     rot.unit,
 		autoType: config.AutoType,
 	}
-}
-func (value *APLValueAutoSwingTime) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeDuration
 }
 func (value *APLValueAutoSwingTime) GetDuration(sim *Simulation) time.Duration {
 	switch value.autoType {
@@ -38,6 +36,7 @@ func (value *APLValueAutoSwingTime) String() string {
 }
 
 type APLValueAutoTimeToNext struct {
+	APLDurationValue
 	DefaultAPLValueImpl
 	unit     *Unit
 	autoType proto.APLValueAutoAttackType
@@ -48,9 +47,6 @@ func (rot *APLRotation) newValueAutoTimeToNext(config *proto.APLValueAutoTimeToN
 		unit:     rot.unit,
 		autoType: config.AutoType,
 	}
-}
-func (value *APLValueAutoTimeToNext) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeDuration
 }
 func (value *APLValueAutoTimeToNext) GetDuration(sim *Simulation) time.Duration {
 	switch value.autoType {
@@ -71,6 +67,7 @@ func (value *APLValueAutoTimeToNext) String() string {
 }
 
 type APLValueAutoTimeSinceLast struct {
+	APLDurationValue
 	DefaultAPLValueImpl
 	unit     *Unit
 	autoType proto.APLValueAutoAttackType
@@ -81,9 +78,6 @@ func (rot *APLRotation) newValueAutoTimeSinceLast(config *proto.APLValueAutoTime
 		unit:     rot.unit,
 		autoType: config.AutoType,
 	}
-}
-func (value *APLValueAutoTimeSinceLast) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeDuration
 }
 func (value *APLValueAutoTimeSinceLast) GetDuration(sim *Simulation) time.Duration {
 	var swingValue time.Duration

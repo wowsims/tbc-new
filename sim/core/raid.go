@@ -204,7 +204,7 @@ func (raid *Raid) GetFirstEmptyRaidIndex() (*Party, int) {
 			continue
 		}
 
-		for partyIndex := 0; partyIndex < 5; partyIndex++ {
+		for partyIndex := range 5 {
 			slotTaken := false
 			for _, player := range party.Players {
 				if player.GetCharacter().PartyIndex == partyIndex {
@@ -312,18 +312,18 @@ func (raid *Raid) applyCharacterEffects(raidConfig *proto.Raid) *proto.RaidStats
 		}
 
 		// Apply all buffs to the players in this party.
-		for playerIdx, player := range party.Players {
-			if playerIdx >= len(partyConfig.Players) {
-				// This happens for target dummies.
+		for _, player := range party.Players {
+			if _, isTargetDummy := player.(*TargetDummy); isTargetDummy {
 				continue
 			}
-			playerConfig := partyConfig.Players[playerIdx]
+			char := player.GetCharacter()
+			// NewParty skips empty slots, so the config sits at the player's own slot.
+			playerConfig := partyConfig.Players[char.PartyIndex]
 			individualBuffs := &proto.IndividualBuffs{}
 			if playerConfig.Buffs != nil {
 				individualBuffs = playerConfig.Buffs
 			}
 
-			char := player.GetCharacter()
 			char.EnableHealthBar()
 			char.trackChanceOfDeath(playerConfig.HealingModel)
 			partyStats.Players[char.PartyIndex] = char.applyAllEffects(player, raidBuffs, partyBuffs, individualBuffs)
@@ -441,6 +441,17 @@ func SinglePlayerRaidProto(player *proto.Player, partyBuffs *proto.PartyBuffs, r
 		Buffs:   raidBuffs,
 		Debuffs: debuffs,
 	}
+}
+
+// The request's raid with the weighted player in its first slot, or a single-player raid when none is supplied.
+func statWeightsRaidProto(swr *proto.StatWeightsRequest) *proto.Raid {
+	raid := SinglePlayerRaidProto(swr.Player, swr.PartyBuffs, swr.RaidBuffs, swr.Debuffs)
+	if len(swr.GetRaid().GetParties()) > 0 && len(swr.Raid.Parties[0].GetPlayers()) > 0 {
+		raid = googleProto.Clone(swr.Raid).(*proto.Raid)
+		raid.Parties[0].Players[0] = swr.Player
+	}
+	raid.Tanks = swr.Tanks
+	return raid
 }
 
 func RaidPlayersWithClass(raid *proto.Raid, class proto.Class) []*proto.Player {

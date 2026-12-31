@@ -36,7 +36,7 @@ func (bear *GuardianDruid) doRotation(sim *core.Simulation) {
 
 	// Refresh Lacerate if at 5 stacks and about to expire.
 	if bear.shouldSaveLacerateStacks(sim) && bear.Lacerate.CanCast(sim, bear.CurrentTarget) {
-		bear.Lacerate.Cast(sim, bear.CurrentTarget)
+		bear.Lacerate.CastForRotation(sim, bear.CurrentTarget)
 		bear.tryQueueMaul(sim)
 		return
 	}
@@ -46,7 +46,7 @@ func (bear *GuardianDruid) doRotation(sim *core.Simulation) {
 		bear.FaerieFireAuras != nil &&
 		!bear.FaerieFireAuras.Get(bear.CurrentTarget).IsActive() &&
 		bear.FaerieFireFeral.CanCast(sim, bear.CurrentTarget) {
-		bear.FaerieFireFeral.Cast(sim, bear.CurrentTarget)
+		bear.FaerieFireFeral.CastForRotation(sim, bear.CurrentTarget)
 		bear.tryQueueMaul(sim)
 		return
 	}
@@ -54,14 +54,14 @@ func (bear *GuardianDruid) doRotation(sim *core.Simulation) {
 	// Maintain Demoralizing Roar.
 	if rot.MaintainDemoralizingRoar && bear.shouldDemoRoar(sim) &&
 		bear.DemoralizingRoar.CanCast(sim, bear.CurrentTarget) {
-		bear.DemoralizingRoar.Cast(sim, bear.CurrentTarget)
+		bear.DemoralizingRoar.CastForRotation(sim, bear.CurrentTarget)
 		bear.tryQueueMaul(sim)
 		return
 	}
 
 	// Mangle on cooldown.
 	if bear.MangleBear.CanCast(sim, bear.CurrentTarget) {
-		bear.MangleBear.Cast(sim, bear.CurrentTarget)
+		bear.MangleBear.CastForRotation(sim, bear.CurrentTarget)
 		bear.tryQueueMaul(sim)
 		return
 	}
@@ -69,28 +69,28 @@ func (bear *GuardianDruid) doRotation(sim *core.Simulation) {
 	// Swipe spam mode.
 	if rot.SwipeUsage == proto.FeralBearDruid_Rotation_SwipeUsage_Spam &&
 		bear.Swipe.CanCast(sim, bear.CurrentTarget) {
-		bear.Swipe.Cast(sim, bear.CurrentTarget)
+		bear.Swipe.CastForRotation(sim, bear.CurrentTarget)
 		bear.tryQueueMaul(sim)
 		return
 	}
 
 	// Build / maintain Lacerate stacks.
 	if bear.shouldLacerate(sim) && bear.Lacerate.CanCast(sim, bear.CurrentTarget) {
-		bear.Lacerate.Cast(sim, bear.CurrentTarget)
+		bear.Lacerate.CastForRotation(sim, bear.CurrentTarget)
 		bear.tryQueueMaul(sim)
 		return
 	}
 
 	// Swipe with enough AP.
 	if bear.shouldSwipe(sim) && bear.Swipe.CanCast(sim, bear.CurrentTarget) {
-		bear.Swipe.Cast(sim, bear.CurrentTarget)
+		bear.Swipe.CastForRotation(sim, bear.CurrentTarget)
 		bear.tryQueueMaul(sim)
 		return
 	}
 
 	// Lacerate as filler.
 	if bear.Lacerate.CanCast(sim, bear.CurrentTarget) {
-		bear.Lacerate.Cast(sim, bear.CurrentTarget)
+		bear.Lacerate.CastForRotation(sim, bear.CurrentTarget)
 		bear.tryQueueMaul(sim)
 		return
 	}
@@ -134,7 +134,7 @@ func (bear *GuardianDruid) shouldDemoRoar(sim *core.Simulation) bool {
 func (bear *GuardianDruid) tryQueueMaul(sim *core.Simulation) {
 	if bear.CurrentRage() >= float64(bear.BearRotation.MaulRageThreshold) &&
 		bear.Maul.CanCast(sim, bear.CurrentTarget) {
-		bear.Maul.Cast(sim, bear.CurrentTarget) // casts the queue spell (tag 1)
+		bear.Maul.CastForRotation(sim, bear.CurrentTarget) // casts the queue spell (tag 1)
 	}
 }
 

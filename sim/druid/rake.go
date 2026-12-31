@@ -12,12 +12,12 @@ var rakeTick = rakeRank.Periodic.(shared.SpellDataPeriodic)
 
 func (druid *Druid) registerRakeSpell() {
 	druid.Rake = druid.RegisterSpell(Cat, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: rakeRank.SpellID},
+		SpellID:        rakeRank.SpellID,
 		SpellSchool:    rakeRank.SpellSchool,
 		DefenseType:    rakeRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
 		ClassSpellMask: DruidSpellRake,
-		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL | core.SpellFlagBleedDot,
 
 		EnergyCost: core.EnergyCostOptions{
 			Cost:   rakeRank.Cost,
@@ -46,16 +46,12 @@ func (druid *Druid) registerRakeSpell() {
 				dot.SnapshotPhysical(target, rakeTick.Tick+0.02*dot.Spell.MeleeAttackPower(target))
 				druid.UpdateBleedPower(druid.Rake, sim, target, true, true)
 			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
+			OnTick: core.DealSnapshotTick,
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := rakeRank.Direct.Damage(sim) + 0.01*spell.MeleeAttackPower(target)
-			if druid.MangleAuras != nil && druid.MangleAuras.Get(target).IsActive() {
-				baseDamage *= 1.3
-			}
+			baseDamage *= druid.mangleMultiplier(target)
 
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 

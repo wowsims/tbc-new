@@ -1,15 +1,17 @@
 import { Class, EquipmentSpec, ItemSpec, Race } from '@generated/proto/common';
+import i18n from '@i18n/config';
 import { getEligibleItemSlots } from '@sim/proto/items';
 import { nameToClass, nameToRace } from '@sim/proto/names';
 import { talentSpellIdsToTalentString } from '@sim/talents/factory';
 import { toastManager } from '@ui-kit/Toast';
 
+import { IMPORT_EXPORT_ICONS } from '../icons';
 import { finishIndividualImport } from './finish_individual_import';
 import type { ImporterDefinition } from './types';
 
 const removedSuffixesBody = (itemNames: string[]) => (
 	<div>
-		<p>Sixty Upgrades currently exports the wrong Random Suffixes. We have removed the random suffix on the following item(s):</p>
+		<p>{i18n.t('import.sixty_upgrades.removed_random_suffixes')}</p>
 		<ul>
 			{itemNames.map((itemName, index) => (
 				<li key={index}>
@@ -24,14 +26,15 @@ const removedSuffixesBody = (itemNames: string[]) => (
 const TALENT_SPELL_ID_ALIASES: Record<number, number> = { 16958: 37116, 16961: 37117 };
 
 export const SIXTY_UPGRADES_IMPORTER: ImporterDefinition = {
-	title: 'Sixty Upgrades Import',
+	title: i18n.t('import.sixty_upgrades.title'),
+	icon: IMPORT_EXPORT_ICONS.sixtyUpgrades,
 	allowFileUpload: true,
 	onImport: async (host, data) => {
 		let importJson: any | null;
 		try {
 			importJson = JSON.parse(data);
 		} catch {
-			throw new Error('Please use a valid Sixty Upgrades export.');
+			throw new Error(i18n.t('import.sixty_upgrades.error_invalid_export'));
 		}
 
 		const missingItems: number[] = [];
@@ -39,12 +42,12 @@ export const SIXTY_UPGRADES_IMPORTER: ImporterDefinition = {
 
 		const charClass = nameToClass((importJson?.character?.gameClass as string) || '');
 		if (charClass == Class.ClassUnknown) {
-			throw new Error('Could not parse Class!');
+			throw new Error(i18n.t('import.errors.cannot_parse_class'));
 		}
 
 		const race = nameToRace((importJson?.character?.race as string) || '');
 		if (race == Race.RaceUnknown) {
-			throw new Error('Could not parse Race!');
+			throw new Error(i18n.t('import.errors.cannot_parse_race'));
 		}
 
 		let talentsStr = '';

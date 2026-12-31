@@ -153,9 +153,7 @@ func TestWeaponSpecializationsAfterSwap(t *testing.T) {
 	} {
 		rogue.ItemSwap.SwapItems(sim, tc.set, false)
 		before := extraSwing.SpellMetrics[target.UnitIndex].Casts
-		for end := sim.CurrentTime + 15*time.Minute; sim.CurrentTime < end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 15*time.Minute)
 		if procs := extraSwing.SpellMetrics[target.UnitIndex].Casts - before; (procs > 0) != tc.swordProcs {
 			t.Errorf("%s: %d extra swings", tc.weapon, procs)
 		}
@@ -193,9 +191,7 @@ func TestPremeditationPointsAreLostWhenUnused(t *testing.T) {
 				spell.SkipCastAndApplyEffects(sim, target)
 			}
 		}
-		for end := sim.CurrentTime + 11*time.Second; sim.CurrentTime < end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 11*time.Second)
 		if got := rogue.ComboPoints(); got != tc.want {
 			t.Errorf("%s: %d combo points after 11 seconds, want %d", tc.name, got, tc.want)
 		}
@@ -209,9 +205,7 @@ func TestSealFateHearsGhostlyStrike(t *testing.T) {
 	target := sim.Encounter.ActiveTargetUnits[0]
 	rogue.AddStatsDynamic(sim, stats.Stats{stats.PhysicalHitPercent: 100, stats.PhysicalCritPercent: 200, stats.ExpertiseRating: 5000})
 	rogue.GetSpell(core.ActionID{SpellID: ghostlyStrike}).SkipCastAndApplyEffects(sim, target)
-	for end := sim.CurrentTime + time.Second; sim.CurrentTime < end; {
-		sim.Step()
-	}
+	core.StepFor(t, sim, time.Second)
 	if got := rogue.ComboPoints(); got != 2 {
 		t.Errorf("a critical Ghostly Strike gives %d combo points, want 2", got)
 	}
@@ -399,8 +393,8 @@ func TestShadowstepThreat(t *testing.T) {
 	}
 }
 
-// Blade Flurry (13877) lacks Can Proc From Procs: it copies a white hit, not the hit of a proc.
-func TestBladeFlurryIgnoresProcs(t *testing.T) {
+// A rogue with Blade Flurry up on the first of two targets.
+func newBladeFlurryFight() (*core.Simulation, *Rogue, []*core.Unit) {
 	sim := core.NewSim(&proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
 			Class: proto.Class_ClassRogue, Race: proto.Race_RaceHuman, Spec: DefaultOptions, TalentsString: "-00000000000001",
@@ -411,8 +405,13 @@ func TestBladeFlurryIgnoresProcs(t *testing.T) {
 	}, simsignals.CreateSignals())
 	sim.Reset()
 	rogue := sim.Raid.Parties[0].Players[0].(*Rogue)
-	targets := sim.Encounter.ActiveTargetUnits
 	rogue.BladeFlurryAura.Activate(sim)
+	return sim, rogue, sim.Encounter.ActiveTargetUnits
+}
+
+// Blade Flurry (13877) lacks Can Proc From Procs: it copies a white hit, not the hit of a proc.
+func TestBladeFlurryIgnoresProcs(t *testing.T) {
+	sim, rogue, targets := newBladeFlurryFight()
 	copies := &rogue.GetSpell(core.ActionID{SpellID: 22482}).SpellMetrics[targets[1].UnitIndex].Hits
 
 	swing := rogue.AutoAttacks.MHAuto()
@@ -429,6 +428,43 @@ func TestBladeFlurryIgnoresProcs(t *testing.T) {
 		rogue.OnSpellHitDealt(sim, swing, &core.SpellResult{Target: targets[0], Outcome: core.OutcomeHit, Damage: 100})
 		if got := *copies - before; got != tc.want {
 			t.Errorf("%s: %d copies, want %d", tc.name, got, tc.want)
+		}
+	}
+}
+
+// Blade Flurry's copy pays the second target's armor in place of the first's, also of an Envenom, which paid none. It takes the second's percent damage
+// taken, but no flat one (EV-0050).
+func TestBladeFlurryCopyDamage(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		set  func(second *core.Unit)
+		want float64
+	}{
+		{"nothing more", func(_ *core.Unit) {}, 1},
+		{"4% more damage taken", func(second *core.Unit) {
+			second.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical] *= 1.04
+		}, 1.04},
+		{"42 more damage taken", func(second *core.Unit) { second.PseudoStats.BonusPhysicalDamageTaken += 42 }, 1},
+	} {
+		sim, rogue, targets := newBladeFlurryFight()
+		first, second := targets[0], targets[1]
+		first.AddStatDynamic(sim, stats.Armor, -3000)
+		tc.set(second)
+		copied := rogue.GetSpell(core.ActionID{SpellID: 22482})
+		armor := func(target *core.Unit) float64 {
+			return rogue.AttackTables[target.UnitIndex].GetArmorDamageModifier(copied)
+		}
+		want := 100 / armor(first) * armor(second) * tc.want
+		for name, hit := range map[string]*core.Spell{"white hit": rogue.AutoAttacks.MHAuto(), "Envenom": rogue.Envenom} {
+			metrics := &copied.SpellMetrics[second.UnitIndex]
+			before := metrics.TotalDamage
+			rogue.OnSpellHitDealt(sim, hit, &core.SpellResult{Target: first, Outcome: core.OutcomeHit, Damage: 100})
+			if dealt := metrics.TotalDamage - before; !core.WithinToleranceFloat64(want, dealt, 1e-9) {
+				t.Errorf("second target with %s: %s copied for %.3f, want %.3f", tc.name, name, dealt, want)
+			}
+			if metrics.Casts != 0 || copied.SpellMetrics[first.UnitIndex].Casts != 0 {
+				t.Errorf("%s: the copy counts as %d casts on its target and %d on the first, want 0", name, metrics.Casts, copied.SpellMetrics[first.UnitIndex].Casts)
+			}
 		}
 	}
 }
@@ -459,9 +495,7 @@ func TestPremeditationTakesBackWhatItAdded(t *testing.T) {
 		if got, want := rogue.ComboPoints(), min(points+2, 5); got != want {
 			t.Fatalf("%d combo points after Premeditation at %d, want %d", got, points, want)
 		}
-		for end := sim.CurrentTime + 11*time.Second; sim.CurrentTime < end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 11*time.Second)
 		if got := rogue.ComboPoints(); got != points {
 			t.Errorf("%d combo points 11 seconds after Premeditation at %d, want %d", got, points, points)
 		}
@@ -483,12 +517,14 @@ func TestSlayersArmorMutilate(t *testing.T) {
 
 // A Blood Elf rogue gets 10 energy for each charge of Mana Tap, and both racials end Stealth.
 func TestBloodElfRogueRacials(t *testing.T) {
+	target := core.NewDefaultTarget()
+	target.UnitClass = proto.Class_ClassPaladin
 	sim := core.NewSim(&proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
 			Class: proto.Class_ClassRogue, Race: proto.Race_RaceBloodElf, Spec: DefaultOptions,
 			Equipment: &proto.EquipmentSpec{}, Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
 		}, nil, nil, nil),
-		Encounter:  &proto.Encounter{Duration: 3600, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		Encounter:  &proto.Encounter{Duration: 3600, Targets: []*proto.Target{target}},
 		SimOptions: &proto.SimOptions{Iterations: 1, RandomSeed: 101},
 	}, simsignals.CreateSignals())
 	sim.Reset()
@@ -504,7 +540,9 @@ func TestBloodElfRogueRacials(t *testing.T) {
 		rogue.GCD.Reset()
 		spell.CD.Reset()
 		rogue.StealthAura.Activate(sim)
-		spell.Cast(sim, rogue.CurrentTarget)
+		if !spell.Cast(sim, rogue.CurrentTarget) {
+			t.Fatalf("spell %d cannot be cast", spellID)
+		}
 		if rogue.IsStealthed() {
 			t.Errorf("spell %d keeps Stealth", spellID)
 		}

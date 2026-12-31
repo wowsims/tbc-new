@@ -12,24 +12,10 @@ import (
 func init() {
 
 	// Enchant Gloves - Threat
-	core.NewEnchantEffect(2613, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Increase Threat",
-		})).AttachMultiplicativePseudoStatBuff(&character.PseudoStats.ThreatMultiplier, 1.02)
-
-		character.ItemSwap.RegisterEnchantProc(2613, aura)
-	})
+	registerThreatEnchant(2613, "Increase Threat", 1.02)
 
 	// Enchant Cloak - Subtlety
-	core.NewEnchantEffect(2621, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label: "Decrease Threat",
-		})).AttachMultiplicativePseudoStatBuff(&character.PseudoStats.ThreatMultiplier, 0.98)
-
-		character.ItemSwap.RegisterEnchantProc(2621, aura)
-	})
+	registerThreatEnchant(2621, "Decrease Threat", 0.98)
 
 	// Crusader
 	// EffectID: 1900, Proc SpellID: 20007
@@ -72,5 +58,16 @@ func init() {
 				character.GainHealth(sim, sim.Roll(45, 75), healthMetrics)
 			},
 		})
+	})
+}
+
+func registerThreatEnchant(effectID int32, label string, multiplier float64) {
+	core.NewEnchantEffect(effectID, func(agent core.Agent) {
+		character := agent.GetCharacter()
+		aura := core.MakePermanent(character.RegisterAura(core.Aura{
+			Label: label,
+		})).AttachMultiplicativePseudoStatBuff(&character.PseudoStats.ThreatMultiplier, multiplier)
+
+		character.ItemSwap.RegisterEnchantProc(effectID, aura)
 	})
 }

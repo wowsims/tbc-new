@@ -55,6 +55,16 @@ func NewItemEffect(id int32, itemEffect ApplyEffect) {
 	}
 }
 
+// An item whose effect is one aura, up while the item is worn. attach gives the aura its effect.
+func NewWornItemAura(id int32, label string, attach func(agent Agent, aura *Aura)) {
+	NewItemEffect(id, func(agent Agent) {
+		character := agent.GetCharacter()
+		aura := character.RegisterAura(Aura{Label: label})
+		attach(agent, aura)
+		character.ItemSwap.RegisterProc(id, MakePermanent(aura))
+	})
+}
+
 func NewEnchantEffect(id int32, enchantEffect ApplyEffect) {
 	if WITH_DB {
 		if GetEnchantByEffectID(id) == nil {
@@ -73,8 +83,9 @@ func NewEnchantEffect(id int32, enchantEffect ApplyEffect) {
 }
 
 func (equipment *Equipment) applyItemEffects(agent Agent, registeredItemEffects map[int32]bool, registeredItemEnchantEffects map[int32]bool, includeGemEffects bool) {
+	class := agent.GetCharacter().Class
 	for _, eq := range equipment {
-		if applyItemEffect, ok := itemEffects[eq.ID]; ok && !registeredItemEffects[eq.ID] {
+		if applyItemEffect, ok := itemEffects[eq.ID]; ok && !registeredItemEffects[eq.ID] && eq.UsableBy(class) {
 			applyItemEffect(agent)
 			registeredItemEffects[eq.ID] = true
 		}

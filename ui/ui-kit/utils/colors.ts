@@ -1,6 +1,5 @@
 import { ItemQuality } from '@generated/proto/common';
 import { ResourceType } from '@generated/proto/spell';
-import { UIItem_FactionRestriction } from '@generated/proto/ui';
 
 export const QUALITY_TEXT: Record<ItemQuality, string> = {
 	[ItemQuality.ItemQualityJunk]: 'text-quality-junk',
@@ -70,11 +69,6 @@ export const SPELL_SCHOOL_BG: Record<string, string> = {
 	plague: 'bg-linear-to-r/srgb from-school-shadow to-school-nature',
 	firestorm: 'bg-linear-to-r/srgb from-school-fire to-school-nature',
 	elemental: 'bg-linear-to-r/srgb from-school-frost via-school-nature to-school-fire',
-};
-
-export const FACTION_TEXT: Record<UIItem_FactionRestriction.HORDE_ONLY | UIItem_FactionRestriction.ALLIANCE_ONLY, string> = {
-	[UIItem_FactionRestriction.HORDE_ONLY]: 'text-faction-horde',
-	[UIItem_FactionRestriction.ALLIANCE_ONLY]: 'text-faction-alliance',
 };
 
 export type ClassCssScheme = 'druid' | 'hunter' | 'mage' | 'paladin' | 'priest' | 'rogue' | 'shaman' | 'warlock' | 'warrior';

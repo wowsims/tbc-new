@@ -17,17 +17,17 @@ func init() {
 		PPM:    1,
 		Spell: func(character *core.Character) *core.Spell {
 			return character.GetOrRegisterSpell(core.SpellConfig{
-				ActionID:    core.ActionID{SpellID: 34580},
+				SpellID:     34580,
 				ProcMask:    core.ProcMaskEmpty,
 				SpellSchool: core.SpellSchoolPhysical,
 				DefenseType: core.DefenseTypeMelee,
-				Flags:       core.SpellFlagPassiveSpell | core.SpellFlagIgnoreResists,
+				Flags:       core.SpellFlagPassiveSpell | core.SpellFlagIgnoreResists | core.SpellFlagNoActiveDefense,
 
 				DamageMultiplier: 1,
 				ThreatMultiplier: 1,
 
 				ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-					spell.CalcAndDealDamage(sim, target, 600, spell.OutcomeMeleeSpecialNoBlockDodgeParry)
+					spell.CalcAndDealDamage(sim, target, 600, spell.OutcomeMeleeSpecialHitAndCrit)
 				},
 			})
 		},
@@ -54,10 +54,7 @@ func init() {
 				},
 			)
 
-			return func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				arpAura.Activate(sim)
-				arpAura.AddStack(sim)
-			}
+			return core.ActivateAndStack(arpAura.Aura)
 		},
 	})
 
@@ -121,10 +118,7 @@ func init() {
 					},
 				})
 
-			return func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				aura.Activate(sim)
-				aura.AddStack(sim)
-			}
+			return core.ActivateAndStack(aura)
 		},
 	})
 
@@ -233,10 +227,7 @@ func init() {
 		})
 
 		procTrigger.ApplyOnInit(func(aura *core.Aura, sim *core.Simulation) {
-			config := *character.AutoAttacks.MHConfig()
-			config.ActionID = config.ActionID.WithTag(31332)
-			config.Flags |= core.SpellFlagPassiveSpell
-			blinkStrikeSpell = character.GetOrRegisterSpell(config)
+			blinkStrikeSpell = character.RegisterExtraSwing(31332)
 		})
 
 		character.ItemSwap.RegisterProc(31332, procTrigger)
@@ -249,7 +240,7 @@ func init() {
 		PPM:    1,
 		Aura: func(character *core.Character) *core.Aura {
 			spell := character.GetOrRegisterSpell(core.SpellConfig{
-				ActionID:    core.ActionID{SpellID: 40293},
+				SpellID:     40293,
 				SpellSchool: core.SpellSchoolShadow,
 				ProcMask:    core.ProcMaskEmpty,
 				Flags:       core.SpellFlagPassiveSpell | core.SpellFlagProc, // 40293 lacks Not a Proc.
@@ -271,9 +262,7 @@ func init() {
 				ProcMask:        core.ProcMaskMelee,
 				Outcome:         core.OutcomeLanded,
 				Callback:        core.CallbackOnSpellHitDealt,
-				Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
-					spell.Cast(sim, result.Target)
-				},
+				Handler:         core.CastAtTarget(spell),
 			})
 		},
 	})
@@ -305,11 +294,10 @@ func init() {
 			Name:   itemName,
 			PPM:    ppm,
 			Spell: func(character *core.Character) *core.Spell {
-				actionID := core.ActionID{SpellID: spellID}
-				healthMetrics := character.NewHealthMetrics(actionID)
+				heal := character.RegisterLeechHeal(core.SpellConfig{SpellID: spellID, SpellSchool: core.SpellSchoolShadow})
 
 				return character.GetOrRegisterSpell(core.SpellConfig{
-					ActionID:    actionID,
+					SpellID:     spellID,
 					SpellSchool: core.SpellSchoolShadow,
 					DefenseType: core.DefenseTypeMagic,
 					ProcMask:    core.ProcMaskEmpty,
@@ -320,7 +308,7 @@ func init() {
 
 					ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 						result := spell.CalcAndDealDamage(sim, target, sim.Roll(minDmg, maxDmg), spell.OutcomeMagicHit)
-						character.GainHealth(sim, result.Damage, healthMetrics)
+						heal(sim, result.Damage)
 					},
 				})
 			},
@@ -339,7 +327,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:     core.ActionID{ItemID: 28767},
+			ItemID:       28767,
 			SpellSchool:  core.SpellSchoolPhysical,
 			ProcMask:     core.ProcMaskEmpty,
 			Flags:        core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreResists,
@@ -409,26 +397,13 @@ func init() {
 						ICD:      time.Second * 45,
 						Outcome:  core.OutcomeLanded,
 						Callback: core.CallbackOnSpellHitDealt,
-						Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-							aura.Activate(sim)
-						},
+						Handler:  core.ActivateAura(aura.Aura),
 					}).
-					ApplyOnGain(func(aura *core.Aura, sim *core.Simulation) {
-						for _, at := range character.AttackTables {
-							at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Add(stats.Stats{
-								stats.AttackPower:       200,
-								stats.RangedAttackPower: 200,
-							})
-						}
-					}).
-					ApplyOnExpire(func(aura *core.Aura, sim *core.Simulation) {
-						for _, at := range character.AttackTables {
-							at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Subtract(stats.Stats{
-								stats.AttackPower:       200,
-								stats.RangedAttackPower: 200,
-							})
-						}
-					}).
+					// Demon Slaying 200, the set bonus's spell, states the attack power against Demons.
+					AttachMobTypeBonusStats(core.ActionID{SpellID: 41433}, stats.Stats{
+						stats.AttackPower:       200,
+						stats.RangedAttackPower: 200,
+					}, proto.MobType_MobTypeDemon).
 					ExposeToAPL(41434)
 
 				character.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {

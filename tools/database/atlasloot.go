@@ -1,6 +1,7 @@
 package database
 
 import (
+	"database/sql"
 	"fmt"
 	"log"
 	"regexp"
@@ -35,8 +36,8 @@ func readAtlasLootSourceData(db *WowDatabase, expansion proto.Expansion, srcUrl 
 
 	itemPattern := regexp.MustCompile(`^\[([0-9]+)\] = {(.*)},$`)
 	typePattern := regexp.MustCompile(`\[3\] = (\d+),.*\[4\] = (\d+)`)
-	lines := strings.Split(srcTxt, "\n")
-	for _, line := range lines {
+	lines := strings.SplitSeq(srcTxt, "\n")
+	for line := range lines {
 		match := itemPattern.FindStringSubmatch(line)
 		if match != nil {
 			idStr := match[1]
@@ -331,7 +332,7 @@ func readZoneData(db *WowDatabase, dbHelper *DBHelper) {
 		zoneIDs = append(zoneIDs, zoneID)
 	}
 
-	zoneNames, error := loadZones(dbHelper)
+	zoneNames, error := LoadZones(dbHelper)
 	if error != nil {
 		panic(error)
 	}
@@ -341,25 +342,19 @@ func readZoneData(db *WowDatabase, dbHelper *DBHelper) {
 	}
 }
 
-func loadZones(dbHelper *DBHelper) (map[int32]string, error) {
-	const query = `SELECT ID, AreaName_lang FROM AreaTable`
-
-	rows, err := dbHelper.db.Query(query)
-	if err != nil {
-		return nil, fmt.Errorf("querying drop sources: %w", err)
-	}
-	defer rows.Close()
-
-	var zoneId int32
-	var zoneName string
+// Every AreaTable id in the game files, with its name.
+func LoadZones(dbHelper *DBHelper) (map[int32]string, error) {
 	namesByZone := make(map[int32]string)
-	for rows.Next() {
-		e := rows.Scan(&zoneId, &zoneName)
-		if e != nil {
-			return nil, e
+	if err := eachRow(dbHelper.db, `SELECT ID, AreaName_lang FROM AreaTable`, func(rows *sql.Rows) error {
+		var zoneId int32
+		var zoneName string
+		if err := rows.Scan(&zoneId, &zoneName); err != nil {
+			return err
 		}
-
 		namesByZone[zoneId] = zoneName
+		return nil
+	}); err != nil {
+		return nil, fmt.Errorf("reading the zone names: %w", err)
 	}
 
 	return namesByZone, nil

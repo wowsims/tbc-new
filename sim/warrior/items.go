@@ -4,15 +4,18 @@ import (
 	"time"
 
 	"github.com/wowsims/tbc/sim/core"
-	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 // Dungeon Set 3 - Tank
+// The pieces state no class allowlist, so other classes can wear them. The bonuses do not apply to them.
 var ItemSetBoldArmor = core.NewItemSet(core.ItemSet{
 	Name: "Bold Armor",
 	Bonuses: map[int32]core.ApplySetBonus{
 		2: func(agent core.Agent, setBonusAura *core.Aura) {
+			if _, ok := agent.(WarriorAgent); !ok {
+				return
+			}
 			setBonusAura.
 				AttachSpellMod(core.SpellModConfig{
 					ClassMask: SpellMaskShouts,
@@ -22,11 +25,11 @@ var ItemSetBoldArmor = core.NewItemSet(core.ItemSet{
 				ExposeToAPL(37512)
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			if agent.GetCharacter().Class != proto.Class_ClassWarrior {
+			warriorAgent, ok := agent.(WarriorAgent)
+			if !ok {
 				return
 			}
-
-			warrior := agent.(WarriorAgent).GetWarrior()
+			warrior := warriorAgent.GetWarrior()
 
 			setBonusAura.
 				ApplyOnGain(func(aura *core.Aura, sim *core.Simulation) {
@@ -74,15 +77,11 @@ var sharedPvpSetBonus = map[int32]core.ApplySetBonus{
 var ItemSetWarbringerBattlegear = core.NewItemSet(core.ItemSet{
 	Name: "Warbringer Battlegear",
 	Bonuses: map[int32]core.ApplySetBonus{
-		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachSpellMod(core.SpellModConfig{
-					ClassMask: SpellMaskWhirlwind,
-					Kind:      core.SpellMod_PowerCost_Flat,
-					IntValue:  -5,
-				}).
-				ExposeToAPL(37518)
-		},
+		2: core.SpellModSetBonus(37518, core.SpellModConfig{
+			ClassMask: SpellMaskWhirlwind,
+			Kind:      core.SpellMod_PowerCost_Flat,
+			IntValue:  -5,
+		}),
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			warrior := agent.(WarriorAgent).GetWarrior()
 			actionID := core.ActionID{SpellID: 37521}
@@ -198,21 +197,15 @@ var ItemSetDestroyerBattlegear = core.NewItemSet(core.ItemSet{
 					Name:           "Destroyer Battlegear - 2PC - Trigger",
 					ClassSpellMask: SpellMaskOverpower,
 					Callback:       core.CallbackOnSpellHitDealt,
-					Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-						aura.Activate(sim)
-					},
+					Handler:        core.ActivateAura(aura),
 				}).
 				ExposeToAPL(37528)
 		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachSpellMod(core.SpellModConfig{
-					ClassMask: SpellMaskMortalStrike | SpellMaskBloodthirst,
-					Kind:      core.SpellMod_PowerCost_Flat,
-					IntValue:  -5,
-				}).
-				ExposeToAPL(37535)
-		},
+		4: core.SpellModSetBonus(37535, core.SpellModConfig{
+			ClassMask: SpellMaskMortalStrike | SpellMaskBloodthirst,
+			Kind:      core.SpellMod_PowerCost_Flat,
+			IntValue:  -5,
+		}),
 	},
 })
 
@@ -265,9 +258,7 @@ var ItemSetDestroyerArmor = core.NewItemSet(core.ItemSet{
 					ProcChance:         0.07,
 					RequireDamageDealt: true,
 					Callback:           core.CallbackOnSpellHitTaken,
-					Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-						aura.Activate(sim)
-					},
+					Handler:            core.ActivateAura(aura.Aura),
 				}).
 				ExposeToAPL(actionID.SpellID)
 		},
@@ -278,24 +269,16 @@ var ItemSetDestroyerArmor = core.NewItemSet(core.ItemSet{
 var ItemSetOnslaughtBattlegear = core.NewItemSet(core.ItemSet{
 	Name: "Onslaught Battlegear",
 	Bonuses: map[int32]core.ApplySetBonus{
-		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachSpellMod(core.SpellModConfig{
-					ClassMask: SpellMaskExecute,
-					Kind:      core.SpellMod_PowerCost_Flat,
-					IntValue:  -3,
-				}).
-				ExposeToAPL(38398)
-		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachSpellMod(core.SpellModConfig{
-					ClassMask:  SpellMaskMortalStrike | SpellMaskBloodthirst,
-					Kind:       core.SpellMod_DamageDone_Flat,
-					FloatValue: 0.05,
-				}).
-				ExposeToAPL(38399)
-		},
+		2: core.SpellModSetBonus(38398, core.SpellModConfig{
+			ClassMask: SpellMaskExecute,
+			Kind:      core.SpellMod_PowerCost_Flat,
+			IntValue:  -3,
+		}),
+		4: core.SpellModSetBonus(38399, core.SpellModConfig{
+			ClassMask:  SpellMaskMortalStrike | SpellMaskBloodthirst,
+			Kind:       core.SpellMod_DamageDone_Flat,
+			FloatValue: 0.05,
+		}),
 	},
 })
 
@@ -309,15 +292,11 @@ var ItemSetOnslaughtArmor = core.NewItemSet(core.ItemSet{
 
 			setBonusAura.ExposeToAPL(38408)
 		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.
-				AttachSpellMod(core.SpellModConfig{
-					ClassMask:  SpellMaskShieldSlam,
-					Kind:       core.SpellMod_DamageDone_Flat,
-					FloatValue: 0.1,
-				}).
-				ExposeToAPL(38407)
-		},
+		4: core.SpellModSetBonus(38407, core.SpellModConfig{
+			ClassMask:  SpellMaskShieldSlam,
+			Kind:       core.SpellMod_DamageDone_Flat,
+			FloatValue: 0.1,
+		}),
 	},
 })
 
@@ -358,9 +337,7 @@ func init() {
 			},
 		})
 
-		eligibleSlots := character.ItemSwap.EligibleSlotsForItem(32485)
-		character.AddStatProcBuff(32485, aura, false, eligibleSlots)
-		character.ItemSwap.RegisterProc(32485, procAura)
+		character.AddItemStatProc(32485, aura, procAura)
 	})
 }
 

@@ -12,10 +12,6 @@ func (mage *Mage) registerCombustionSpell() {
 	}
 
 	actionID := core.ActionID{SpellID: 11129}
-	cd := core.Cooldown{
-		Timer:    mage.NewTimer(),
-		Duration: time.Minute * 3,
-	}
 
 	numCrits := 0
 	critPerStack := 0.0
@@ -41,8 +37,6 @@ func (mage *Mage) registerCombustionSpell() {
 
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
 			critMod.Deactivate()
-			cd.Use(sim)
-			mage.UpdateMajorCooldowns()
 		},
 
 		OnStacksChange: func(aura *core.Aura, sim *core.Simulation, oldStacks, newStacks int32) {
@@ -84,18 +78,15 @@ func (mage *Mage) registerCombustionSpell() {
 	combustSpell := mage.RegisterSpell(core.SpellConfig{
 		ActionID:    actionID,
 		DefenseType: core.DefenseTypeMagic,
-		Flags:       core.SpellFlagNoOnCastComplete,
+		Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagCooldownOnEvent,
 		Cast: core.CastConfig{
-			CD: cd,
+			CD: core.Cooldown{
+				Timer:    mage.NewTimer(),
+				Duration: time.Minute * 3,
+			},
 		},
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return !combustAura.IsActive()
-		},
-
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			combustAura.Activate(sim)
-		},
+		ApplyEffects: combustAura.ActivateOnCast,
 
 		RelatedSelfBuff: combustAura,
 	})

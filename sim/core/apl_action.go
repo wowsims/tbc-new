@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/wowsims/tbc/sim/core/proto"
 )
@@ -10,6 +11,8 @@ type APLAction struct {
 	condition APLValue
 	impl      APLActionImpl
 	spell     *Spell // The spell a cast action casts or queues, whose queue check runs before the condition.
+	entryPath string // The path of the config entry the action runs for; empty outside APL rotations.
+	rot       *APLRotation
 }
 
 func (action *APLAction) Finalize(rot *APLRotation) {
@@ -26,6 +29,39 @@ func (action *APLAction) Finalize(rot *APLRotation) {
 
 func (action *APLAction) IsReady(sim *Simulation) bool {
 	return (action.condition == nil || action.condition.GetBool(sim)) && action.impl.IsReady(sim)
+}
+
+// The action that runs when this one does: a Schedule's inner action, a group's first ready one, a Sequence's
+// step, or this one itself.
+func (action *APLAction) resolve(sim *Simulation) *APLAction {
+	switch impl := action.impl.(type) {
+	case *APLActionSchedule:
+		return impl.innerAction.resolve(sim)
+	case *APLActionSequence:
+		if impl.curIdx < len(impl.subactions) {
+			return impl.subactions[impl.curIdx].resolve(sim)
+		}
+	case *APLActionGroupReference:
+		if impl.group == nil {
+			return action
+		}
+		for _, groupAction := range impl.group.actions {
+			if groupAction.IsReady(sim) {
+				return groupAction.resolve(sim)
+			}
+		}
+	}
+	return action
+}
+
+// Whether the action's casts are ready but go in the cast-end pass, once the running hardcast has landed.
+func (action *APLAction) waitsForCastEnd(sim *Simulation) bool {
+	waits := func(spell *Spell) bool { return spell.IsReady(sim) && spell.waitsForCastEnd(sim) }
+	if buffs, ok := action.impl.(*APLActionCastAllStatBuffCooldowns); ok {
+		equipped := buffs.getEquippedSubActions()
+		return len(equipped) > 0 && !slices.ContainsFunc(equipped, func(buff *APLActionCastSpell) bool { return !waits(buff.spell) })
+	}
+	return action.spell != nil && waits(action.spell)
 }
 
 // Whether a queued spell holds back the action's cast, which is then not ready whatever its condition says.
@@ -70,7 +106,27 @@ func (action *APLAction) onlyCasts(sim *Simulation) bool {
 }
 
 func (action *APLAction) Execute(sim *Simulation) {
+	if sim.aplActionExecuted != nil {
+		sim.aplActionExecuted(sim, action)
+	}
+	if sim.Log != nil {
+		action.executeLogged(sim)
+		return
+	}
 	action.impl.Execute(sim)
+}
+
+// While the sim logs, the action's entry path is the rotation's running entry path until the action returns.
+func (action *APLAction) executeLogged(sim *Simulation) {
+	rot := action.rot
+	if rot == nil {
+		action.impl.Execute(sim)
+		return
+	}
+	outer := rot.runningEntryPath
+	rot.runningEntryPath = action.entryPath
+	action.impl.Execute(sim)
+	rot.runningEntryPath = outer
 }
 
 // Returns this Action, along with all inner Actions.
@@ -83,6 +139,11 @@ func (action *APLAction) GetAllActions() []*APLAction {
 	actions := action.impl.GetInnerActions()
 	actions = append(actions, action)
 	return actions
+}
+
+// The actions and all inner ones, in list order.
+func allActionsOf(actions []*APLAction) []*APLAction {
+	return Flatten(MapSlice(actions, (*APLAction).GetAllActions))
 }
 
 // Returns all APLValues used by this action and all of its inner Actions.
@@ -159,8 +220,8 @@ type APLActionImpl interface {
 	// Called only while this action is controlling the rotation.
 	GetNextAction(sim *Simulation) *APLAction
 
-	// Re-resolve variable references with updated group variables.
-	ReResolveVariableRefs(*APLRotation, map[string]*proto.APLValue)
+	// Swaps each value this action holds in its own fields for what replace gives for it.
+	ReplaceAPLValues(replace func(APLValue) APLValue)
 
 	// Pretty-print string for debugging.
 	String() string
@@ -170,13 +231,13 @@ type APLActionImpl interface {
 type defaultAPLActionImpl struct {
 }
 
-func (impl defaultAPLActionImpl) GetInnerActions() []*APLAction                                  { return nil }
-func (impl defaultAPLActionImpl) GetAPLValues() []APLValue                                       { return nil }
-func (impl defaultAPLActionImpl) Finalize(*APLRotation)                                          {}
-func (impl defaultAPLActionImpl) PostFinalize(*APLRotation)                                      {}
-func (impl defaultAPLActionImpl) Reset(*Simulation)                                              {}
-func (impl defaultAPLActionImpl) GetNextAction(*Simulation) *APLAction                           { return nil }
-func (impl defaultAPLActionImpl) ReResolveVariableRefs(*APLRotation, map[string]*proto.APLValue) {}
+func (impl defaultAPLActionImpl) GetInnerActions() []*APLAction            { return nil }
+func (impl defaultAPLActionImpl) GetAPLValues() []APLValue                 { return nil }
+func (impl defaultAPLActionImpl) Finalize(*APLRotation)                    {}
+func (impl defaultAPLActionImpl) PostFinalize(*APLRotation)                {}
+func (impl defaultAPLActionImpl) Reset(*Simulation)                        {}
+func (impl defaultAPLActionImpl) GetNextAction(*Simulation) *APLAction     { return nil }
+func (impl defaultAPLActionImpl) ReplaceAPLValues(func(APLValue) APLValue) {}
 
 func (rot *APLRotation) newAPLAction(config *proto.APLAction) *APLAction {
 	if config == nil {
@@ -190,6 +251,9 @@ func (rot *APLRotation) newAPLAction(config *proto.APLAction) *APLAction {
 	}
 
 	condition := rot.coerceTo(rot.newAPLValue(config.Condition), proto.APLValueType_ValueTypeBool)
+	if config.Condition != nil && config.Condition.Value != nil && condition == nil {
+		rot.ValidationMessage(proto.LogLevel_Warning, "Condition could not be resolved and will be treated as always true. Add an 'Aura Known' check if this action should be skipped when the aura is absent.")
+	}
 
 	// If condition is const false, this action can never fire — prune it.
 	// Track the impl so its spells are still removed from MCD auto-casting.
@@ -204,12 +268,22 @@ func (rot *APLRotation) newAPLAction(config *proto.APLAction) *APLAction {
 		}
 	}
 
+	return newAPLActionEntry(condition, impl)
+}
+
+// Builds a rotation entry and hands it to the actions that read their own entry's condition.
+func newAPLActionEntry(condition APLValue, impl APLActionImpl) *APLAction {
 	action := &APLAction{
 		condition: condition,
 		impl:      impl,
+		spell:     castSpellOf(impl),
 	}
-	action.spell = castSpellOf(action.impl)
-
+	switch impl := impl.(type) {
+	case *APLActionStrictMultidot:
+		impl.entry = action
+	case *APLActionGroupReference:
+		impl.entry = action
+	}
 	return action
 }
 

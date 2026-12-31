@@ -1,7 +1,3 @@
-import { Drums, Race, Stat } from '@generated/proto/common';
-import { Player } from '@sim/player/player';
-import { ActionId } from '@sim/proto/action_id';
-import { Party } from '@sim/raid/party';
 import {
 	makeBooleanDebuffInput,
 	makeBooleanIndividualBuffInput,
@@ -15,11 +11,16 @@ import {
 	makeTristateIndividualBuffInput,
 	makeTristatePartyBuffInput,
 	makeTristateRaidBuffInput,
-} from '@ui-kit/icon_inputs';
-import * as InputHelpers from '@ui-kit/input_helpers';
+} from '@features/inputs/icon_inputs';
+import * as InputHelpers from '@features/inputs/input_helpers';
+import { Class, Drums, Race, Stat } from '@generated/proto/common';
+import i18n from '@i18n/config';
+import { Player } from '@sim/player/player';
+import { ActionId } from '@sim/proto/action_id';
+import { Party } from '@sim/raid/party';
 
 import { DRUMS_CONFIG } from './consumables';
-import { IconPickerStatOption, RenderableStatOptions } from './stat_options';
+import { RenderableStatOptions, statOptionGroup } from './stat_options';
 
 ///////////////////////////////////////////////////////////////////////////
 //                                 RAID BUFFS
@@ -126,13 +127,13 @@ export const ShadowResistanceAura = makeBooleanPartyBuffInput({
 export const DraeneiRacialCaster = makeBooleanPartyBuffInput({
 	actionId: ActionId.fromSpellId(28878),
 	fieldName: 'draeneiRacialCaster',
-	label: 'Inspiring Presense - Caster',
+	label: 'Inspiring Presence - Caster',
 	showWhen: (party: Party) => [Race.RaceDraenei, Race.RaceDwarf, Race.RaceGnome, Race.RaceHuman, Race.RaceNightElf].includes(party.getPlayer(0)!.getRace()),
 });
 export const DraeneiRacialMelee = makeBooleanPartyBuffInput({
 	actionId: ActionId.fromSpellId(6562),
 	fieldName: 'draeneiRacialMelee',
-	label: 'Inspiring Presense - Melee',
+	label: 'Heroic Presence - Melee',
 	showWhen: (party: Party) => [Race.RaceDraenei, Race.RaceDwarf, Race.RaceGnome, Race.RaceHuman, Race.RaceNightElf].includes(party.getPlayer(0)!.getRace()),
 });
 export const EyeOfTheNight = makeBooleanPartyBuffInput({ actionId: ActionId.fromSpellId(31033), fieldName: 'eyeOfTheNight', label: 'Eye of the Night' });
@@ -140,7 +141,7 @@ export const FerociousInspiration = makeMultistatePartyBuffInput({
 	actionId: ActionId.fromSpellId(34460),
 	numStates: 5,
 	fieldName: 'ferociousInspiration',
-	label: 'Ferocious Inspiratation',
+	label: 'Ferocious Inspiration',
 });
 export const GraceOfAirTotem = makeTristatePartyBuffInput({
 	actionId: ActionId.fromSpellId(25359),
@@ -240,7 +241,7 @@ export const BloodPact = makeTristatePartyBuffInput({
 	actionId: ActionId.fromSpellId(27268),
 	impId: ActionId.fromSpellId(18696),
 	fieldName: 'bloodPact',
-	label: 'Bloodpact',
+	label: 'Blood Pact',
 });
 export const WindfuryTotem = makeTristatePartyBuffInput({
 	actionId: ActionId.fromSpellId(25587),
@@ -251,12 +252,11 @@ export const WindfuryTotem = makeTristatePartyBuffInput({
 
 // The drums party buff is a mutually-exclusive swatch pick (none / Greater or Lesser
 // battle / restoration / war) over the shared `PartyBuffs.drums` field, not a boolean
-// toggle, so it is composed directly rather than through `makeEnumValuePartyBuffInput`
-// (which only wraps a single on/off value).
+// toggle, so it is composed directly rather than through a factory.
 export const DrumsBuff: InputHelpers.TypedIconEnumPickerConfig<Player<any>, Drums> = {
 	type: 'iconEnum',
 	label: 'Drums',
-	values: [{ color: 'gray', value: Drums.DrumsUnknown }, ...DRUMS_CONFIG.map(option => option.config)],
+	values: [{ value: Drums.DrumsUnknown }, ...DRUMS_CONFIG.map(({ actionId, value }) => ({ actionId, value }))],
 	zeroValue: Drums.DrumsUnknown,
 	equals: (a: Drums, b: Drums) => a === b,
 	storeField: 'raid:partyBuffs',
@@ -315,73 +315,95 @@ export const UnleashedRage = makeBooleanIndividualBuffInput({
 	fieldName: 'unleashedRage',
 	label: 'Unleashed Rage',
 });
-export const ShadowPriestDPS = makeMultistateIndividualBuffInput({
-	actionId: ActionId.fromSpellId(34917),
-	numStates: 1500,
-	fieldName: 'shadowPriestDps',
-	label: 'Vampiric Touch',
-});
+export const ShadowPriestDPS = {
+	...makeMultistateIndividualBuffInput({
+		actionId: ActionId.fromSpellId(34917),
+		numStates: 10000,
+		fieldName: 'shadowPriestDps',
+		label: 'Vampiric Touch',
+	}),
+	labelTooltip: i18n.t('settings_tab.other.shadow_priest_dps.tooltip'),
+};
 
+// Buffs and debuffs that bid in one exclusive category in the sim (sim/core/buffs.go, debuffs.go), so that only the strongest
+// applies, share a group.
 export const PARTY_BUFFS_CONFIG = [
-	{ config: BloodPact, stats: [Stat.StatStamina] },
-	{ config: CommandingShout, stats: [Stat.StatHealth] },
-	{ config: BattleShout, stats: [Stat.StatAttackPower, Stat.StatRangedAttackPower] },
-	{ config: DevotionAura, stats: [Stat.StatArmor] },
-	{ config: FerociousInspiration, stats: [] },
-	{ config: LeaderOfThePack, stats: [Stat.StatAttackPower, Stat.StatMeleeCritRating] },
-	{ config: ManaSpringTotem, stats: [Stat.StatMP5] },
-	{ config: ManaTideTotem, stats: [Stat.StatMP5] },
-	{ config: ShadowPriestDPS, stats: [Stat.StatMP5] },
-	{ config: MoonkinAura, stats: [Stat.StatSpellCritRating] },
-	{ config: RetributionAura, stats: [Stat.StatResilienceRating, Stat.StatArmor, Stat.StatDefenseRating] },
-	{ config: ConcentrationAura, stats: [Stat.StatDefenseRating] },
-	{ config: SanctityAura, stats: [] },
-	{ config: TotemOfWrath, stats: [Stat.StatSpellCritRating, Stat.StatSpellHitRating] },
-	{ config: TrueshotAura, stats: [Stat.StatAttackPower, Stat.StatRangedAttackPower] },
-	{ config: WrathOfAirTotem, stats: [Stat.StatSpellDamage] },
-	{ config: UnleashedRage, stats: [Stat.StatAttackPower] },
-	{ config: AtieshMage, stats: [Stat.StatSpellDamage, Stat.StatHealingPower] },
-	{ config: AtieshWarlock, stats: [Stat.StatSpellDamage, Stat.StatHealingPower] },
+	{ config: BloodPact, stats: [Stat.StatStamina], ownerClass: Class.ClassWarlock },
+	{ config: CommandingShout, stats: [Stat.StatHealth], ownerClass: Class.ClassWarrior },
+	{ config: BattleShout, stats: [Stat.StatAttackPower, Stat.StatRangedAttackPower], ownerClass: Class.ClassWarrior },
+	{ config: DevotionAura, stats: [Stat.StatArmor], ownerClass: Class.ClassPaladin },
+	{ config: FerociousInspiration, stats: [], ownerClass: Class.ClassHunter },
+	{ config: LeaderOfThePack, stats: [Stat.StatAttackPower, Stat.StatMeleeCritRating], ownerClass: Class.ClassDruid },
+	{ config: ManaSpringTotem, stats: [Stat.StatMP5], ownerClass: Class.ClassShaman },
+	{ config: ManaTideTotem, stats: [Stat.StatMP5], ownerClass: Class.ClassShaman },
+	{ config: ShadowPriestDPS, stats: [Stat.StatMP5], ownerClass: Class.ClassPriest },
+	{ config: MoonkinAura, stats: [Stat.StatSpellCritRating], ownerClass: Class.ClassDruid },
+	{ config: RetributionAura, stats: [Stat.StatResilienceRating, Stat.StatArmor, Stat.StatDefenseRating], ownerClass: Class.ClassPaladin },
+	{ config: ConcentrationAura, stats: [Stat.StatDefenseRating], ownerClass: Class.ClassPaladin },
+	{ config: SanctityAura, stats: [], ownerClass: Class.ClassPaladin },
+	{ config: TotemOfWrath, stats: [Stat.StatSpellCritRating, Stat.StatSpellHitRating], ownerClass: Class.ClassShaman },
+	{ config: TrueshotAura, stats: [Stat.StatAttackPower, Stat.StatRangedAttackPower], ownerClass: Class.ClassHunter },
+	{ config: WrathOfAirTotem, stats: [Stat.StatSpellDamage], ownerClass: Class.ClassShaman },
+	{ config: UnleashedRage, stats: [Stat.StatAttackPower], ownerClass: Class.ClassShaman },
+	{ config: AtieshMage, stats: [Stat.StatSpellDamage, Stat.StatHealingPower], ownerClass: Class.ClassMage },
+	{ config: AtieshWarlock, stats: [Stat.StatSpellDamage, Stat.StatHealingPower], ownerClass: Class.ClassWarlock },
 	{ config: BraidedEterniumChain, stats: [Stat.StatMeleeCritRating] },
 	{ config: ChainOfTheTwilightOwl, stats: [Stat.StatSpellCritRating] },
 	{ config: DraeneiRacialCaster, stats: [Stat.StatSpellHitRating] },
 	{ config: DraeneiRacialMelee, stats: [Stat.StatMeleeHitRating] },
 	{ config: EyeOfTheNight, stats: [Stat.StatSpellDamage] },
 	{ config: JadePendantOfBlasting, stats: [Stat.StatSpellDamage] },
-	{ config: StrengthOfEarthTotem, stats: [Stat.StatStrength] },
-	{ config: GraceOfAirTotem, stats: [Stat.StatAgility] },
+	{ config: StrengthOfEarthTotem, stats: [Stat.StatStrength], ownerClass: Class.ClassShaman },
+	{ config: GraceOfAirTotem, stats: [Stat.StatAgility], ownerClass: Class.ClassShaman },
 	{
 		config: WindfuryTotem,
 		// Stat.StatParryRating is used as an exclusion sentinel: specs that add
 		// StatParryRating to excludeBuffDebuffInputs will not see Windfury Totem.
 		// Feral cats cannot proc Windfury, so they exclude it this way.
 		stats: [Stat.StatAttackPower, Stat.StatParryRating],
+		ownerClass: Class.ClassShaman,
 	},
 	{ config: DrumsBuff, stats: [] },
-	{ config: FrostResistanceTotem, stats: [Stat.StatFrostResistance] },
-	{ config: NatureResistanceTotem, stats: [Stat.StatNatureResistance] },
-	{ config: FireResistanceTotem, stats: [Stat.StatFireResistance] },
-	{ config: FrostResistanceAura, stats: [Stat.StatFrostResistance] },
-	{ config: FireResistanceAura, stats: [Stat.StatFireResistance] },
-	{ config: ShadowResistanceAura, stats: [Stat.StatShadowResistance] },
-	{ config: AspectOfTheWild, stats: [Stat.StatNatureResistance] },
+	statOptionGroup(i18n.t('settings_tab.raid_buffs.fire_resistance'), [
+		{ config: FireResistanceAura, stats: [Stat.StatFireResistance], ownerClass: Class.ClassPaladin },
+		{ config: FireResistanceTotem, stats: [Stat.StatFireResistance], ownerClass: Class.ClassShaman },
+	]),
+	statOptionGroup(i18n.t('settings_tab.raid_buffs.frost_resistance'), [
+		{ config: FrostResistanceAura, stats: [Stat.StatFrostResistance], ownerClass: Class.ClassPaladin },
+		{ config: FrostResistanceTotem, stats: [Stat.StatFrostResistance], ownerClass: Class.ClassShaman },
+	]),
+	statOptionGroup(i18n.t('settings_tab.raid_buffs.nature_resistance'), [
+		{ config: NatureResistanceTotem, stats: [Stat.StatNatureResistance], ownerClass: Class.ClassShaman },
+		{ config: AspectOfTheWild, stats: [Stat.StatNatureResistance], ownerClass: Class.ClassHunter },
+	]),
 ] as RenderableStatOptions[];
 
 export const BUFFS_CONFIG = [
-	{ config: ArcaneBrilliance, stats: [Stat.StatIntellect] },
-	{ config: BlessingOfKings, stats: [Stat.StatAgility, Stat.StatIntellect, Stat.StatSpirit, Stat.StatStamina, Stat.StatStrength] },
-	{ config: Bloodlust, stats: [] },
-	{ config: DivineSpirit, stats: [Stat.StatSpirit, Stat.StatSpellDamage] },
-	{ config: GiftOfTheWild, stats: [Stat.StatArmor, Stat.StatStrength, Stat.StatAgility, Stat.StatIntellect, Stat.StatSpirit, Stat.StatStamina] },
-	{ config: Thorns, stats: [Stat.StatResilienceRating, Stat.StatDefenseRating, Stat.StatStamina] },
-	{ config: PowerWordFortitude, stats: [Stat.StatStamina] },
-	{ config: BlessingOfMight, stats: [Stat.StatAttackPower] },
-	{ config: BlessingOfWisdom, stats: [Stat.StatMP5] },
-	{ config: BlessingOfSanctuary, stats: [Stat.StatStamina, Stat.StatArmor] },
-	{ config: BlessingOfSalvation, stats: [] },
-	{ config: ShadowProtection, stats: [Stat.StatShadowResistance, Stat.StatStamina] },
-	{ config: Innervate, stats: [Stat.StatMP5] },
-	{ config: PowerInfusion, stats: [Stat.StatSpellHasteRating] },
+	{ config: ArcaneBrilliance, stats: [Stat.StatIntellect], ownerClass: Class.ClassMage },
+	{
+		config: BlessingOfKings,
+		stats: [Stat.StatAgility, Stat.StatIntellect, Stat.StatSpirit, Stat.StatStamina, Stat.StatStrength],
+		ownerClass: Class.ClassPaladin,
+	},
+	{ config: Bloodlust, stats: [], ownerClass: Class.ClassShaman },
+	{ config: DivineSpirit, stats: [Stat.StatSpirit, Stat.StatSpellDamage], ownerClass: Class.ClassPriest },
+	{
+		config: GiftOfTheWild,
+		stats: [Stat.StatArmor, Stat.StatStrength, Stat.StatAgility, Stat.StatIntellect, Stat.StatSpirit, Stat.StatStamina],
+		ownerClass: Class.ClassDruid,
+	},
+	{ config: Thorns, stats: [Stat.StatResilienceRating, Stat.StatDefenseRating, Stat.StatStamina], ownerClass: Class.ClassDruid },
+	{ config: PowerWordFortitude, stats: [Stat.StatStamina], ownerClass: Class.ClassPriest },
+	{ config: BlessingOfMight, stats: [Stat.StatAttackPower], ownerClass: Class.ClassPaladin },
+	{ config: BlessingOfWisdom, stats: [Stat.StatMP5], ownerClass: Class.ClassPaladin },
+	{ config: BlessingOfSanctuary, stats: [Stat.StatStamina, Stat.StatArmor], ownerClass: Class.ClassPaladin },
+	{ config: BlessingOfSalvation, stats: [], ownerClass: Class.ClassPaladin },
+	statOptionGroup(i18n.t('settings_tab.raid_buffs.shadow_resistance'), [
+		{ config: ShadowProtection, stats: [Stat.StatShadowResistance, Stat.StatStamina], ownerClass: Class.ClassPriest },
+		{ config: ShadowResistanceAura, stats: [Stat.StatShadowResistance], ownerClass: Class.ClassPaladin },
+	]),
+	{ config: Innervate, stats: [Stat.StatMP5], ownerClass: Class.ClassDruid },
+	{ config: PowerInfusion, stats: [Stat.StatSpellHasteRating], ownerClass: Class.ClassPriest },
 ] as RenderableStatOptions[];
 
 // Debuffs
@@ -463,30 +485,34 @@ export const InsectSwarm = makeBooleanDebuffInput({ actionId: ActionId.fromSpell
 export const ScorpidSting = makeBooleanDebuffInput({ actionId: ActionId.fromSpellId(3043), fieldName: 'scorpidSting', label: 'Scorpid Sting' });
 export const ShadowEmbrace = makeBooleanDebuffInput({ actionId: ActionId.fromSpellId(32394), fieldName: 'shadowEmbrace', label: 'Shadow Embrace' });
 
+// Sunder Armor and Expose Armor share a category too, but the sim lands Expose Armor 10 s into the fight and Sunder Armor holds
+// until then. Having both on is a setup of its own, so they stay apart.
 export const DEBUFFS_CONFIG = [
-	{ config: BloodFrenzy, stats: [Stat.StatAttackPower] },
-	{ config: HuntersMark, stats: [Stat.StatRangedAttackPower, Stat.StatAttackPower] },
-	{ config: ImprovedScorch, stats: [Stat.StatFireDamage] },
-	{ config: ImprovedSealOfTheCrusader, stats: [Stat.StatMeleeCritRating, Stat.StatSpellCritRating] },
-	{ config: JudgementOfLight, stats: [Stat.StatResilienceRating] },
-	{ config: JudgementOfWisdom, stats: [Stat.StatMP5] },
-	{ config: Mangle, stats: [] },
-	{ config: Misery, stats: [] },
-	{ config: ShadowWeaving, stats: [Stat.StatShadowDamage] },
-	{ config: CurseOfElements, stats: [Stat.StatSpellDamage] },
-	{ config: CurseOfRecklessness, stats: [Stat.StatAttackPower] },
-	{ config: FaerieFire, stats: [Stat.StatAttackPower, Stat.StatMeleeHitRating] },
-	{ config: ExposeArmor, stats: [Stat.StatAttackPower] },
-	{ config: SunderArmor, stats: [Stat.StatAttackPower] },
-	{ config: WintersChill, stats: [Stat.StatFrostDamage] },
+	{ config: BloodFrenzy, stats: [Stat.StatAttackPower], ownerClass: Class.ClassWarrior },
+	{ config: HuntersMark, stats: [Stat.StatRangedAttackPower, Stat.StatAttackPower], ownerClass: Class.ClassHunter },
+	{ config: ImprovedScorch, stats: [Stat.StatFireDamage], ownerClass: Class.ClassMage },
+	{ config: ImprovedSealOfTheCrusader, stats: [Stat.StatMeleeCritRating, Stat.StatSpellCritRating], ownerClass: Class.ClassPaladin },
+	{ config: JudgementOfLight, stats: [Stat.StatResilienceRating], ownerClass: Class.ClassPaladin },
+	{ config: JudgementOfWisdom, stats: [Stat.StatMP5], ownerClass: Class.ClassPaladin },
+	{ config: Mangle, stats: [], ownerClass: Class.ClassDruid },
+	{ config: Misery, stats: [], ownerClass: Class.ClassPriest },
+	{ config: ShadowWeaving, stats: [Stat.StatShadowDamage], ownerClass: Class.ClassPriest },
+	{ config: CurseOfElements, stats: [Stat.StatSpellDamage], ownerClass: Class.ClassWarlock },
+	{ config: CurseOfRecklessness, stats: [Stat.StatAttackPower], ownerClass: Class.ClassWarlock },
+	{ config: FaerieFire, stats: [Stat.StatAttackPower, Stat.StatMeleeHitRating], ownerClass: Class.ClassDruid },
+	{ config: ExposeArmor, stats: [Stat.StatAttackPower], ownerClass: Class.ClassRogue },
+	{ config: SunderArmor, stats: [Stat.StatAttackPower], ownerClass: Class.ClassWarrior },
+	{ config: WintersChill, stats: [Stat.StatFrostDamage], ownerClass: Class.ClassMage },
 	{ config: GiftOfArthas, stats: [Stat.StatAttackPower, Stat.StatResilienceRating] },
-	{ config: DemoralizingRoar, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
-	{ config: DemoralizingShout, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
-	{ config: Screech, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
-	{ config: ThunderClap, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
-	{ config: InsectSwarm, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
-	{ config: ScorpidSting, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
-	{ config: ShadowEmbrace, stats: [Stat.StatStamina, Stat.StatResilienceRating] },
+	statOptionGroup(i18n.t('settings_tab.debuffs.attack_power_reduction'), [
+		{ config: DemoralizingShout, stats: [Stat.StatStamina, Stat.StatResilienceRating], ownerClass: Class.ClassWarrior },
+		{ config: DemoralizingRoar, stats: [Stat.StatStamina, Stat.StatResilienceRating], ownerClass: Class.ClassDruid },
+	]),
+	{ config: Screech, stats: [Stat.StatStamina, Stat.StatResilienceRating], ownerClass: Class.ClassHunter },
+	{ config: ThunderClap, stats: [Stat.StatStamina, Stat.StatResilienceRating], ownerClass: Class.ClassWarrior },
+	{ config: InsectSwarm, stats: [Stat.StatStamina, Stat.StatResilienceRating], ownerClass: Class.ClassDruid },
+	{ config: ScorpidSting, stats: [Stat.StatStamina, Stat.StatResilienceRating], ownerClass: Class.ClassHunter },
+	{ config: ShadowEmbrace, stats: [Stat.StatStamina, Stat.StatResilienceRating], ownerClass: Class.ClassWarlock },
 ] as RenderableStatOptions[];
 
-export const DEBUFFS_MISC_CONFIG = [] as IconPickerStatOption[];
+export const BUFF_OPTIONS = [...BUFFS_CONFIG, ...PARTY_BUFFS_CONFIG];

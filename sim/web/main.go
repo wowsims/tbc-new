@@ -2,16 +2,17 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"net/http"
 	_ "net/http/pprof"
 	"os"
 	"os/signal"
-	"runtime/debug"
 	"runtime/pprof"
 	"strings"
 	"sync"
@@ -26,6 +27,7 @@ import (
 	proto "github.com/wowsims/tbc/sim/core/proto"
 	reforgeoptimizer "github.com/wowsims/tbc/sim/core/reforge_optimizer"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/siml"
 
 	googleProto "google.golang.org/protobuf/proto"
 )
@@ -100,90 +102,88 @@ func main() {
 
 // Handlers to decode and handle each proto function
 var handlers = map[string]apiHandler{
-	"/raidSim": {msg: func() googleProto.Message { return &proto.RaidSimRequest{} }, handle: func(msg googleProto.Message) googleProto.Message {
-		return core.RunRaidSim(msg.(*proto.RaidSimRequest))
-	}},
-	"/statWeights": {msg: func() googleProto.Message { return &proto.StatWeightsRequest{} }, handle: func(msg googleProto.Message) googleProto.Message {
-		return core.StatWeights(msg.(*proto.StatWeightsRequest))
-	}},
-	"/statWeightRequests": {msg: func() googleProto.Message { return &proto.StatWeightsRequest{} }, handle: func(msg googleProto.Message) googleProto.Message {
-		return core.StatWeightRequests(msg.(*proto.StatWeightsRequest))
-	}},
-	"/statWeightCompute": {msg: func() googleProto.Message { return &proto.StatWeightsCalcRequest{} }, handle: func(msg googleProto.Message) googleProto.Message {
-		return core.StatWeightCompute(msg.(*proto.StatWeightsCalcRequest))
-	}},
-	"/computeStats": {msg: func() googleProto.Message { return &proto.ComputeStatsRequest{} }, handle: func(msg googleProto.Message) googleProto.Message {
-		return core.ComputeStats(msg.(*proto.ComputeStatsRequest))
-	}},
-	"/bulkCombinationCount": {msg: func() googleProto.Message { return &proto.BulkCombinationCountRequest{} }, handle: func(msg googleProto.Message) googleProto.Message {
-		return bulk.BulkCombinationCount(msg.(*proto.BulkCombinationCountRequest))
-	}},
-	"/bulkCandidates": {msg: func() googleProto.Message { return &proto.BulkCandidatesRequest{} }, handle: func(msg googleProto.Message) googleProto.Message {
-		return bulk.BulkCandidates(msg.(*proto.BulkCandidatesRequest))
-	}},
-	"/abortById": {msg: func() googleProto.Message { return &proto.AbortRequest{} }, handle: func(msg googleProto.Message) googleProto.Message {
-		requestId := msg.(*proto.AbortRequest).RequestId
-		triggered := simsignals.AbortById(requestId)
-		return &proto.AbortResponse{RequestId: requestId, WasTriggered: triggered}
-	}},
+	"/raidSim":              syncHandler(core.RunRaidSim),
+	"/statWeights":          syncHandler(core.StatWeights),
+	"/statWeightRequests":   syncHandler(core.StatWeightRequests),
+	"/statWeightCompute":    syncHandler(core.StatWeightCompute),
+	"/computeStats":         syncHandler(core.ComputeStatsRecovered),
+	"/bulkCombinationCount": syncHandler(bulk.BulkCombinationCount),
+	"/bulkCandidates":       syncHandler(bulk.BulkCandidates),
+	"/abortById":            syncHandler(core.Abort),
+	"/simlParse": simlHandler(siml.ParseRequest, func(err string) *proto.SimlParseResult {
+		return &proto.SimlParseResult{Error: err}
+	}),
+	"/simlPrint": simlHandler(siml.PrintRequest, func(err string) *proto.SimlPrintResult {
+		return &proto.SimlPrintResult{Error: err}
+	}),
+}
+
+// The site the server serves, which holds the name table SIML requests read with.
+var siteFS fs.FS
+
+var (
+	simlNamesMu    sync.Mutex
+	simlNamesTable *siml.Names
+)
+
+// sim/siml/names.json, as the site serves it, read on the first SIML request that finds it: the server is built
+// without the with_db tag, so it holds no table of its own.
+func simlNames() (*siml.Names, error) {
+	simlNamesMu.Lock()
+	defer simlNamesMu.Unlock()
+	if simlNamesTable != nil {
+		return simlNamesTable, nil
+	}
+	data, err := fs.ReadFile(siteFS, "tbc/siml_names.json")
+	if err != nil {
+		return nil, err
+	}
+	names, err := siml.ParseNames(data)
+	if err == nil {
+		simlNamesTable = names
+	}
+	return names, err
+}
+
+// The handler of a SIML request. A name table that does not read answers with the reason, from failed.
+func simlHandler[Req, Res googleProto.Message](handle func(Req, *siml.Names) Res, failed func(string) Res) apiHandler {
+	return syncHandler(func(request Req) Res {
+		names, err := simlNames()
+		if err != nil {
+			return failed(fmt.Sprintf("the SIML name table does not read: %s", err))
+		}
+		return handle(request, names)
+	})
 }
 
 var asyncAPIHandlers = map[string]asyncAPIHandler{
-	"/raidSimAsync": {msg: func() googleProto.Message { return &proto.RaidSimRequest{} }, handle: func(msg googleProto.Message, reporter chan *proto.ProgressMetrics, requestId string) {
-		core.RunRaidSimConcurrentAsync(msg.(*proto.RaidSimRequest), reporter, requestId)
-	}, errorProgress: func(errorOutcome *proto.ErrorOutcome) *proto.ProgressMetrics {
-		return &proto.ProgressMetrics{FinalRaidResult: &proto.RaidSimResult{Error: errorOutcome}}
-	}},
-	"/statWeightsAsync": {msg: func() googleProto.Message { return &proto.StatWeightsRequest{} }, handle: func(msg googleProto.Message, reporter chan *proto.ProgressMetrics, requestId string) {
-		core.StatWeightsAsync(msg.(*proto.StatWeightsRequest), reporter, requestId)
-	}, errorProgress: func(errorOutcome *proto.ErrorOutcome) *proto.ProgressMetrics {
-		return &proto.ProgressMetrics{FinalWeightResult: &proto.StatWeightsResult{Error: errorOutcome}}
-	}},
-	"/bulkSimAsync": {msg: func() googleProto.Message { return &proto.BulkSimRequest{} }, handle: func(msg googleProto.Message, reporter chan *proto.ProgressMetrics, requestId string) {
-		BulkSimAsync(msg.(*proto.BulkSimRequest), reporter, requestId)
-	}, errorProgress: func(errorOutcome *proto.ErrorOutcome) *proto.ProgressMetrics {
-		return &proto.ProgressMetrics{FinalBulkSimResult: &proto.BulkSimResult{Error: errorOutcome}}
-	}},
-	"/reforgeOptimizeAsync": {msg: func() googleProto.Message { return &proto.ReforgeOptimizeRequest{} }, handle: func(msg googleProto.Message, reporter chan *proto.ProgressMetrics, requestId string) {
-		ReforgeOptimizeAsync(msg.(*proto.ReforgeOptimizeRequest), reporter, requestId)
-	}, errorProgress: func(errorOutcome *proto.ErrorOutcome) *proto.ProgressMetrics {
-		return &proto.ProgressMetrics{FinalReforgeResult: &proto.ReforgeOptimizeResult{Error: errorOutcome}}
-	}},
+	"/raidSimAsync": asyncHandler(core.RunRaidSimConcurrentAsync, func(err *proto.ErrorOutcome) *proto.ProgressMetrics {
+		return &proto.ProgressMetrics{FinalRaidResult: &proto.RaidSimResult{Error: err}}
+	}),
+	"/statWeightsAsync": asyncHandler(core.StatWeightsAsync, func(err *proto.ErrorOutcome) *proto.ProgressMetrics {
+		return &proto.ProgressMetrics{FinalWeightResult: &proto.StatWeightsResult{Error: err}}
+	}),
+	"/statSweepAsync": asyncHandler(core.StatSweepAsync, func(err *proto.ErrorOutcome) *proto.ProgressMetrics {
+		return &proto.ProgressMetrics{FinalSweepResult: &proto.StatSweepResult{Error: err}}
+	}),
+	"/bulkSimAsync": asyncHandler(BulkSimAsync, func(err *proto.ErrorOutcome) *proto.ProgressMetrics {
+		return &proto.ProgressMetrics{FinalBulkSimResult: &proto.BulkSimResult{Error: err}}
+	}),
+	"/reforgeOptimizeAsync": asyncHandler(ReforgeOptimizeAsync, func(err *proto.ErrorOutcome) *proto.ProgressMetrics {
+		return &proto.ProgressMetrics{FinalReforgeResult: &proto.ReforgeOptimizeResult{Error: err}}
+	}),
 }
 
 const asyncProgressSilenceTimeout = 10 * time.Minute
 
-func ReforgeOptimizeAsync(request *proto.ReforgeOptimizeRequest, progress chan *proto.ProgressMetrics, requestId string) {
-	if requestId == "" {
-		requestId = request.GetRequestId()
-	}
-	signals, err := simsignals.RegisterWithId(requestId)
-	if err != nil {
-		progress <- &proto.ProgressMetrics{
-			FinalReforgeResult: &proto.ReforgeOptimizeResult{
-				Error: &proto.ErrorOutcome{Message: "Couldn't register for signal API: " + err.Error()},
-			},
-		}
-		close(progress)
-		return
-	}
+// A run whose progress no one reads for this long, and a tenth more, is aborted: its page went away without sending the
+// abort, as after a crash or a killed browser. The page polls from a dedicated Web Worker every 50 ms. Even throttled as
+// Chrome throttles a hidden page's own timers, to one wake a minute, it polls several times within this.
+const asyncProgressPollTimeout = 5 * time.Minute
 
-	go func() {
-		defer simsignals.UnregisterId(requestId)
-		defer close(progress)
-		defer func() {
-			if err := recover(); err != nil {
-				errStr := fmt.Sprint(err) + "\nStack Trace:\n" + string(debug.Stack())
-				log.Printf("[ERROR] Reforge optimization panicked: %s", errStr)
-				progress <- &proto.ProgressMetrics{
-					FinalReforgeResult: &proto.ReforgeOptimizeResult{Error: &proto.ErrorOutcome{Message: errStr}},
-				}
-			}
-		}()
-		progress <- &proto.ProgressMetrics{
-			FinalReforgeResult: reforgeoptimizer.OptimizeAsync(request, signals),
-		}
-	}()
+// Runs under the request's own id where the URL gives none.
+func ReforgeOptimizeAsync(request *proto.ReforgeOptimizeRequest, progress chan *proto.ProgressMetrics, requestId string) {
+	reforgeoptimizer.OptimizeWithProgress(request, progress, cmp.Or(requestId, request.GetRequestId()))
 }
 
 type server struct {
@@ -201,6 +201,23 @@ type asyncAPIHandler struct {
 	// errorProgress wraps a request-level failure (e.g. a parse error) in the endpoint's own
 	// final result type, so the client's consumer for this endpoint sees the error.
 	errorProgress func(*proto.ErrorOutcome) *proto.ProgressMetrics
+}
+
+func syncHandler[Req, Res googleProto.Message](handle func(Req) Res) apiHandler {
+	return apiHandler{
+		msg:    func() googleProto.Message { return core.NewMessage[Req]() },
+		handle: func(msg googleProto.Message) googleProto.Message { return handle(msg.(Req)) },
+	}
+}
+
+func asyncHandler[Req googleProto.Message](run func(Req, chan *proto.ProgressMetrics, string), errorProgress func(*proto.ErrorOutcome) *proto.ProgressMetrics) asyncAPIHandler {
+	return asyncAPIHandler{
+		msg: func() googleProto.Message { return core.NewMessage[Req]() },
+		handle: func(msg googleProto.Message, reporter chan *proto.ProgressMetrics, requestId string) {
+			run(msg.(Req), reporter, requestId)
+		},
+		errorProgress: errorProgress,
+	}
 }
 
 func (s *server) handleAsyncAPI(w http.ResponseWriter, r *http.Request) {
@@ -222,6 +239,8 @@ func (s *server) handleAsyncAPI(w http.ResponseWriter, r *http.Request) {
 		log.Print(message)
 		simProgress := s.addNewSim()
 		simProgress.latestProgress.Store(handler.errorProgress(&proto.ErrorOutcome{Message: message}))
+		// With no run behind it, a poll reads the error, or the poll check drops it unread.
+		go s.drainAsync(simProgress, nil, "", asyncProgressPollTimeout)
 		s.writeAsyncAPIResult(w, simProgress.id)
 		return
 	}
@@ -238,68 +257,126 @@ func (s *server) handleAsyncAPI(w http.ResponseWriter, r *http.Request) {
 
 	// Now launch a background process that pulls progress reports off the reporter channel
 	// and pushes it into the async progress cache.
-	go func() {
-		for {
-			select {
-			case <-time.After(asyncProgressSilenceTimeout):
-				// Nothing drains reporter after this, so the pipeline behind it would block
-				// on a full buffer for the process lifetime.
-				if requestId != "" {
-					simsignals.AbortById(requestId)
-				}
-				s.progMut.Lock()
-				delete(s.asyncProgresses, simProgress.id)
-				s.progMut.Unlock()
-				return
-			case progMetric := <-reporter:
-				if progMetric == nil {
-					return
-				}
-				if progMetric.BulkStage == proto.BulkSimStage_BulkSimStageReforge && len(progMetric.OptimizedCandidates) > 0 {
-					simProgress.appendPendingOptimizedCandidates(progMetric.OptimizedCandidates)
-					// Build the candidate-free copy directly: cloning the message first would
-					// deep-copy the whole candidate batch just to drop it again.
-					simProgress.latestProgress.Store(&proto.ProgressMetrics{
-						BulkStage:           progMetric.BulkStage,
-						CompletedSims:       progMetric.CompletedSims,
-						TotalSims:           progMetric.TotalSims,
-						CompletedIterations: progMetric.CompletedIterations,
-						TotalIterations:     progMetric.TotalIterations,
-						Dps:                 progMetric.Dps,
-						Hps:                 progMetric.Hps,
-						PresimRunning:       progMetric.PresimRunning,
-						FinalBulkSimResult:  progMetric.FinalBulkSimResult,
-					})
-				} else {
-					simProgress.latestProgress.Store(progMetric)
-				}
-				if isFinalProgress(progMetric) {
-					return
-				}
-			}
-		}
-	}()
+	go s.drainAsync(simProgress, reporter, requestId, asyncProgressPollTimeout)
 
 	s.writeAsyncAPIResult(w, simProgress.id)
+}
+
+// Stores each progress the run reports, until a poll reads the final one. If no one reads its progress for pollTimeout
+// and a tenth more, the run is aborted, and a final progress no one reads for as long is dropped. A run that reports
+// nothing for asyncProgressSilenceTimeout and a tenth more is aborted and dropped, polled or not.
+func (s *server) drainAsync(simProgress *asyncProgress, reporter chan *proto.ProgressMetrics, requestId string, pollTimeout time.Duration) {
+	defer func() {
+		s.progMut.Lock()
+		delete(s.asyncProgresses, simProgress.id)
+		s.progMut.Unlock()
+	}()
+	silence := time.NewTimer(asyncProgressSilenceTimeout)
+	defer silence.Stop()
+	pollCheck := time.NewTimer(pollTimeout)
+	defer pollCheck.Stop()
+	inGrace, silenceGrace := false, false
+	for {
+		select {
+		case <-simProgress.finalRead:
+			return
+		case <-silence.C:
+			if !silenceGrace {
+				// On waking, as for the poll check, the run gets a tenth more to report again.
+				silenceGrace = true
+				silence.Reset(asyncProgressSilenceTimeout / 10)
+				break
+			}
+			// Nothing drains reporter after this, so the pipeline behind it would block
+			// on a full buffer for the process lifetime.
+			if requestId != "" {
+				simsignals.AbortById(requestId)
+			}
+			return
+		case <-pollCheck.C:
+			since := time.Since(*simProgress.lastPoll.Load())
+			switch {
+			case since < pollTimeout:
+				inGrace = false
+				pollCheck.Reset(pollTimeout - since)
+			case !inGrace:
+				// Go's timers on Windows count the time a machine sleeps, so one fires on waking, before the
+				// page's next poll.
+				inGrace = true
+				pollCheck.Reset(pollTimeout / 10)
+			case reporter == nil || requestId == "":
+				// An unread final progress, or a run with no signal to abort, is dropped.
+				return
+			default:
+				// The entry stays a timeout more, so a page that comes back reads the aborted outcome. The run keeps
+				// reporting until its abort lands, so this keeps draining reporter. A bulk sim registers its id
+				// twice, and an abort between the two misses, so it is tried again a timeout and a tenth later.
+				simsignals.AbortById(requestId)
+				inGrace = false
+				pollCheck.Reset(pollTimeout)
+			}
+		case progMetric := <-reporter:
+			if progMetric == nil {
+				return
+			}
+			silenceGrace = false
+			silence.Reset(asyncProgressSilenceTimeout)
+			if progMetric.RankingStep == proto.BulkRankingStep_BulkRankingStepReforge && len(progMetric.OptimizedCandidates) > 0 {
+				simProgress.appendPendingOptimizedCandidates(progMetric.OptimizedCandidates)
+				// Build the candidate-free copy directly: cloning the message first would
+				// deep-copy the whole candidate batch just to drop it again.
+				simProgress.latestProgress.Store(&proto.ProgressMetrics{
+					RankingStep:         progMetric.RankingStep,
+					CompletedSims:       progMetric.CompletedSims,
+					TotalSims:           progMetric.TotalSims,
+					CompletedIterations: progMetric.CompletedIterations,
+					TotalIterations:     progMetric.TotalIterations,
+					Dps:                 progMetric.Dps,
+					Hps:                 progMetric.Hps,
+					PresimRunning:       progMetric.PresimRunning,
+					FinalBulkSimResult:  progMetric.FinalBulkSimResult,
+				})
+			} else {
+				simProgress.latestProgress.Store(progMetric)
+			}
+			if isFinalProgress(progMetric) {
+				// What is left is a poll reading the final progress, or the poll check dropping it a timeout and a
+				// tenth from now, as a page gone quiet gets after an abort.
+				reporter = nil
+				silence.Stop()
+				inGrace = false
+				pollCheck.Reset(pollTimeout)
+			}
+		}
+	}
 }
 
 // isFinalProgress reports whether progress carries any endpoint's final result, i.e. the async
 // run is finished. Keep in sync with the wasm copy in sim/wasm/main.go.
 func isFinalProgress(progress *proto.ProgressMetrics) bool {
-	return progress.FinalRaidResult != nil || progress.FinalWeightResult != nil || progress.FinalBulkSimResult != nil || progress.FinalReforgeResult != nil
+	return progress.FinalRaidResult != nil || progress.FinalWeightResult != nil || progress.FinalBulkSimResult != nil || progress.FinalReforgeResult != nil ||
+		progress.FinalSweepResult != nil
 }
 
 func (s *server) writeAsyncAPIResult(w http.ResponseWriter, progressId string) {
-	protoResult := &proto.AsyncAPIResult{ProgressId: progressId}
-	outbytes, err := googleProto.Marshal(protoResult)
+	writeProto(w, &proto.AsyncAPIResult{ProgressId: progressId})
+}
+
+// Answers with msg, or with a 500 where it does not marshal. Returns whether msg was written.
+func writeProto(w http.ResponseWriter, msg googleProto.Message) bool {
+	outbytes, err := googleProto.Marshal(msg)
 	if err != nil {
 		log.Printf("[ERROR] Failed to marshal result: %s", err.Error())
 		w.WriteHeader(http.StatusInternalServerError)
-		return
+		return false
 	}
 
 	w.Header().Add("Content-Type", "application/x-protobuf")
-	w.Write(outbytes)
+	if _, err := w.Write(outbytes); err != nil {
+		log.Printf("[ERROR] Failed to write response: %s", err.Error())
+		return false
+	}
+	return true
 }
 
 func (s *server) setupAsyncServer() {
@@ -350,26 +427,21 @@ func (s *server) setupAsyncServer() {
 			ensureOwnedCopy()
 			latest.OptimizedCandidates = pendingOptimizedCandidates
 		}
-		outbytes, err := googleProto.Marshal(latest)
-		if err != nil {
-			log.Printf("[ERROR] Failed to marshal result: %s", err.Error())
-			w.WriteHeader(http.StatusInternalServerError)
-			return
-		}
-
-		w.Header().Add("Content-Type", "application/x-protobuf")
-		if _, err := w.Write(outbytes); err != nil {
+		if !writeProto(w, latest) {
 			// Nothing reached the client, so leave both the pending candidates and the
 			// cached progress in place for the next poll rather than dropping them.
-			log.Printf("[ERROR] Failed to write async progress response: %s", err.Error())
 			return
 		}
 		progress.markOptimizedCandidatesDelivered(pendingOptimizedCandidates)
+		progress.polled()
 
 		// If this was the last result, delete the cache for this simulation.
 		if isFinalProgress(latest) {
 			s.progMut.Lock()
-			delete(s.asyncProgresses, msg.ProgressId)
+			if _, ok := s.asyncProgresses[msg.ProgressId]; ok {
+				delete(s.asyncProgresses, msg.ProgressId)
+				close(progress.finalRead)
+			}
 			s.progMut.Unlock()
 		}
 	})))
@@ -399,9 +471,11 @@ func (s *server) runServer(useFS bool, host string, launchBrowser bool, simName 
 	if useFS {
 		log.Printf("Using local file system for development.")
 		fs = http.FileServer(http.Dir("./dist"))
+		siteFS = os.DirFS("./dist")
 	} else {
 		log.Printf("Embedded file server running.")
 		fs = http.FileServer(http.FS(dist.FS))
+		siteFS = dist.FS
 	}
 
 	for route := range handlers {
@@ -561,13 +635,5 @@ func handleAPI(w http.ResponseWriter, r *http.Request) {
 
 	result := handler.handle(msg)
 
-	outbytes, err := googleProto.Marshal(result)
-	if err != nil {
-		log.Printf("[ERROR] Failed to marshal result: %s", err.Error())
-		w.WriteHeader(http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Add("Content-Type", "application/x-protobuf")
-	w.Write(outbytes)
+	writeProto(w, result)
 }

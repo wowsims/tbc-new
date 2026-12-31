@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"maps"
 
 	"github.com/wowsims/tbc/sim/core/proto"
 )
@@ -12,7 +13,9 @@ type APLActionGroupReference struct {
 	groupName string
 	variables map[string]*proto.APLValue
 	group     *APLGroup
-	matched   bool
+	missing   []string   // The group's placeholders the variables lack.
+	filled    bool       // Whether fillPlaceholders has run.
+	entry     *APLAction // The entry holding this reference, whose condition a Strict Multidot chain in the group re-checks.
 }
 
 func (rot *APLRotation) newActionGroupReference(config *proto.APLActionGroupReference) APLActionImpl {
@@ -39,18 +42,10 @@ func (rot *APLRotation) newActionGroupReference(config *proto.APLActionGroupRefe
 }
 
 func (action *APLActionGroupReference) GetInnerActions() []*APLAction {
-	if action.group == nil || len(action.group.actions) == 0 {
+	if action.group == nil {
 		return nil
 	}
-
-	var actions []*APLAction
-	for _, groupAction := range action.group.actions {
-		if groupAction == nil {
-			continue
-		}
-		actions = append(actions, groupAction.GetAllActions()...)
-	}
-	return actions
+	return allActionsOf(action.group.actions)
 }
 
 func (action *APLActionGroupReference) GetAPLValues() []APLValue {
@@ -77,64 +72,21 @@ func (action *APLActionGroupReference) Finalize(rot *APLRotation) {
 		return
 	}
 
-	// Find the referenced group
-	for _, group := range rot.groups {
-		if (group.name == action.groupName) && ((group.referencedBy == nil) || (group.referencedBy == action)) {
-			action.group = group
-			group.referencedBy = action
-			break
-		}
-	}
-
 	if action.group == nil {
 		rot.ValidationMessage(proto.LogLevel_Error, "Group reference '%s' not found", action.groupName)
 		return
 	}
-
-	// Scan for VariablePlaceholder values in the group
-	placeholders := map[string]struct{}{}
-	for _, groupAction := range action.group.actions {
-		// Check condition for placeholders
-		if groupAction.condition != nil {
-			action.scanForPlaceholders(groupAction.condition, placeholders)
-		}
-		// Check action implementation for placeholders
-		if groupAction.impl != nil {
-			action.scanActionForPlaceholders(groupAction.impl, placeholders)
-		}
+	action.fillPlaceholders(rot)
+	for _, name := range action.missing {
+		rot.ValidationMessage(proto.LogLevel_Error, "Group '%s' requires variable placeholder '%s' to be filled with a variable", action.groupName, name)
 	}
-
-	// Check that all placeholders are set and provide detailed error messages
-	hasUnfilledPlaceholders := false
-	for name := range placeholders {
-		if _, ok := action.variables[name]; !ok {
-			rot.ValidationMessage(proto.LogLevel_Error, "Group '%s' requires variable placeholder '%s' to be filled with a variable", action.groupName, name)
-			hasUnfilledPlaceholders = true
-		}
-	}
-
-	// If there are unfilled placeholders, don't continue with finalization
-	if hasUnfilledPlaceholders {
+	if len(action.missing) > 0 {
 		return
-	}
-
-	// Replace placeholder values with provided variables
-	for _, groupAction := range action.group.actions {
-		// Replace placeholders in condition
-		if groupAction.condition != nil {
-			groupAction.condition = action.replacePlaceholders(groupAction.condition, action.variables, rot)
-		}
-		// Replace placeholders in action implementation
-		if groupAction.impl != nil {
-			action.replaceActionPlaceholders(groupAction.impl, action.variables, rot)
-		}
 	}
 
 	// Add all provided variables to the group's variables map
 	// This allows normal variable references to resolve to the provided values
-	for k, v := range action.variables {
-		action.group.variables[k] = v
-	}
+	maps.Copy(action.group.variables, action.variables)
 
 	// Re-resolve variable references in group actions with the updated group variables
 	for _, groupAction := range action.group.actions {
@@ -142,15 +94,59 @@ func (action *APLActionGroupReference) Finalize(rot *APLRotation) {
 		if groupAction.condition != nil {
 			groupAction.condition = rot.reResolveVariableRefs(groupAction.condition, action.group.variables)
 		}
-		// Re-resolve any variable references in the action implementation
-		if groupAction.impl != nil {
-			groupAction.impl.ReResolveVariableRefs(rot, action.group.variables)
-		}
 	}
 
 	// Finalize all actions in the group
 	for _, groupAction := range action.group.actions {
 		groupAction.Finalize(rot)
+	}
+}
+
+// Puts the reference's variables in the place of the group's placeholders, or notes the ones it lacks. The references
+// inside the group fill theirs first: a placeholder they pass on is this reference's to fill.
+func (action *APLActionGroupReference) fillPlaceholders(rot *APLRotation) {
+	if action.filled {
+		return
+	}
+	action.filled = true
+
+	// Every action of the group, those inside its sequences and groups included, whose conditions and values may hold
+	// placeholders.
+	actions := allActionsOf(action.group.actions)
+	for _, groupAction := range actions {
+		if inner, ok := groupAction.impl.(*APLActionGroupReference); ok && inner.group != nil {
+			inner.fillPlaceholders(rot)
+		}
+	}
+
+	// Scan for VariablePlaceholder values in the group
+	placeholders := map[string]struct{}{}
+	for _, groupAction := range actions {
+		// Check condition for placeholders
+		if groupAction.condition != nil {
+			action.scanForPlaceholders(groupAction.condition, placeholders)
+		}
+		// Check action implementation for placeholders
+		action.scanActionForPlaceholders(groupAction.impl, placeholders)
+	}
+
+	// Check that all placeholders are set
+	for name := range placeholders {
+		if _, ok := action.variables[name]; !ok {
+			action.missing = append(action.missing, name)
+		}
+	}
+
+	if len(action.missing) > 0 {
+		return
+	}
+
+	// Replace placeholder values with provided variables
+	for _, groupAction := range actions {
+		groupAction.condition = action.replacePlaceholders(groupAction.condition, action.variables, rot)
+		groupAction.impl.ReplaceAPLValues(func(value APLValue) APLValue {
+			return action.replacePlaceholders(value, action.variables, rot)
+		})
 	}
 }
 
@@ -177,13 +173,21 @@ func (action *APLActionGroupReference) Execute(sim *Simulation) {
 	if action.group == nil {
 		return
 	}
+	rot, condition := action.unit.Rotation, action.entry.condition
+	if condition != nil {
+		rot.groupConditions = append(rot.groupConditions, condition)
+	}
 
 	// Execute the first ready action in the group
 	for _, groupAction := range action.group.actions {
 		if groupAction.IsReady(sim) {
 			groupAction.Execute(sim)
-			return
+			break
 		}
+	}
+
+	if condition != nil {
+		rot.groupConditions = rot.groupConditions[:len(rot.groupConditions)-1]
 	}
 }
 
@@ -229,8 +233,12 @@ func (action *APLActionGroupReference) replacePlaceholders(value APLValue, varia
 	// Check if this value is a placeholder
 	if placeholder, ok := value.(*APLValueVariablePlaceholder); ok {
 		if replacement, ok := variables[placeholder.name]; ok {
-			// Create a new value from the replacement
-			return rot.newAPLValue(replacement)
+			// Create a new value from the replacement. One that is empty or does not resolve keeps the
+			// placeholder, which reads zero, so what holds it still has a value.
+			if filled := rot.newAPLValue(replacement); filled != nil {
+				return filled
+			}
+			rot.ValidationMessage(proto.LogLevel_Warning, "Group '%s' variable '%s' could not be read, its placeholder reads as zero", action.groupName, placeholder.name)
 		}
 		return value // Keep original if no replacement found
 	}
@@ -248,7 +256,8 @@ func (action *APLActionGroupReference) replacePlaceholders(value APLValue, varia
 			}
 		}
 
-		// If any inner values were replaced, we need to create a new value object
+		// If any inner values were replaced, we need to create a new value object. A Math one is checked as its
+		// constructor checks it, and one that fails keeps the placeholders, which read zero.
 		if anyReplaced {
 			// Handle specific value types that need special treatment
 			switch v := value.(type) {
@@ -267,12 +276,11 @@ func (action *APLActionGroupReference) replacePlaceholders(value APLValue, varia
 				if v.op == proto.APLValueMath_OpAdd || v.op == proto.APLValueMath_OpSub {
 					lhs, rhs = rot.coerceToSameType(lhs, rhs)
 				}
-				return &APLValueMath{
-					DefaultAPLValueImpl: v.DefaultAPLValueImpl,
-					op:                  v.op,
-					lhs:                 lhs,
-					rhs:                 rhs,
+				if problem := mathTypeProblem(v.op, lhs, rhs); problem != "" {
+					rot.ValidationMessage(proto.LogLevel_Warning, "%s", problem)
+					return value
 				}
+				return newMath(v.op, lhs, rhs)
 			case *APLValueAnd:
 				return &APLValueAnd{
 					DefaultAPLValueImpl: v.DefaultAPLValueImpl,
@@ -291,19 +299,29 @@ func (action *APLActionGroupReference) replacePlaceholders(value APLValue, varia
 			case *APLValueMax:
 				return &APLValueMax{
 					DefaultAPLValueImpl: v.DefaultAPLValueImpl,
-					vals:                newInnerValues,
+					vals:                rot.coerceAllToSameType(newInnerValues),
 				}
 			case *APLValueMin:
 				return &APLValueMin{
 					DefaultAPLValueImpl: v.DefaultAPLValueImpl,
-					vals:                newInnerValues,
+					vals:                rot.coerceAllToSameType(newInnerValues),
 				}
 			case *APLValueCoerced:
+				// A fill the wrapper cannot read as its type keeps the wrapper around the placeholder, which
+				// reads zero.
+				if !canCoerce(newInnerValues[0].Type(), v.valueType) {
+					rot.warnCannotCoerce(newInnerValues[0].Type(), v.valueType)
+					return value
+				}
 				return &APLValueCoerced{
 					DefaultAPLValueImpl: v.DefaultAPLValueImpl,
 					valueType:           v.valueType,
 					inner:               newInnerValues[0],
 				}
+			case *APLValueAuraShouldRefresh:
+				filled := *v
+				filled.maxOverlap = newInnerValues[0]
+				return &filled
 			default:
 				// For other value types, we can't easily create new instances
 				// so we'll return the original value
@@ -315,16 +333,8 @@ func (action *APLActionGroupReference) replacePlaceholders(value APLValue, varia
 	return value
 }
 
-func (action *APLActionGroupReference) replaceActionPlaceholders(actionImpl APLActionImpl, variables map[string]*proto.APLValue, rot *APLRotation) {
-	if actionImpl == nil {
-		return
-	}
-
-	// This is a simplified approach - in practice, you'd need to handle each action type specifically
-	// For now, we'll rely on the value replacement in the main flow
-}
-
 type APLValueActionGroupUsed struct {
+	APLBoolValue
 	DefaultAPLValueImpl
 	name   string
 	isUsed bool
@@ -337,9 +347,6 @@ func (rot *APLRotation) newValueActionGroupUsed(config *proto.APLValueActionGrou
 		name:   config.Name,
 		isUsed: isUsed,
 	}
-}
-func (value *APLValueActionGroupUsed) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
 }
 func (value *APLValueActionGroupUsed) GetBool(sim *Simulation) bool {
 	return value.isUsed

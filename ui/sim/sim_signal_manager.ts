@@ -3,7 +3,8 @@ export const enum RequestTypes {
 	StatWeights = 0x2,
 	ReforgeOptimize = 0x4,
 	BulkSim = 0x8,
-	All = 0xf,
+	StatSweep = 0x10,
+	All = 0x1f,
 }
 
 class TriggerSignal {
@@ -41,7 +42,7 @@ export type SimSignals = {
 	readonly abort: TriggerSignal;
 };
 
-const newSignals = (): SimSignals => {
+export const newSignals = (): SimSignals => {
 	return {
 		abort: new TriggerSignal(),
 	};

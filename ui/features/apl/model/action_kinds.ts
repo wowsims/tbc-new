@@ -45,12 +45,15 @@ import {
 	groupNameFieldConfig,
 	groupReferenceVariablesFieldConfig,
 	itemSwapSetFieldConfig,
+	NO_STAT_TYPES,
 	numberFieldConfig,
-	statTypeFieldConfig,
+	STAT_TYPE_FIELDS,
 	stringFieldConfig,
 	unitFieldConfig,
 	valueFieldConfig,
 } from './field_descriptors';
+import { inCombat, inCombatFor, onlyPrepull } from './kind_conditions';
+import { constantOf } from './values';
 
 export type APLActionKind = APLAction['action']['oneofKind'];
 export type APLActionImplStruct<F extends APLActionKind> = Extract<APLAction['action'], { oneofKind: F }>;
@@ -92,19 +95,8 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		label: i18n.t('rotation_tab.apl.actions.multi_dot.label'),
 		submenu: ['casting'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.multi_dot.tooltip'),
-		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull,
-		newValue: () =>
-			APLActionMultidot.create({
-				maxDots: 3,
-				maxOverlap: {
-					value: {
-						oneofKind: 'const',
-						const: {
-							val: '0ms',
-						},
-					},
-				},
-			}),
+		includeIf: inCombat,
+		newValue: () => APLActionMultidot.create({ maxDots: 3, maxOverlap: { value: constantOf('0ms') } }),
 		fields: [
 			actionIdFieldConfig('spellId', 'castable_dot_spells', ''),
 			numberFieldConfig('maxDots', false, {
@@ -121,19 +113,8 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		label: i18n.t('rotation_tab.apl.actions.strict_multi_dot.label'),
 		submenu: ['casting'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.strict_multi_dot.tooltip'),
-		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull,
-		newValue: () =>
-			APLActionStrictMultidot.create({
-				maxDots: 3,
-				maxOverlap: {
-					value: {
-						oneofKind: 'const',
-						const: {
-							val: '0ms',
-						},
-					},
-				},
-			}),
+		includeIf: inCombat,
+		newValue: () => APLActionStrictMultidot.create({ maxDots: 3, maxOverlap: { value: constantOf('0ms') } }),
 		fields: [
 			actionIdFieldConfig('spellId', 'castable_dot_spells', ''),
 			numberFieldConfig('maxDots', false, {
@@ -150,19 +131,8 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		label: i18n.t('rotation_tab.apl.actions.multi_shield.label'),
 		submenu: ['casting'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.multi_shield.tooltip'),
-		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull && player.getSpec().isHealingSpec,
-		newValue: () =>
-			APLActionMultishield.create({
-				maxShields: 3,
-				maxOverlap: {
-					value: {
-						oneofKind: 'const',
-						const: {
-							val: '0ms',
-						},
-					},
-				},
-			}),
+		includeIf: inCombatFor(player => player.getPlayerSpec().isHealingSpec),
+		newValue: () => APLActionMultishield.create({ maxShields: 3, maxOverlap: { value: constantOf('0ms') } }),
 		fields: [
 			actionIdFieldConfig('spellId', 'shield_spells', ''),
 			numberFieldConfig('maxShields', false, {
@@ -206,20 +176,15 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		submenu: ['casting'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.cast_all_stat_buff_cooldowns.tooltip'),
 		fullDescription: i18n.t('rotation_tab.apl.actions.cast_all_stat_buff_cooldowns.full_description'),
-		newValue: () =>
-			APLActionCastAllStatBuffCooldowns.create({
-				statType1: -1,
-				statType2: -1,
-				statType3: -1,
-			}),
-		fields: [statTypeFieldConfig('statType1'), statTypeFieldConfig('statType2'), statTypeFieldConfig('statType3')],
+		newValue: () => APLActionCastAllStatBuffCooldowns.create(NO_STAT_TYPES),
+		fields: STAT_TYPE_FIELDS,
 	}),
 	['autocastOtherCooldowns']: inputBuilder({
 		label: i18n.t('rotation_tab.apl.actions.autocast_other_cooldowns.label'),
 		submenu: ['casting'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.autocast_other_cooldowns.tooltip'),
 		fullDescription: i18n.t('rotation_tab.apl.actions.autocast_other_cooldowns.full_description'),
-		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull,
+		includeIf: inCombat,
 		newValue: APLActionAutocastOtherCooldowns.create,
 		fields: [],
 	}),
@@ -227,25 +192,15 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		label: i18n.t('rotation_tab.apl.actions.wait.label'),
 		submenu: ['timing'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.wait.tooltip'),
-		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull,
-		newValue: () =>
-			APLActionWait.create({
-				duration: {
-					value: {
-						oneofKind: 'const',
-						const: {
-							val: '1000ms',
-						},
-					},
-				},
-			}),
+		includeIf: inCombat,
+		newValue: () => APLActionWait.create({ duration: { value: constantOf('1000ms') } }),
 		fields: [valueFieldConfig('duration')],
 	}),
 	['waitUntil']: inputBuilder({
 		label: i18n.t('rotation_tab.apl.actions.wait_until.label'),
 		submenu: ['timing'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.wait_until.tooltip'),
-		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull,
+		includeIf: inCombat,
 		newValue: () => APLActionWaitUntil.create(),
 		fields: [valueFieldConfig('condition')],
 	}),
@@ -253,7 +208,7 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		label: i18n.t('rotation_tab.apl.actions.scheduled_action.label'),
 		submenu: ['timing'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.scheduled_action.tooltip'),
-		includeIf: (player: Player<any>, isPrepull: boolean) => !isPrepull,
+		includeIf: inCombat,
 		newValue: () =>
 			APLActionSchedule.create({
 				schedule: '0s, 60s',
@@ -265,6 +220,7 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 			stringFieldConfig('schedule', {
 				label: i18n.t('rotation_tab.apl.actions.scheduled_action.do_at.label'),
 				labelTooltip: i18n.t('rotation_tab.apl.actions.scheduled_action.do_at.tooltip'),
+				wide: true,
 			}),
 			actionFieldConfig('innerAction'),
 		],
@@ -274,7 +230,7 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		submenu: ['sequences'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.sequence.tooltip'),
 		fullDescription: i18n.t('rotation_tab.apl.actions.sequence.full_description'),
-		includeIf: (_, isPrepull: boolean) => !isPrepull,
+		includeIf: inCombat,
 		newValue: APLActionSequence.create,
 		fields: [stringFieldConfig('name'), actionListFieldConfig('actions')],
 	}),
@@ -283,7 +239,7 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		submenu: ['sequences'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.reset_sequence.tooltip'),
 		fullDescription: i18n.t('rotation_tab.apl.actions.reset_sequence.full_description'),
-		includeIf: (_, isPrepull: boolean) => !isPrepull,
+		includeIf: inCombat,
 		newValue: APLActionResetSequence.create,
 		fields: [stringFieldConfig('sequenceName')],
 	}),
@@ -292,7 +248,7 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		submenu: ['sequences'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.strict_sequence.tooltip'),
 		fullDescription: i18n.t('rotation_tab.apl.actions.strict_sequence.full_description'),
-		includeIf: (_, isPrepull: boolean) => !isPrepull,
+		includeIf: inCombat,
 		newValue: APLActionStrictSequence.create,
 		fields: [actionListFieldConfig('actions')],
 	}),
@@ -307,7 +263,7 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		label: i18n.t('rotation_tab.apl.actions.activate_aura.label'),
 		submenu: ['misc'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.activate_aura.tooltip'),
-		includeIf: (_, isPrepull: boolean) => isPrepull,
+		includeIf: onlyPrepull,
 		newValue: () => APLActionActivateAura.create(),
 		fields: [actionIdFieldConfig('auraId', 'auras')],
 	}),
@@ -315,7 +271,7 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		label: i18n.t('rotation_tab.apl.actions.activate_aura_with_stacks.label'),
 		submenu: ['misc'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.activate_aura_with_stacks.tooltip'),
-		includeIf: (_, isPrepull: boolean) => isPrepull,
+		includeIf: onlyPrepull,
 		newValue: () =>
 			APLActionActivateAuraWithStacks.create({
 				numStacks: 1,
@@ -332,15 +288,13 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		label: i18n.t('rotation_tab.apl.actions.activate_all_stat_buff_proc_auras.label'),
 		submenu: ['misc'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.activate_all_stat_buff_proc_auras.tooltip'),
-		includeIf: (_, isPrepull: boolean) => isPrepull,
+		includeIf: onlyPrepull,
 		newValue: () =>
 			APLActionActivateAllStatBuffProcAuras.create({
 				swapSet: ItemSwapSet.Main,
-				statType1: -1,
-				statType2: -1,
-				statType3: -1,
+				...NO_STAT_TYPES,
 			}),
-		fields: [itemSwapSetFieldConfig('swapSet'), statTypeFieldConfig('statType1'), statTypeFieldConfig('statType2'), statTypeFieldConfig('statType3')],
+		fields: [itemSwapSetFieldConfig('swapSet'), ...STAT_TYPE_FIELDS],
 	}),
 	['cancelAura']: inputBuilder({
 		label: i18n.t('rotation_tab.apl.actions.cancel_aura.label'),
@@ -353,7 +307,7 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		label: i18n.t('rotation_tab.apl.actions.trigger_icd.label'),
 		submenu: ['misc'],
 		shortDescription: i18n.t('rotation_tab.apl.actions.trigger_icd.tooltip'),
-		includeIf: (_, isPrepull: boolean) => isPrepull,
+		includeIf: onlyPrepull,
 		newValue: () => APLActionTriggerICD.create(),
 		fields: [actionIdFieldConfig('auraId', 'icd_auras')],
 	}),
@@ -398,14 +352,10 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 		fields: [],
 	}),
 	['groupReference']: inputBuilder({
-		label: 'Group Reference',
-		submenu: ['Groups'],
-		shortDescription: 'References an action group defined in the Groups section.',
-		fullDescription: `
-			<p>Executes all actions in the referenced group in order. Groups allow you to create reusable action sequences.</p>
-			<p>Example: If you have a group named "careful_aim" with actions [serpent_sting, chimera_shot, steady_shot],
-			referencing this group will execute those three actions in sequence.</p>
-		`,
+		label: i18n.t('rotation_tab.apl.actions.group_reference.label'),
+		submenu: ['groups'],
+		shortDescription: i18n.t('rotation_tab.apl.actions.group_reference.tooltip'),
+		fullDescription: i18n.t('rotation_tab.apl.actions.group_reference.full_description'),
 		newValue: () =>
 			APLActionGroupReference.create({
 				groupName: '',
@@ -413,34 +363,33 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 			}),
 		fields: [
 			groupNameFieldConfig('groupName', {
-				labelTooltip: 'Name of the group to reference (must match a group defined in the Groups section)',
+				labelTooltip: i18n.t('rotation_tab.apl.actions.group_reference.group_name_tooltip'),
 			}),
 			groupReferenceVariablesFieldConfig('variables', 'groupName', {
-				label: 'Group Variables',
-				labelTooltip: "Variables to pass to the group. These will override the group's internal variables.",
+				label: i18n.t('rotation_tab.apl.actions.group_reference.variables'),
+				labelTooltip: i18n.t('rotation_tab.apl.actions.group_reference.variables_tooltip'),
 			}),
 		],
 	}),
 
-	// Class/spec specific actions.
-	// TBC does not implement pickers for the optimal-rotation actions: they exist in the proto
-	// for the simple-rotation generator only, and never surface in the APL editor.
+	// The simple rotations write these two into the rotation they generate; the editor never offers them.
 	bearOptimalRotationAction: {
-		label: '',
+		label: i18n.t('rotation_tab.apl.actions.bear_optimal_rotation.label'),
 		shortDescription: '',
 		includeIf: (_player: Player<any>, _isPrepull: boolean) => false,
 		newValue: APLActionBearOptimalRotationAction.create,
 		fields: [],
 	},
 	catOptimalRotationAction: {
-		label: '',
+		label: i18n.t('rotation_tab.apl.actions.cat_optimal_rotation.label'),
 		shortDescription: '',
 		includeIf: (_player: Player<any>, _isPrepull: boolean) => false,
 		newValue: APLActionCatOptimalRotationAction.create,
 		fields: [],
 	},
+	// Class/spec specific actions.
 	guardianHotwDpsRotation: {
-		label: '',
+		label: i18n.t('rotation_tab.apl.actions.guardian_hotw_dps_rotation.label'),
 		shortDescription: '',
 		includeIf: (_player: Player<any>, _isPrepull: boolean) => false,
 		newValue: APLActionGuardianHotwDpsRotation.create,
@@ -448,8 +397,8 @@ export const actionKinds: { [f in NonNullable<APLActionKind>]: ActionKindModel<A
 	},
 	['castWarlockAssignedCurse']: inputBuilder({
 		label: i18n.t('rotation_tab.apl.actions.warlock_cast_assigned_curse.label'),
-		submenu: ['Warlock'],
-		shortDescription: "Casts the Warlock's Assigned Curse",
+		submenu: ['warlock'],
+		shortDescription: i18n.t('rotation_tab.apl.actions.warlock_cast_assigned_curse.short_description'),
 		includeIf: (player: Player<any>, _isPrepull: boolean) => player.getSpec() == Spec.SpecWarlock,
 		newValue: () => APLActionCastWarlockAssignedCurse.create({}),
 		fields: [unitFieldConfig('target', 'targets')],

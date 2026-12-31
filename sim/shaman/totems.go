@@ -16,7 +16,7 @@ var manaSpringTotemRank = spellData.ManaSpringTotem.BySpellID(25570)
 
 func (shaman *Shaman) newTotemSpellConfig(flatCost int32, spellID int32, spellMask int64, gcd time.Duration) core.SpellConfig {
 	return core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: spellID},
+		SpellID:        spellID,
 		DefenseType:    core.DefenseTypeMagic,
 		Flags:          core.SpellFlagAPL | SpellFlagInstant,
 		ClassSpellMask: spellMask,
@@ -29,6 +29,18 @@ func (shaman *Shaman) newTotemSpellConfig(flatCost int32, spellID int32, spellMa
 				GCD: gcd,
 			},
 		},
+	}
+}
+
+// The cast that drops a totem with a buff for the shaman: it ends the one standing in its slot.
+func (shaman *Shaman) dropTotem(slot int, buff *core.Aura) core.ApplySpellResults {
+	return func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+		if standing := shaman.totemAuras[slot]; standing != nil {
+			standing.Deactivate(sim)
+		}
+		shaman.TotemExpirations[slot] = sim.CurrentTime + buff.Duration
+		shaman.totemAuras[slot] = buff
+		buff.Activate(sim)
 	}
 }
 
@@ -118,14 +130,7 @@ func (shaman *Shaman) registerWindfuryTotemSpell() {
 		},
 	})
 
-	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		if shaman.AirTotemAura != nil {
-			shaman.AirTotemAura.Deactivate(sim)
-		}
-		shaman.TotemExpirations[AirTotem] = sim.CurrentTime + duration
-		shaman.AirTotemAura = wfAura
-		wfAura.Activate(sim)
-	}
+	config.ApplyEffects = shaman.dropTotem(AirTotem, wfAura)
 
 	shaman.RegisterItemSwapCallback([]proto.ItemSlot{proto.ItemSlot_ItemSlotMainHand}, func(sim *core.Simulation, slot proto.ItemSlot) {
 		wfIntermediateAuraForExclusitivity.Deactivate(sim)
@@ -134,8 +139,9 @@ func (shaman *Shaman) registerWindfuryTotemSpell() {
 	shaman.RegisterSpell(config)
 }
 
-// Keeps the value of a totem's buff, which a set raises, right for the next totem. The totem on the ground keeps its own.
-func setTotemValue(buffAura *core.Aura, setBonusAura *core.Aura, value func() float64) func(*core.Simulation) {
+// Keeps the value of a totem's buff, which a set raises, right for the next totem. The totem on the ground keeps its own
+// until it goes.
+func setTotemValue(buffAura *core.Aura, setBonusAura *core.Aura, value func() float64) {
 	setValue := func(sim *core.Simulation) {
 		if buffAura.IsActive() {
 			return
@@ -147,8 +153,7 @@ func setTotemValue(buffAura *core.Aura, setBonusAura *core.Aura, value func() fl
 	setValue(nil)
 	onChange := func(_ *core.Aura, sim *core.Simulation) { setValue(sim) }
 	setBonusAura.ApplyOnGain(onChange).ApplyOnExpire(onChange)
-	buffAura.ApplyOnReset(onChange) // The set may have changed under the last totem of a fight.
-	return setValue
+	buffAura.ApplyOnExpire(onChange)
 }
 
 func (shaman *Shaman) registerStrengthOfEarthTotemSpell() {
@@ -159,26 +164,11 @@ func (shaman *Shaman) registerStrengthOfEarthTotemSpell() {
 		ActionID: config.ActionID,
 		Duration: duration,
 	})
-	buffAura.NewExclusiveEffect(core.StrengthOfEarthTotemCategory+stats.Strength.StatName()+"Add", false, core.ExclusiveEffect{
-		OnGain: func(ee *core.ExclusiveEffect, sim *core.Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stats.Strength, ee.Priority)
-		},
-		OnExpire: func(ee *core.ExclusiveEffect, sim *core.Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stats.Strength, -ee.Priority)
-		},
-	})
-	setValue := setTotemValue(buffAura, shaman.T4Enh2P, func() float64 {
+	core.MakeExclusiveFlatStatBuff(buffAura, stats.Strength, 0, core.StrengthOfEarthTotemCategory)
+	setTotemValue(buffAura, shaman.T4Enh2P, func() float64 {
 		return core.StrengthOfEarthTotemValue(shaman.Talents.EnhancingTotems, shaman.T4Enh2P.IsActive())
 	})
-	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		if shaman.EarthTotemAura != nil {
-			shaman.EarthTotemAura.Deactivate(sim)
-		}
-		shaman.TotemExpirations[EarthTotem] = sim.CurrentTime + duration
-		shaman.EarthTotemAura = buffAura
-		setValue(sim)
-		buffAura.Activate(sim)
-	}
+	config.ApplyEffects = shaman.dropTotem(EarthTotem, buffAura)
 	shaman.RegisterSpell(config)
 }
 
@@ -191,23 +181,8 @@ func (shaman *Shaman) registerGraceOfAirTotemSpell() {
 		ActionID: config.ActionID,
 		Duration: duration,
 	})
-	buffAura.NewExclusiveEffect(core.GraceOfAirTotemCategory+stats.Agility.StatName()+"Add", false, core.ExclusiveEffect{
-		Priority: value,
-		OnGain: func(ee *core.ExclusiveEffect, sim *core.Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stats.Agility, value)
-		},
-		OnExpire: func(ee *core.ExclusiveEffect, sim *core.Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stats.Agility, -value)
-		},
-	})
-	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		if shaman.AirTotemAura != nil {
-			shaman.AirTotemAura.Deactivate(sim)
-		}
-		shaman.TotemExpirations[AirTotem] = sim.CurrentTime + duration
-		shaman.AirTotemAura = buffAura
-		buffAura.Activate(sim)
-	}
+	core.MakeExclusiveFlatStatBuff(buffAura, stats.Agility, value, core.GraceOfAirTotemCategory)
+	config.ApplyEffects = shaman.dropTotem(AirTotem, buffAura)
 	shaman.RegisterSpell(config)
 }
 
@@ -220,33 +195,11 @@ func (shaman *Shaman) registerWrathOfAirTotemSpell() {
 		Duration: duration,
 	})
 
-	buffAura.NewExclusiveEffect(core.WrathOfAirTotemCategory+stats.SpellDamage.StatName()+"Add", false, core.ExclusiveEffect{
-		OnGain: func(ee *core.ExclusiveEffect, sim *core.Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stats.SpellDamage, ee.Priority)
-		},
-		OnExpire: func(ee *core.ExclusiveEffect, sim *core.Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stats.SpellDamage, -ee.Priority)
-		},
-	})
-	buffAura.NewExclusiveEffect(core.WrathOfAirTotemCategory+stats.HealingPower.StatName()+"Add", false, core.ExclusiveEffect{
-		OnGain: func(ee *core.ExclusiveEffect, sim *core.Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stats.HealingPower, ee.Priority)
-		},
-		OnExpire: func(ee *core.ExclusiveEffect, sim *core.Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stats.HealingPower, -ee.Priority)
-		},
-	})
-	setValue := setTotemValue(buffAura, shaman.T4Ele2P, func() float64 { return core.WrathOfAirTotemValue(shaman.T4Ele2P.IsActive()) })
+	core.MakeExclusiveFlatStatBuff(buffAura, stats.SpellDamage, 0, core.WrathOfAirTotemCategory)
+	core.MakeExclusiveFlatStatBuff(buffAura, stats.HealingPower, 0, core.WrathOfAirTotemCategory)
+	setTotemValue(buffAura, shaman.T4Ele2P, func() float64 { return core.WrathOfAirTotemValue(shaman.T4Ele2P.IsActive()) })
 
-	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		if shaman.AirTotemAura != nil {
-			shaman.AirTotemAura.Deactivate(sim)
-		}
-		shaman.TotemExpirations[AirTotem] = sim.CurrentTime + duration
-		shaman.AirTotemAura = buffAura
-		setValue(sim)
-		buffAura.Activate(sim)
-	}
+	config.ApplyEffects = shaman.dropTotem(AirTotem, buffAura)
 	shaman.RegisterSpell(config)
 }
 
@@ -259,23 +212,8 @@ func (shaman *Shaman) registerManaSpringTotemSpell() {
 		ActionID: config.ActionID,
 		Duration: duration,
 	})
-	buffAura.NewExclusiveEffect(core.ManaSpringTotemCategory+stats.MP5.StatName()+"Add", false, core.ExclusiveEffect{
-		Priority: value,
-		OnGain: func(ee *core.ExclusiveEffect, sim *core.Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stats.MP5, value)
-		},
-		OnExpire: func(ee *core.ExclusiveEffect, sim *core.Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stats.MP5, -value)
-		},
-	})
-	config.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-		if shaman.WaterTotemAura != nil {
-			shaman.WaterTotemAura.Deactivate(sim)
-		}
-		shaman.TotemExpirations[WaterTotem] = sim.CurrentTime + duration
-		shaman.WaterTotemAura = buffAura
-		buffAura.Activate(sim)
-	}
+	core.NewManaEnergizeExclusiveEffect(buffAura, core.ManaSpringTotemCategory, value)
+	config.ApplyEffects = shaman.dropTotem(WaterTotem, buffAura)
 	shaman.RegisterSpell(config)
 }
 

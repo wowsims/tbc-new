@@ -1,0 +1,7 @@
+siml 1
+spec hunter
+
+sim:
+  iterations 3000
+  dps_ref_stat agility
+  tank_ref_stat strength

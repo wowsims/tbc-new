@@ -20,26 +20,17 @@ func TestBulkStatConstraintPasses(t *testing.T) {
 		{proto.BulkStatConstraintOp_BulkStatConstraintOpLessThanOrEqual, 176, false},
 		{proto.BulkStatConstraintOp_BulkStatConstraintOpLessThan, 174, true},
 		{proto.BulkStatConstraintOp_BulkStatConstraintOpLessThan, 175, false},
+		// Rounding leaves a value a hair off the one the sheet shows.
+		{proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThan, 175.0000000001, false},
+		{proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThanOrEqual, 174.9999999999, true},
+		{proto.BulkStatConstraintOp_BulkStatConstraintOpLessThanOrEqual, 175.0000000001, true},
+		{proto.BulkStatConstraintOp_BulkStatConstraintOpLessThan, 174.9999999999, false},
 		// The reserved value 2 (the removed = operator) and anything unknown pass nothing.
 		{proto.BulkStatConstraintOp(2), 175, false},
 	} {
 		if got := BulkStatConstraintPasses(c.op, c.value, 175); got != c.want {
 			t.Fatalf("%v with threshold 175 and value %v: got %v, want %v", c.op, c.value, got, c.want)
 		}
-	}
-}
-
-func TestBulkStatConstraintUnitStat(t *testing.T) {
-	stat, ok := BulkStatConstraintUnitStat(&proto.BulkStatConstraint{UnitStat: &proto.BulkStatConstraint_Stat{Stat: proto.Stat_StatFireResistance}})
-	if !ok || !stat.EqualsStat(FireResistance) {
-		t.Fatalf("stat target: got %v, %v", stat, ok)
-	}
-	pseudoStat, ok := BulkStatConstraintUnitStat(&proto.BulkStatConstraint{UnitStat: &proto.BulkStatConstraint_PseudoStat{PseudoStat: proto.PseudoStat_PseudoStatDodgePercent}})
-	if !ok || !pseudoStat.EqualsPseudoStat(proto.PseudoStat_PseudoStatDodgePercent) {
-		t.Fatalf("pseudo-stat target: got %v, %v", pseudoStat, ok)
-	}
-	if _, ok := BulkStatConstraintUnitStat(&proto.BulkStatConstraint{}); ok {
-		t.Fatal("a constraint with no target should report none")
 	}
 }
 

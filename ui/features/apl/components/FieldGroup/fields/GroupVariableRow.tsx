@@ -1,11 +1,11 @@
+import { newAplValue } from '@features/apl/model/values';
 import { rotationSource } from '@features/apl/utils';
+import { ConnectedChoiceField } from '@features/inputs/components/ConnectedChoiceField';
+import type { InputConfig } from '@features/inputs/input';
 import i18n from '@i18n/config';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
 import type { Player } from '@sim/player/player';
-import { randomUUID } from '@sim/utils/misc';
-import { DropdownField } from '@ui-kit/DropdownPicker';
-import type { InputConfig } from '@ui-kit/input';
-import { PickerShell } from '@ui-kit/PickerShell';
+import { Field } from '@ui-kit/Field';
 import { useId, useMemo } from 'react';
 
 export interface GroupVariableRowProps {
@@ -40,27 +40,23 @@ export const GroupVariableRow = ({ player, config, name }: GroupVariableRowProps
 		setValue: (subject: Player<any>, newValue: string) => {
 			const entry = config.getValue(subject);
 			if (!entry || !newValue) return;
-			entry.value = { uuid: { value: randomUUID() }, value: { oneofKind: 'variableRef', variableRef: { name: newValue } } };
+			entry.value = newAplValue({ oneofKind: 'variableRef', variableRef: { name: newValue } });
 			subject.touchRotation();
 		},
 	};
 
 	return (
-		<PickerShell
-			config={{ id: rootId, getValue: () => undefined, setValue: () => {} }}
-			testId="apl-group-variable-picker-root"
-			hidden={false}
-			disabled={false}>
+		<Field id={rootId} testId="apl-group-variable-picker-root">
 			<label className="block text-sm font-bold" htmlFor={valueId}>
 				{name}:
 			</label>
-			<DropdownField<Player<any>, string>
+			<ConnectedChoiceField<Player<any>, string>
 				modObject={player}
 				config={valueConfig}
 				options={options}
-				defaultLabel={i18n.t('rotation_tab.apl.helpers.select_variable')}
-				triggerClassName="p-0"
+				variant="link"
+				placeholder={i18n.t('rotation_tab.apl.helpers.select_variable')}
 			/>
-		</PickerShell>
+		</Field>
 	);
 };

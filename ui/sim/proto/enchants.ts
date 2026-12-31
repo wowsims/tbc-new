@@ -1,25 +1,18 @@
 import { UIEnchant as Enchant } from '@generated/proto/ui';
 
-let descriptionsPromise: Promise<Record<number, string>> | null = null;
-function fetchEnchantDescriptions(): Promise<Record<number, string>> {
-	if (descriptionsPromise == null) {
-		descriptionsPromise = fetch('/tbc/assets/enchants/descriptions.json')
-			.then(response => response.json())
-			.then(json => {
-				const descriptionsMap: Record<number, string> = {};
-				for (const idStr in json) {
-					descriptionsMap[parseInt(idStr)] = json[idStr];
-				}
-				return descriptionsMap;
-			})
-			// Never memoize a failure: same reset as Database.get.
-			.catch(error => {
-				descriptionsPromise = null;
-				throw error;
-			});
-	}
-	return descriptionsPromise;
-}
+import { onceUnlessFailed } from '../utils/misc';
+
+const fetchEnchantDescriptions = onceUnlessFailed(() =>
+	fetch('/tbc/assets/enchants/descriptions.json')
+		.then(response => response.json())
+		.then(json => {
+			const descriptionsMap: Record<number, string> = {};
+			for (const idStr in json) {
+				descriptionsMap[parseInt(idStr)] = json[idStr];
+			}
+			return descriptionsMap;
+		}),
+);
 
 export async function getEnchantDescription(enchant: Enchant): Promise<string> {
 	const descriptionsMap = await fetchEnchantDescriptions();

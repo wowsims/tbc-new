@@ -25,9 +25,10 @@ import (
 // To do a full re-scrape, delete the previous output file first.
 // go run ./tools/database/gen_db -outDir=assets -gen=atlasloot
 // go run ./tools/database/gen_db -outDir=assets -gen=db
+// go run ./tools/database/gen_db -outDir=assets -gen=sources
 
 var outDir = flag.String("outDir", "assets", "Path to output directory for writing generated .go files.")
-var genAsset = flag.String("gen", "", "Asset to generate. Valid values are 'db', 'atlasloot' and 'go-to-ts'")
+var genAsset = flag.String("gen", "", "Asset to generate. Valid values are 'db', 'atlasloot', 'sources' and 'go-to-ts'")
 var dbPath = flag.String("dbPath", "./tools/database/wowsims.db", "Location of the wowsims.db file produced by tools/db2tool")
 
 func main() {
@@ -52,6 +53,9 @@ func main() {
 		if err := database.GenerateBulkSimTuningConstantsTSFile(); err != nil {
 			log.Fatalf("failed to generate bulk sim tuning constants TS file: %v", err)
 		}
+		if err := database.GenerateRoundsConstantsTSFile(); err != nil {
+			log.Fatalf("failed to generate rounds constants TS file: %v", err)
+		}
 		if err := database.GenerateMechanicsConstantsTSFile(); err != nil {
 			log.Fatalf("failed to generate mechanics constants TS file: %v", err)
 		}
@@ -65,6 +69,11 @@ func main() {
 
 		db := database.ReadAtlasLootData(helper)
 		db.WriteJson(fmt.Sprintf("%s/atlasloot_db.json", inputsDir))
+		return
+	} else if *genAsset == "sources" {
+		if err := database.UpdateSources(inputsDir); err != nil {
+			log.Fatalf("item sources: %v", err)
+		}
 		return
 	} else if *genAsset != "db" {
 		panic("Invalid gen value")
@@ -91,6 +100,11 @@ func main() {
 		atlaslootDB     *database.WowDatabase
 		iconsMap        map[int]string
 		icons           map[int]database.SpellIcon
+		tierTokenPieces map[int32][]int32
+		questieDB       *database.WowDatabase
+		allTheThingsDB  *database.WowDatabase
+		areaNames       map[int32]string
+		enchantLevels   map[int32]int32
 	)
 	var g errgroup.Group
 	g.Go(func() error { _, err := database.LoadAndWriteRawRandomSuffixes(helper, inputsDir); return err })
@@ -117,7 +131,18 @@ func main() {
 	})
 	g.Go(func() (err error) { icons, err = database.LoadSpellIcons(helper); return })
 	g.Go(func() error { craftingSources = database.LoadCraftedItems(helper); return nil })
-	g.Go(func() error { repSources = database.LoadRepItems(helper); return nil })
+	g.Go(func() (err error) { repSources, err = database.LoadRepItems(helper); return })
+	g.Go(func() (err error) { tierTokenPieces, err = database.LoadTierTokenPieces(helper); return })
+	g.Go(func() (err error) { areaNames, err = database.LoadZones(helper); return })
+	g.Go(func() (err error) { enchantLevels, err = database.LoadEnchantItemLevels(helper); return })
+	g.Go(func() error {
+		questieDB = database.ReadDatabaseFromJson(tools.ReadFile(fmt.Sprintf("%s/%s", inputsDir, database.QuestieFile)))
+		return nil
+	})
+	g.Go(func() error {
+		allTheThingsDB = database.ReadDatabaseFromJson(tools.ReadFile(fmt.Sprintf("%s/%s", inputsDir, database.AllTheThingsFile)))
+		return nil
+	})
 	g.Go(func() error {
 		//Todo: See if we cant get rid of these as well
 		atlaslootDB = database.ReadDatabaseFromJson(tools.ReadFile(fmt.Sprintf("%s/atlasloot_db.json", inputsDir)))
@@ -180,28 +205,42 @@ func main() {
 	}
 
 	for _, consumable := range consumables {
-		db.MergeConsumable(consumable.ToProto())
-		// The consumable proto has no icon field, so ship it in the icon table instead. Without
-		// this the UI fetches every consumable icon from nether.wowhead.com on each page load.
-		db.AddItemIcon(int32(consumable.Id), strings.ToLower(database.GetIconName(iconsMap, consumable.IconFileDataID)), consumable.Name)
+		if routing := database.RouteConsumable(&consumable); database.ShipsConsumable(routing) {
+			db.MergeConsumable(database.ShippedConsumable(&consumable, routing))
+		}
 	}
-
-	for _, consumable := range database.ConsumableOverrides {
-		db.MergeConsumable(consumable)
+	if err := database.AddPotionClasses(db); err != nil {
+		log.Fatalf("failed to classify the potions: %v", err)
 	}
 
 	db.MergeItems(database.ItemOverrides)
 	db.MergeGems(database.GemOverrides)
 	db.MergeEnchants(database.EnchantOverrides)
 	ApplyGlobalFilters(db)
+	database.AddEnchantSources(db.Enchants, slices.Collect(maps.Values(instance.Enchants)), enchantLevels, database.ItemSourceInputs{
+		Crafted:      craftingSources,
+		Rep:          repSources,
+		Atlas:        atlaslootDB,
+		Questie:      questieDB,
+		AllTheThings: allTheThingsDB,
+	})
+	database.AddConsumableIcons(db, consumables, iconsMap)
 	leftovers := db.Clone()
 	ApplyNonSimmableFilters(leftovers)
+	database.AppendQuestieSources(leftovers, questieDB, areaNames)
+	database.FillAllTheThingsSources(leftovers, allTheThingsDB)
 	leftovers.WriteBinaryAndJson(fmt.Sprintf("%s/leftover_db.bin", dbDir), fmt.Sprintf("%s/leftover_db.json", dbDir))
 	ApplySimmableFilters(db)
 
 	database.GenerateItemEffects(instance, db, dropSources)
 	database.GenerateEnchantEffects(instance, db)
 	database.GenerateMissingEffectsFile()
+	if err := database.GenerateConsumableRegistrations(consumables, db); err != nil {
+		log.Fatalf("failed to generate the consumable registrations: %v", err)
+	}
+	if err := database.GenerateConsumablesTSFile(db); err != nil {
+		log.Fatalf("failed to generate the consumables TS file: %v", err)
+	}
 	database.GenerateItemEffectRandomPropPoints(instance, db)
 
 	// Disbabled due to duplicate SpellIDs
@@ -252,8 +291,8 @@ func main() {
 				}
 			}
 
-			if rep := source.GetRep(); rep != nil {
-				item.FactionRestriction = proto.UIItem_FactionRestriction(rep.FactionId)
+			if rep := source.GetRep(); rep != nil && rep.FactionId != proto.Faction_Unknown {
+				item.FactionRestriction = database.AtlasLootFactionRestrictions[rep.FactionId]
 			}
 		}
 
@@ -264,11 +303,21 @@ func main() {
 	}
 	addSpellIcons(db, craftedSpellIds, icons, iconsMap)
 
+	// After InferPhase, which reads an item's sources, so that these move no phase.
+	if err := database.AddTierTokenDrops(db, atlaslootDB, tierTokenPieces); err != nil {
+		log.Fatal(err)
+	}
+	database.AppendQuestieSources(db, questieDB, areaNames)
+	database.FillAllTheThingsSources(db, allTheThingsDB)
+
 	database.LoadAndWriteEnchantDescriptions("assets/enchants/descriptions.json", db, instance)
 
 	atlasDBProto := atlaslootDB.ToUIProto()
 	db.MergeZones(atlasDBProto.Zones)
 	db.MergeNpcs(atlasDBProto.Npcs)
+	// The UI looks up every zone and NPC in db.json, the leftovers' as well.
+	database.AddSourceZonesAndNpcs(db, db, allTheThingsDB.Npcs, areaNames)
+	database.AddSourceZonesAndNpcs(db, leftovers, allTheThingsDB.Npcs, areaNames)
 	db.WriteBinaryAndJson(fmt.Sprintf("%s/db.bin", dbDir), fmt.Sprintf("%s/db.json", dbDir))
 }
 
@@ -478,37 +527,8 @@ func ApplyGlobalFilters(db *database.WowDatabase) {
 	})
 
 	db.Consumables = core.FilterMap(db.Consumables, func(_ int32, consumable *proto.Consumable) bool {
-		if slices.Contains(database.ConsumableAllowList, consumable.Id) {
-			return true
-		}
-		if slices.Contains(database.ConsumableDenyList, consumable.Id) {
-			return false
-		}
-		if allZero(consumable.Stats) && consumable.Type != proto.ConsumableType_ConsumableTypePotion {
-			return false
-		}
-
-		for _, pattern := range database.DenyListNameRegexes {
-			if pattern.MatchString(consumable.Name) {
-				return false
-			}
-		}
-
-		if consumable.Type == proto.ConsumableType_ConsumableTypeUnknown || consumable.Type == proto.ConsumableType_ConsumableTypeScroll {
-			return false
-		}
-
-		return !strings.HasPrefix(consumable.Name, "QA") && !strings.HasPrefix(consumable.Name, "Test") && !strings.HasPrefix(consumable.Name, "TEST") && !strings.Contains(consumable.Name, "Flaskataur")
+		return database.KeepConsumable(consumable)
 	})
-}
-
-func allZero(stats []float64) bool {
-	for _, val := range stats {
-		if val != 0 {
-			return false
-		}
-	}
-	return true
 }
 
 // Filters out entities which shouldn't be included in the sim.
@@ -528,6 +548,11 @@ func ApplyNonSimmableFilters(db *database.WowDatabase) {
 	db.Enchants = core.FilterMap(db.Enchants, func(id database.EnchantDBKey, enchant *proto.UIEnchant) bool {
 		return !simmableEnchantFilter(id, enchant)
 	})
+	// db.json ships every consumable and its icon.
+	for id := range db.Consumables {
+		delete(db.ItemIcons, id)
+	}
+	db.Consumables = map[int32]*proto.Consumable{}
 }
 func simmableItemFilter(_ int32, item *proto.UIItem) bool {
 	if _, ok := database.ItemAllowList[item.Id]; ok {
@@ -657,104 +682,56 @@ type RotContainer struct {
 	Raid *proto.Raid
 }
 
+// A spec's raid of one ungeared player.
+func rotationSpec(name string, class proto.Class, race proto.Race, talents string, spec any) RotContainer {
+	return RotContainer{Name: name, Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
+		Class:         class,
+		Race:          race,
+		Equipment:     &proto.EquipmentSpec{},
+		TalentsString: talents,
+	}, spec), nil, nil, nil)}
+}
+
 func GetAllRotationSpellIds() map[string][]int32 {
 	sim.RegisterAll()
 
+	const (
+		druidTalents   = "514322312533135231351-553232132322125331251-55553351531522531351"
+		paladinTalents = "55553122523132531351-5532513352332152521551-5523535132233125331351"
+		priestTalents  = "5552323133525122531551-235551332322152531351-553252512251123251551"
+		shamanTalents  = "55233155233215351351-552523215552133531151-55235351355313515321"
+		warriorTalents = "35325321352515523321251-555531355252122531251-2355511333322123531351"
+	)
+
 	rotMapping := []RotContainer{
 		// Druid
-		{Name: "balanceDruid", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassDruid,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "514322312533135231351-553232132322125331251-55553351531522531351",
-		}, &proto.Player_BalanceDruid{BalanceDruid: &proto.BalanceDruid{Options: &proto.BalanceDruid_Options{ClassOptions: &proto.DruidOptions{}}}}), nil, nil, nil)},
-		{Name: "feralCatDruid", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassDruid,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "514322312533135231351-553232132322125331251-55553351531522531351",
-		}, &proto.Player_FeralCatDruid{FeralCatDruid: &proto.FeralCatDruid{Options: &proto.FeralCatDruid_Options{ClassOptions: &proto.DruidOptions{}}, Rotation: &proto.FeralCatDruid_Rotation{}}}), nil, nil, nil)},
-		{Name: "feralBearDruid", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassDruid,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "514322312533135231351-553232132322125331251-55553351531522531351",
-		}, &proto.Player_FeralBearDruid{FeralBearDruid: &proto.FeralBearDruid{Options: &proto.FeralBearDruid_Options{ClassOptions: &proto.DruidOptions{}}}}), nil, nil, nil)},
-		{Name: "restorationDruid", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassDruid,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "514322312533135231351-553232132322125331251-55553351531522531351",
-		}, &proto.Player_RestorationDruid{RestorationDruid: &proto.RestorationDruid{Options: &proto.RestorationDruid_Options{ClassOptions: &proto.DruidOptions{}}}}), nil, nil, nil)},
+		rotationSpec("balanceDruid", proto.Class_ClassDruid, proto.Race_RaceUnknown, druidTalents, &proto.Player_BalanceDruid{BalanceDruid: &proto.BalanceDruid{Options: &proto.BalanceDruid_Options{ClassOptions: &proto.DruidOptions{}}}}),
+		rotationSpec("feralCatDruid", proto.Class_ClassDruid, proto.Race_RaceUnknown, druidTalents, &proto.Player_FeralCatDruid{FeralCatDruid: &proto.FeralCatDruid{Options: &proto.FeralCatDruid_Options{ClassOptions: &proto.DruidOptions{}}, Rotation: &proto.FeralCatDruid_Rotation{}}}),
+		rotationSpec("feralBearDruid", proto.Class_ClassDruid, proto.Race_RaceUnknown, druidTalents, &proto.Player_FeralBearDruid{FeralBearDruid: &proto.FeralBearDruid{Options: &proto.FeralBearDruid_Options{ClassOptions: &proto.DruidOptions{}}}}),
+		rotationSpec("restorationDruid", proto.Class_ClassDruid, proto.Race_RaceUnknown, druidTalents, &proto.Player_RestorationDruid{RestorationDruid: &proto.RestorationDruid{Options: &proto.RestorationDruid_Options{ClassOptions: &proto.DruidOptions{}}}}),
 
 		// Hunter
-		{Name: "hunter", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassHunter,
-			Race:          proto.Race_RaceTroll,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "552332215252122531351-55552512553132531351-33323532512322313531351",
-		}, &proto.Player_Hunter{Hunter: &proto.Hunter{Options: &proto.Hunter_Options{ClassOptions: &proto.HunterOptions{}}}}), nil, nil, nil)},
+		rotationSpec("hunter", proto.Class_ClassHunter, proto.Race_RaceTroll, "552332215252122531351-55552512553132531351-33323532512322313531351", &proto.Player_Hunter{Hunter: &proto.Hunter{Options: &proto.Hunter_Options{ClassOptions: &proto.HunterOptions{}}}}),
 
 		// Mage
-		{Name: "mage", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassMage,
-			Race:          proto.Race_RaceTroll,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "25525523122321523331251-5552323123233312531251-2535323313235313251551",
-		}, &proto.Player_Mage{Mage: &proto.Mage{Options: &proto.Mage_Options{ClassOptions: &proto.MageOptions{}}}}), nil, nil, nil)},
+		rotationSpec("mage", proto.Class_ClassMage, proto.Race_RaceTroll, "25525523122321523331251-5552323123233312531251-2535323313235313251551", &proto.Player_Mage{Mage: &proto.Mage{Options: &proto.Mage_Options{ClassOptions: &proto.MageOptions{}}}}),
 
 		// Paladin
-		{Name: "holyPaladin", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassPaladin,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "55553122523132531351-5532513352332152521551-5523535132233125331351",
-		}, &proto.Player_HolyPaladin{HolyPaladin: &proto.HolyPaladin{Options: &proto.HolyPaladin_Options{ClassOptions: &proto.PaladinOptions{}}}}), nil, nil, nil)},
-		{Name: "protPaladin", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassPaladin,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "55553122523132531351-5532513352332152521551-5523535132233125331351",
-		}, &proto.Player_ProtectionPaladin{ProtectionPaladin: &proto.ProtectionPaladin{Options: &proto.ProtectionPaladin_Options{ClassOptions: &proto.PaladinOptions{}}}}), nil, nil, nil)},
-		{Name: "retPaladin", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassPaladin,
-			Race:          proto.Race_RaceBloodElf,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "55553122523132531351-5532513352332152521551-5523535132233125331351",
-		}, &proto.Player_RetributionPaladin{RetributionPaladin: &proto.RetributionPaladin{Options: &proto.RetributionPaladin_Options{ClassOptions: &proto.PaladinOptions{}}}}), nil, nil, nil)},
+		rotationSpec("holyPaladin", proto.Class_ClassPaladin, proto.Race_RaceUnknown, paladinTalents, &proto.Player_HolyPaladin{HolyPaladin: &proto.HolyPaladin{Options: &proto.HolyPaladin_Options{ClassOptions: &proto.PaladinOptions{}}}}),
+		rotationSpec("protPaladin", proto.Class_ClassPaladin, proto.Race_RaceUnknown, paladinTalents, &proto.Player_ProtectionPaladin{ProtectionPaladin: &proto.ProtectionPaladin{Options: &proto.ProtectionPaladin_Options{ClassOptions: &proto.PaladinOptions{}}}}),
+		rotationSpec("retPaladin", proto.Class_ClassPaladin, proto.Race_RaceBloodElf, paladinTalents, &proto.Player_RetributionPaladin{RetributionPaladin: &proto.RetributionPaladin{Options: &proto.RetributionPaladin_Options{ClassOptions: &proto.PaladinOptions{}}}}),
 
 		// Priest
-		{Name: "priest", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassPriest,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "5552323133525122531551-235551332322152531351-553252512251123251551",
-		}, &proto.Player_DpsPriest{DpsPriest: &proto.DpsPriest{Options: &proto.DpsPriest_Options{ClassOptions: &proto.PriestOptions{}}}}), nil, nil, nil)},
-		{Name: "healerPriest", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassPriest,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "5552323133525122531551-235551332322152531351-553252512251123251551",
-		}, &proto.Player_HealerPriest{HealerPriest: &proto.HealerPriest{Options: &proto.HealerPriest_Options{ClassOptions: &proto.PriestOptions{}}}}), nil, nil, nil)},
+		rotationSpec("priest", proto.Class_ClassPriest, proto.Race_RaceUnknown, priestTalents, &proto.Player_DpsPriest{DpsPriest: &proto.DpsPriest{Options: &proto.DpsPriest_Options{ClassOptions: &proto.PriestOptions{}}}}),
+		rotationSpec("healerPriest", proto.Class_ClassPriest, proto.Race_RaceUnknown, priestTalents, &proto.Player_HealerPriest{HealerPriest: &proto.HealerPriest{Options: &proto.HealerPriest_Options{ClassOptions: &proto.PriestOptions{}}}}),
 
 		// Rogue
-		{Name: "rogue", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassRogue,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "325323125552132521551-325355212255515522321251-5522531332321213531351",
-		}, &proto.Player_Rogue{Rogue: &proto.Rogue{Options: &proto.Rogue_Options{ClassOptions: &proto.RogueOptions{}}}}), nil, nil, nil)},
+		rotationSpec("rogue", proto.Class_ClassRogue, proto.Race_RaceUnknown, "325323125552132521551-325355212255515522321251-5522531332321213531351", &proto.Player_Rogue{Rogue: &proto.Rogue{Options: &proto.Rogue_Options{ClassOptions: &proto.RogueOptions{}}}}),
 
 		// Shaman
-		{Name: "elementalShaman", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassShaman,
-			Race:          proto.Race_RaceTroll,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "55233155233215351351-552523215552133531151-55235351355313515321",
-		}, &proto.Player_ElementalShaman{ElementalShaman: &proto.ElementalShaman{Options: &proto.ElementalShaman_Options{ClassOptions: &proto.ShamanOptions{}}}}), nil, nil, nil)},
-		{Name: "enhancementShaman", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassShaman,
-			Race:          proto.Race_RaceTroll,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "55233155233215351351-552523215552133531151-55235351355313515321",
-		}, &proto.Player_EnhancementShaman{EnhancementShaman: &proto.EnhancementShaman{Options: &proto.EnhancementShaman_Options{ClassOptions: &proto.ShamanOptions{}}}}), nil, nil, nil)},
-		{Name: "restorationShaman", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassShaman,
-			Race:          proto.Race_RaceTroll,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "55233155233215351351-552523215552133531151-55235351355313515321",
-		}, &proto.Player_RestorationShaman{RestorationShaman: &proto.RestorationShaman{Options: &proto.RestorationShaman_Options{ClassOptions: &proto.ShamanOptions{}}}}), nil, nil, nil)},
+		rotationSpec("elementalShaman", proto.Class_ClassShaman, proto.Race_RaceTroll, shamanTalents, &proto.Player_ElementalShaman{ElementalShaman: &proto.ElementalShaman{Options: &proto.ElementalShaman_Options{ClassOptions: &proto.ShamanOptions{}}}}),
+		rotationSpec("enhancementShaman", proto.Class_ClassShaman, proto.Race_RaceTroll, shamanTalents, &proto.Player_EnhancementShaman{EnhancementShaman: &proto.EnhancementShaman{Options: &proto.EnhancementShaman_Options{ClassOptions: &proto.ShamanOptions{}}}}),
+		rotationSpec("restorationShaman", proto.Class_ClassShaman, proto.Race_RaceTroll, shamanTalents, &proto.Player_RestorationShaman{RestorationShaman: &proto.RestorationShaman{Options: &proto.RestorationShaman_Options{ClassOptions: &proto.ShamanOptions{}}}}),
 
 		// Warlock
 		{Name: "warlock", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
@@ -765,16 +742,8 @@ func GetAllRotationSpellIds() map[string][]int32 {
 		}, &proto.Player_Warlock{Warlock: &proto.Warlock{Options: &proto.Warlock_Options{ClassOptions: &proto.WarlockOptions{}}}}), nil, nil, nil)},
 
 		// Warrior
-		{Name: "DpsWarrior", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassWarrior,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "35325321352515523321251-555531355252122531251-2355511333322123531351",
-		}, &proto.Player_DpsWarrior{DpsWarrior: &proto.DpsWarrior{Options: &proto.DpsWarrior_Options{ClassOptions: &proto.WarriorOptions{}}}}), nil, nil, nil)},
-		{Name: "protectionWarrior", Raid: core.SinglePlayerRaidProto(core.WithSpec(&proto.Player{
-			Class:         proto.Class_ClassWarrior,
-			Equipment:     &proto.EquipmentSpec{},
-			TalentsString: "35325321352515523321251-555531355252122531251-2355511333322123531351",
-		}, &proto.Player_ProtectionWarrior{ProtectionWarrior: &proto.ProtectionWarrior{Options: &proto.ProtectionWarrior_Options{ClassOptions: &proto.WarriorOptions{}}}}), nil, nil, nil)},
+		rotationSpec("DpsWarrior", proto.Class_ClassWarrior, proto.Race_RaceUnknown, warriorTalents, &proto.Player_DpsWarrior{DpsWarrior: &proto.DpsWarrior{Options: &proto.DpsWarrior_Options{ClassOptions: &proto.WarriorOptions{}}}}),
+		rotationSpec("protectionWarrior", proto.Class_ClassWarrior, proto.Race_RaceUnknown, warriorTalents, &proto.Player_ProtectionWarrior{ProtectionWarrior: &proto.ProtectionWarrior{Options: &proto.ProtectionWarrior_Options{ClassOptions: &proto.WarriorOptions{}}}}),
 	}
 
 	ret_db := make(map[string][]int32, 0)

@@ -224,25 +224,20 @@ func scanOptional(db *sql.DB, query string, spellID int32, dest ...any) error {
 }
 
 func RankEffectsOf(db *sql.DB, spellID int32) ([]RankEffect, error) {
-	rows, err := db.Query(`
+	var out []RankEffect
+	err := eachRow(db, `
 		SELECT EffectIndex, Effect, EffectAura, EffectBasePoints, EffectDieSides,
 		       EffectRealPointsPerLevel, EffectBonusCoefficient, BonusCoefficientFromAP, EffectAuraPeriod,
 		       COALESCE(EffectMiscValue_0, 0)
-		FROM SpellEffect WHERE SpellID = ? ORDER BY EffectIndex`, spellID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	var out []RankEffect
-	for rows.Next() {
+		FROM SpellEffect WHERE SpellID = ? ORDER BY EffectIndex`, func(rows *sql.Rows) error {
 		e := RankEffect{OwnerSpellID: spellID}
 		if err := rows.Scan(&e.Index, &e.Effect, &e.Aura, &e.BasePoints, &e.DieSides, &e.PointsPerLvl, &e.Coefficient, &e.APCoef, &e.AuraPeriod, &e.MiscValue); err != nil {
-			return nil, err
+			return err
 		}
 		out = append(out, e)
-	}
-	return out, rows.Err()
+		return nil
+	}, spellID)
+	return out, err
 }
 
 // Judgement of Command's rows sit on the Retribution skill line with ClassMask 0, so the sibling
@@ -281,7 +276,8 @@ func dummyTargetEffects(db *sql.DB, spell RankSpell) ([]RankEffect, error) {
 // damage and heal spells that share their name and rank - the association exists nowhere but the name.
 // Restricted to the family's class so an NPC copy of the name cannot be picked up.
 func SiblingRankEffects(db *sql.DB, spellID int32, classBit int) ([]RankEffect, error) {
-	rows, err := db.Query(`
+	var ids []int32
+	if err := eachRow(db, `
 		SELECT DISTINCT sla.Spell
 		FROM SkillLineAbility sla
 		JOIN SpellName n ON n.ID = sla.Spell
@@ -290,21 +286,14 @@ func SiblingRankEffects(db *sql.DB, spellID int32, classBit int) ([]RankEffect, 
 		  AND s.NameSubtext_lang = (SELECT NameSubtext_lang FROM Spell WHERE ID = ?)
 		  AND (sla.ClassMask & ?) != 0
 		  AND sla.Spell != ?
-		ORDER BY sla.Spell`, spellID, spellID, classBit, spellID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	var ids []int32
-	for rows.Next() {
+		ORDER BY sla.Spell`, func(rows *sql.Rows) error {
 		var id int32
 		if err := rows.Scan(&id); err != nil {
-			return nil, err
+			return err
 		}
 		ids = append(ids, id)
-	}
-	if err := rows.Err(); err != nil {
+		return nil
+	}, spellID, spellID, classBit, spellID); err != nil {
 		return nil, err
 	}
 

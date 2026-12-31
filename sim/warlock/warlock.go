@@ -1,6 +1,9 @@
 package warlock
 
 import (
+	"time"
+
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
@@ -18,6 +21,7 @@ type Warlock struct {
 	DrainLife   *core.Spell
 	Hellfire    *core.Spell
 	Immolate    *core.Spell
+	Inferno     *core.Spell
 	Incinerate  *core.Spell
 	SearingPain *core.Spell
 	ShadowBolt  *core.Spell
@@ -48,12 +52,14 @@ type Warlock struct {
 	ShadowEmbraceAura      *core.Aura
 	DemonicKnowledgeAura   *core.Aura
 	MasterDemonologistAura *core.Aura
+	SoulLinkAura           *core.Aura
 
 	// Pets
 	ActivePet  *WarlockPet
 	Felhunter  *WarlockPet
 	Felguard   *WarlockPet
 	Imp        *WarlockPet
+	Infernal   *InfernalPet
 	Succubus   *WarlockPet
 	Voidwalker *WarlockPet
 
@@ -62,9 +68,6 @@ type Warlock struct {
 	DemonArmor *core.Aura
 
 	serviceTimer *core.Timer
-
-	DemonicKnowledgeDep   *stats.StatDependency
-	DemonicKnowledgeBonus float64
 
 	currentActiveCurse *core.Spell
 
@@ -88,13 +91,6 @@ func RegisterWarlock() {
 		proto.Spec_SpecWarlock,
 		func(character *core.Character, options *proto.Player, raid *proto.Raid) core.Agent {
 			return NewWarlock(character, options, options.GetWarlock().Options.ClassOptions, raid)
-		},
-		func(player *proto.Player, spec interface{}) {
-			playerSpec, ok := spec.(*proto.Player_Warlock)
-			if !ok {
-				panic("Invalid spec value for Warlock!")
-			}
-			player.Spec = playerSpec
 		},
 	)
 }
@@ -120,6 +116,7 @@ func (warlock *Warlock) Initialize() {
 	warlock.registerHellfire()
 	warlock.registerImmolate()
 	warlock.registerIncinerate()
+	warlock.registerInferno()
 	warlock.registerLifeTap()
 	warlock.registerShadowBolt()
 	warlock.registerSearingPain()
@@ -171,6 +168,7 @@ func NewWarlock(character *core.Character, options *proto.Player, warlockOptions
 	if !warlock.Options.SacrificeSummon {
 		warlock.registerPets()
 	}
+	warlock.Infernal = warlock.newInfernal()
 
 	warlock.T5_4PC_Multiplier = make(map[int32]map[*core.Spell]float64)
 
@@ -194,6 +192,33 @@ func (warlock *Warlock) DeactivateOtherCurses(sim *core.Simulation, newCurse *co
 	}
 
 	warlock.currentActiveCurse = newCurse
+}
+
+// The cast of a curse: where it lands it ends the warlock's other curse and puts itself up, before its outcome is dealt.
+func (warlock *Warlock) castCurse(onLand core.ApplySpellResults) core.ApplySpellResults {
+	return func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
+		if result.Landed() {
+			warlock.DeactivateOtherCurses(sim, spell, target)
+			onLand(sim, target, spell)
+		}
+		spell.DealOutcome(sim, result)
+	}
+}
+
+// What the dot is expected to deal per second, from one tick.
+func expectedTickPerSecond(tick shared.SpellDataPeriodic) core.ExpectedDamageCalculator {
+	return func(sim *core.Simulation, target *core.Unit, spell *core.Spell, useSnapshot bool) *core.SpellResult {
+		dot := spell.Dot(target)
+		if useSnapshot {
+			result := dot.CalcSnapshotDamage(sim, target, dot.OutcomeTick)
+			result.Damage /= dot.TickPeriod().Seconds()
+			return result
+		}
+		result := spell.CalcPeriodicDamage(sim, target, tick.Tick, spell.OutcomeExpectedMagicHit)
+		result.Damage /= dot.CalcTickPeriod().Round(time.Millisecond).Seconds()
+		return result
+	}
 }
 
 // Agent is a generic way to access underlying warlock on any of the agents.

@@ -1,0 +1,12 @@
+{
+	"player": {
+		"class": "ClassHunter",
+		"hunter": {}
+	},
+	"settings": {
+		"iterations": 3000
+	},
+	"dpsRefStat": "StatAgility",
+	"tankRefStat": "StatStrength",
+	"hasTankRefStat": true
+}

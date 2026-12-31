@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import {
 	Class,
 	ConsumesSpec,
@@ -14,7 +15,6 @@ import {
 	TristateEffect,
 } from '@generated/proto/common';
 import { ElementalShaman_Options as ElementalShamanOptions } from '@generated/proto/shaman';
-import { SavedTalents } from '@generated/proto/ui';
 import { Stats } from '@sim/proto/stats';
 import { defaultRaidBuffMajorDamageCooldowns } from '@sim/proto/utils';
 import { Encounter } from '@sim/raid/encounter';
@@ -62,12 +62,7 @@ export const EP_PRESET_DEFAULT = PresetUtils.makePresetEpWeights(
 );
 
 // https://wowhead.com/tbc/talent-calc and copy the numbers in the url.
-export const StandardTalents = {
-	name: 'Default',
-	data: SavedTalents.create({
-		talentsString: '55003105100213351051--05105301005',
-	}),
-};
+export const StandardTalents = PresetUtils.makePresetTalents('Default', '55003105100213351051--05105301005');
 
 export const DefaultOptions = ElementalShamanOptions.create({
 	classOptions: {
@@ -118,12 +113,12 @@ export const DefaultDebuffs = Debuffs.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	conjuredId: 12662, // Demonic Rune
+	conjuredId: Consumables.DemonicRune.id,
 	drumsId: Drums.LesserDrumsOfBattle,
-	flaskId: 22861, // Flask of Blinding Light
-	foodId: 27657, // Blackened Basilisk
-	mhImbueId: 25122, // Brilliant Wizard Oil
-	potId: 22839, // Destruction Potion
+	flaskId: Consumables.FlaskOfBlindingLight.id,
+	foodId: Consumables.BlackenedBasilisk.id,
+	mhImbueId: Consumables.BrilliantWizardOil.id,
+	offensivePotId: Consumables.DestructionPotion.id,
 });
 
 const ENCOUNTER_SINGLE_TARGET = PresetUtils.makePresetEncounter('Single Target Dummy', Encounter.defaultEncounterProto());

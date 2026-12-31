@@ -1,4 +1,4 @@
-import { ConsumesSpec, EquipmentSpec, GemColor, HandType, ItemSlot, ItemSpec, Profession, WeaponType } from '@generated/proto/common';
+import { ConsumesSpec, EquipmentSpec, GemColor, HandType, ItemSlot, ItemSpec, Profession } from '@generated/proto/common';
 import { ItemEffectRandPropPoints, SimDatabase, SimEnchant, SimGem, SimItem } from '@generated/proto/db';
 import { UIEnchant as Enchant, UIGem as Gem, UIItem as Item } from '@generated/proto/ui';
 
@@ -7,9 +7,9 @@ import { sum } from '../utils/math';
 import { Database } from './database';
 import { EquippedItem } from './equipped_item';
 import { gemMatchesSocket, isMetaGemActive } from './gems';
-import { isBluntWeaponType, isSharpWeaponType, validWeaponCombo } from './items';
+import { validWeaponCombo } from './items';
 import { Stats } from './stats';
-import { adjustWeaponImbueId } from './utils';
+import { adjustImbues, adjustSwapImbues } from './utils';
 
 type InternalGear = Record<ItemSlot, EquippedItem | null>;
 
@@ -347,47 +347,20 @@ export class Gear extends BaseGear {
 		return curGear;
 	}
 
-	// Removes enchanting profession bonus.
+	// Removes enchanting profession bonus. The rings are set in place: re-equipping one drops every other item of its
+	// limit category, and gear loaded from a spec can hold two rings of one.
 	withoutEnchanting(): Gear {
-		let curGear: Gear = this;
+		const rings = [ItemSlot.ItemSlotFinger1, ItemSlot.ItemSlotFinger2].filter(slot => this.getEquippedItem(slot)?.enchant);
+		if (!rings.length) return this;
+		const slots = this.asMap();
+		rings.forEach(slot => (slots[slot] = slots[slot]!.withEnchant(null)));
+		return new Gear(slots);
+	}
 
-		[ItemSlot.ItemSlotFinger1, ItemSlot.ItemSlotFinger2].forEach(slot => {
-			const fingerItem = this.getEquippedItem(slot);
-			if (fingerItem) curGear = curGear.withEquippedItem(slot, fingerItem.withEnchant(null));
-		});
-
-		return curGear;
-	}
-	hasMHWeapon(): boolean {
-		return this.getEquippedItem(ItemSlot.ItemSlotMainHand) != null;
-	}
-	hasOHWeapon(): boolean {
-		const weapon = this.getEquippedItem(ItemSlot.ItemSlotOffHand);
-		return weapon != null && ![WeaponType.WeaponTypeOffHand, WeaponType.WeaponTypeShield].includes(weapon.item.weaponType);
-	}
-	hasBluntMHWeapon(): boolean {
-		const weapon = this.getEquippedItem(ItemSlot.ItemSlotMainHand);
-		return weapon != null && isBluntWeaponType(weapon.item.weaponType);
-	}
-	hasSharpMHWeapon(): boolean {
-		const weapon = this.getEquippedItem(ItemSlot.ItemSlotMainHand);
-		return weapon != null && isSharpWeaponType(weapon.item.weaponType);
-	}
-	hasBluntOHWeapon(): boolean {
-		const weapon = this.getEquippedItem(ItemSlot.ItemSlotOffHand);
-		return weapon != null && isBluntWeaponType(weapon.item.weaponType);
-	}
-	hasSharpOHWeapon(): boolean {
-		const weapon = this.getEquippedItem(ItemSlot.ItemSlotOffHand);
-		return weapon != null && isSharpWeaponType(weapon.item.weaponType);
-	}
 	// Rewrites the MH/OH weapon stone imbues to match the equipped weapon types, returning the
 	// original ConsumesSpec unchanged if nothing needs adjusting.
 	adjustImbues(consumes: ConsumesSpec): ConsumesSpec {
-		const mhImbueId = adjustWeaponImbueId(consumes.mhImbueId, this.hasSharpMHWeapon(), this.hasBluntMHWeapon());
-		const ohImbueId = adjustWeaponImbueId(consumes.ohImbueId, this.hasSharpOHWeapon(), this.hasBluntOHWeapon());
-		if (mhImbueId === consumes.mhImbueId && ohImbueId === consumes.ohImbueId) return consumes;
-		return ConsumesSpec.clone({ ...consumes, mhImbueId, ohImbueId });
+		return adjustImbues(consumes, this.getEquippedItem(ItemSlot.ItemSlotMainHand)?.item, this.getEquippedItem(ItemSlot.ItemSlotOffHand)?.item);
 	}
 
 	getProfessionRequirements(): Array<Profession> {
@@ -438,5 +411,9 @@ export class ItemSwapGear extends BaseGear {
 
 	withEquippedItem(newSlot: ItemSlot, newItem: EquippedItem | null, keepGems = false): ItemSwapGear {
 		return new ItemSwapGear(this.withEquippedItemInternal(newSlot, newItem, keepGems));
+	}
+
+	adjustSwapImbues(consumes: ConsumesSpec): ConsumesSpec {
+		return adjustSwapImbues(consumes, this.getEquippedItem(ItemSlot.ItemSlotMainHand)?.item, this.getEquippedItem(ItemSlot.ItemSlotOffHand)?.item);
 	}
 }

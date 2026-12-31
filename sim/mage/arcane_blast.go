@@ -12,7 +12,7 @@ func (mage *Mage) registerArcaneBlastSpell() {
 	arcaneBlastCoefficient := 0.71399998665
 
 	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: arcaneBlastRank.SpellID},
+		SpellID:        arcaneBlastRank.SpellID,
 		SpellSchool:    arcaneBlastRank.SpellSchool,
 		DefenseType:    arcaneBlastRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

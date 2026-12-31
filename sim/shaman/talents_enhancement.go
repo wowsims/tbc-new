@@ -141,8 +141,7 @@ func (shaman *Shaman) applyFlurry() {
 		CanProcFromProcs: true, // 16256, 16281-16284 carry the bit.
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			if result.Outcome.Matches(core.OutcomeCrit) {
-				flurryAura.Activate(sim)
-				flurryAura.SetStacks(sim, 3)
+				flurryAura.ActivateAtMaxStacks(sim)
 				return
 			}
 
@@ -214,9 +213,7 @@ func (shaman *Shaman) applyShamanisticFocus() {
 		ProcMask:         core.ProcMaskMelee,
 		CanProcFromProcs: true, // 43338 carries the bit.
 		Outcome:          core.OutcomeCrit,
-		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-			sfAura.Activate(sim)
-		},
+		Handler:          core.ActivateAura(sfAura),
 	})
 
 	shaman.MakeProcTriggerAura(core.ProcTrigger{
@@ -265,9 +262,7 @@ func (shaman *Shaman) applyShamanisticRage() {
 				Duration: shamanisticRageRank.Cooldown,
 			},
 		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			shamRageAura.Activate(sim)
-		},
+		ApplyEffects: shamRageAura.ActivateOnCast,
 	})
 }
 
@@ -315,9 +310,7 @@ func (shaman *Shaman) applyUnleashedRage() {
 		CanProcFromProcs:   true, // 30802, 30808-30811 carry the bit.
 		Outcome:            core.OutcomeCrit,
 		RequireDamageDealt: true,
-		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-			unleashBuffAura.Activate(sim)
-		},
+		Handler:            core.ActivateAura(unleashBuffAura),
 	})
 }
 

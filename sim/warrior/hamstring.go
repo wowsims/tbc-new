@@ -10,7 +10,7 @@ var hamstringBaseDamage, _ = hamstringRank.Direct.Range()
 
 func (war *Warrior) registerHamstring() {
 	war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: hamstringRank.SpellID},
+		SpellID:        hamstringRank.SpellID,
 		SpellSchool:    hamstringRank.SpellSchool,
 		DefenseType:    hamstringRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
@@ -33,16 +33,12 @@ func (war *Warrior) registerHamstring() {
 		ThreatMultiplier: 1.25,
 		FlatThreatBonus:  hamstringRank.FlatThreatBonus,
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BattleStance | BerserkerStance)
-		},
+		ExtraCastCondition: war.inStance(BattleStance | BerserkerStance),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			result := spell.CalcAndDealDamage(sim, target, hamstringBaseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 
-			if !result.Landed() {
-				spell.IssueRefund(sim)
-			}
+			spell.RefundOnMiss(sim, result)
 		},
 	})
 }

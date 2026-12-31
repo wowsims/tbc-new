@@ -1,0 +1,62 @@
+siml 1
+spec dps_warrior
+
+settings:
+  name "Forms \"quoted\""
+  distance_from_target `"Infinity"`
+  default_shout battle
+  default_stance berserker
+  starting_rage 10
+  queue_delay 150
+  stance_snapshot, has_bs_t2
+
+gear:
+  head       lionheart_helm + falcons_call
+  waist      commanders_vambraces of_the_tiger
+  finger1    signet_ring_of_the_bronze_dragonflight_21205 of_defense + falcons_call
+  main_hand  `{"enchant":1900}`
+  ranged     `{"id":-5}`
+  bonus_stats(stats(strength=10, attack_power=-20))
+
+item_swap:
+  prepull_bonus_stats(stats=`[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7]`)
+
+consumables:
+  battle_elixir elixir_of_the_mongoose
+  potions goblin_sapper_charge,
+      scroll_of_strength_iv,
+      elixir_of_the_mongoose,
+      greater_mageblood_elixir,
+      demonic_rune,
+      ez_thro_dynamite_ii,
+      major_frenzy_potion,
+      swiftstrike_steak,
+      major_mana_potion,
+      flask_of_the_titans
+
+party_buffs:
+  blood_pact, moonkin_aura, leader_of_the_pack, devotion_aura, retribution_aura, concentration_aura
+  trueshot_aura, mana_spring_totem, grace_of_air_totem, strength_of_earth_totem, windfury_totem
+  battle_shout=improved
+
+raid_buffs: arcane_brilliance, gift_of_the_wild=improved
+
+debuffs:
+  judgement_of_wisdom, judgement_of_light, improved_seal_of_the_crusader, curse_of_elements
+  hunters_mark
+
+sim:
+  iterations 1000
+  filters(favorite_enchants=["a`b"])
+
+apl: type apl
+
+simple:
+  spec=arms
+  use_recklessness
+  sunder_armor help
+  cooldowns()
+
+cooldowns:
+  cooldowns(id=death_wish, timings=[30, 90])
+  cooldowns(id=`{"itemId":13444,"tag":1}`)

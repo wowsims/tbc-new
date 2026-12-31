@@ -2,11 +2,69 @@ import { APLActionItemSwap_SwapSet } from '@generated/proto/apl';
 import { ActionID as ActionIdProto, ItemRandomSuffix, OtherAction } from '@generated/proto/common';
 import { ResourceType } from '@generated/proto/spell';
 import { IconData, UIItem as Item } from '@generated/proto/ui';
+import i18n from '@i18n/config';
 
 import { CHARACTER_LEVEL } from '../../constants/mechanics';
 import { CURRENT_PHASE, Phase } from '../../constants/other';
 import { Database } from '../database';
-import { buildWowheadTooltipDataset, wowheadEntityUrl, wowheadIconUrl, WowheadTooltipItemParams, WowheadTooltipSpellParams } from '../wowhead';
+import { wowheadEntityUrl, wowheadIconUrl } from '../wowhead';
+import { buildWowheadTooltipDataset, WowheadTooltipItemParams, WowheadTooltipSpellParams } from '../wowhead_tooltip';
+
+// The tag on the mana a regen boost or an energize buff adds (manaRegenBoostTag in sim/core/mana.go). It names no source.
+const MANA_REGEN_BOOST_TAG = 99997;
+// The tag on a leech's heal on its caster (leechHealTag in sim/core/health.go).
+const LEECH_HEAL_TAG = 99996;
+// The tag on a dynamically spawned add's melee attacks (dynamicAddID in sim/encounters/dynamic_adds_ai.go).
+const DYNAMIC_ADD_ATTACK_TAG = 99998;
+
+// Spells whose tags each have one fixed label. A tag a spell does not list adds nothing to its name.
+const TAG_LABELS: Record<string, Record<number, string>> = {
+	Fireball: { 1: 'Blast Wave' },
+	Flamestrike: { 1: 'Blast Wave' },
+	Evocation: { 1: '1 Tick', 2: '2 Tick', 3: '3 Tick', 4: '4 Tick', 5: '5 Tick' },
+	'Mind Flay': { 1: '1 Tick', 2: '2 Tick', 3: '3 Tick' },
+	'Mind Sear': { 1: '1 Tick', 2: '2 Tick', 3: '3 Tick', 77486: 'Mastery' },
+	'Deadly Poison VII': { 1: 'Shiv' },
+	'Wound Poison': { 1: 'Shiv' },
+	'Instant Poison VII': { 1: 'Shiv' },
+	Bladestorm: { 1: 'Main Hand', 2: 'Off Hand' },
+	'Killing Spree': { 1: 'Main Hand', 2: 'Off Hand' },
+	'Tricks of the Trade': { 1: 'Not Self' },
+	Mutilate: { 0: 'Cast', 1: 'Main Hand', 2: 'Off Hand' },
+	'Wind Lash': { 0: 'Cast', 1: 'Main Hand', 2: 'Off Hand' },
+	Stormstrike: { 0: 'Cast', 1: 'Main Hand', 2: 'Off Hand' },
+	Stormblast: { 0: 'Cast', 1: 'Main Hand', 2: 'Off Hand' },
+	'Flame Shock': { 1: 'DoT', 7: 'Echo' },
+	'Earth Shock': { 1: 'DoT', 7: 'Echo' },
+	'Frost Shock': { 1: 'DoT', 7: 'Echo' },
+	'Fire Nova': { 1: 'DoT', 7: 'Echo' },
+	'Lightning Shield': { 1: 'Wasted' },
+	'Windfury Totem Effect': { 1: 'Party Weapon Buff' },
+	Moonfire: { 1: 'DoT' },
+	Sunfire: { 1: 'DoT' },
+	Whirlwind: { 1: 'Main Hand', 2: 'Off Hand' },
+	'Windfury Weapon': { 1: 'Main Hand', 2: 'Off Hand' },
+	'Enchant Weapon - Crusader': { 1: 'Main Hand', 2: 'Off Hand' },
+	'Battle Shout': { 1: 'External', 3: 'Snapshot' },
+	'Commanding Shout': { 1: 'External', 3: 'Snapshot' },
+	'Heroic Strike': { 1: 'Queue' },
+	Cleave: { 1: 'Queue' },
+	Maul: { 1: 'Queue' },
+	'Sweeping Strikes': { 1: 'Normalized' },
+	'Sunder Armor': { 1: 'Devastate' },
+	'Seed of Corruption': { 0: 'DoT', 1: 'Instant', 2: 'Explosion' },
+	Thunderfury: { 1: 'ST', 2: 'MT' },
+	Immolate: { 1: 'DoT' },
+	'Enchant Weapon - Mongoose': { 1: 'Main Hand', 2: 'Off Hand', 3: 'Spell' },
+	'Vampiric Touch': { 77486: 'Mastery' },
+	'Shadow Word: Pain': { 77486: 'Mastery' },
+	Agony: { 1: 'Malefic' },
+	'Unstable Affliction': { 1: 'Malefic' },
+	Corruption: { 1: 'Malefic' },
+	'Raptor Strike': { 2: 'Cooldown' },
+	'Retribution Aura': { 2: 'Hit' },
+	'Holy Shield': { 2: 'Hit' },
+};
 
 type ActionIdOptions = {
 	itemId?: number;
@@ -111,7 +169,7 @@ export class ActionId {
 					name += ' (Archimonde)';
 				} else if (this.tag == 99999) {
 					name += ' (Boss)';
-				} else if (this.tag == 99998) {
+				} else if (this.isAddAttack) {
 					name += ' (Add)';
 				} else if (this.tag == 100000) {
 					name += ' (Custom Boss)';
@@ -139,6 +197,18 @@ export class ActionId {
 				break;
 			case OtherAction.OtherActionPotion:
 				baseName = 'Potion';
+				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/inv_alchemy_elixir_04.jpg';
+				break;
+			case OtherAction.OtherActionResourcePotion:
+				baseName = i18n.t('settings_tab.consumables.potions.resource');
+				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/inv_potion_76.jpg';
+				break;
+			case OtherAction.OtherActionDefensivePotion:
+				baseName = i18n.t('settings_tab.consumables.potions.defensive');
+				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/inv_potion_69.jpg';
+				break;
+			case OtherAction.OtherActionOffensivePotion:
+				baseName = i18n.t('settings_tab.consumables.potions.offensive');
 				iconUrl = 'https://wow.zamimg.com/images/wow/icons/large/inv_alchemy_elixir_04.jpg';
 				break;
 			case OtherAction.OtherActionMove:
@@ -223,6 +293,10 @@ export class ActionId {
 		return wowheadEntityUrl('zone', id);
 	}
 
+	get isAddAttack(): boolean {
+		return this.otherId === OtherAction.OtherActionAttack && this.tag === DYNAMIC_ADD_ATTACK_TAG;
+	}
+
 	// Returns an ActionId with the name and iconUrl fields filled.
 	// playerIndex is the optional index of the player to whom this ID corresponds.
 	async fill(playerIndex?: number): Promise<ActionId> {
@@ -239,6 +313,11 @@ export class ActionId {
 		let name = baseName;
 
 		let tag = this.tag;
+
+		if (tag === LEECH_HEAL_TAG) {
+			name += ' (Heal)';
+			tag = 0;
+		}
 
 		switch (baseName) {
 			case 'Minor Speed':
@@ -258,47 +337,9 @@ export class ActionId {
 			case 'Hot Streak':
 				if (tag) name += ' (Crits)';
 				break;
-			case 'Fireball':
-			case 'Flamestrike':
-				if (tag == 1) name += ' (Blast Wave)';
-				break;
 			case 'Pyroblast':
 			case 'Combustion':
 				if (tag) name += ' (DoT)';
-				break;
-			case 'Evocation':
-				if (tag == 1) {
-					name += ' (1 Tick)';
-				} else if (tag == 2) {
-					name += ' (2 Tick)';
-				} else if (tag == 3) {
-					name += ' (3 Tick)';
-				} else if (tag == 4) {
-					name += ' (4 Tick)';
-				} else if (tag == 5) {
-					name += ' (5 Tick)';
-				}
-				break;
-			case 'Mind Flay':
-				if (tag == 1) {
-					name += ' (1 Tick)';
-				} else if (tag == 2) {
-					name += ' (2 Tick)';
-				} else if (tag == 3) {
-					name += ' (3 Tick)';
-				}
-				break;
-			case 'Mind Sear':
-				if (tag == 1) {
-					name += ' (1 Tick)';
-				} else if (tag == 2) {
-					name += ' (2 Tick)';
-				} else if (tag == 3) {
-					name += ' (3 Tick)';
-				} else if (tag == 77486) {
-					name += ' (Mastery)';
-				}
-
 				break;
 			case 'Devotion Aura':
 			case 'Pain Suppression':
@@ -326,51 +367,11 @@ export class ActionId {
 					name += ` (${tag} CP)`;
 				}
 				break;
-			case 'Deadly Poison VII':
-			case 'Wound Poison':
-			case 'Instant Poison VII':
-				if (tag == 1) {
-					name += ' (Shiv)';
-				}
-				break;
 			case 'Shadow Blades':
 				if (tag == 1) {
 					name = 'Shadow Blade';
 				} else if (tag == 2) {
 					name = 'Shadow Blade Off-hand';
-				}
-				break;
-			case 'Bladestorm':
-			case 'Killing Spree':
-				if (tag == 1) {
-					name += ' (Main Hand)';
-				} else if (tag == 2) {
-					name += ' (Off Hand)';
-				}
-				break;
-			case 'Tricks of the Trade':
-				if (tag == 1) {
-					name += ' (Not Self)';
-				}
-				break;
-			case 'Mutilate':
-				if (tag == 0) {
-					name += ' (Cast)';
-				} else if (tag == 1) {
-					name += ' (Main Hand)';
-				} else if (tag == 2) {
-					name += ' (Off Hand)';
-				}
-				break;
-			case 'Wind Lash':
-			case 'Stormstrike':
-			case 'Stormblast':
-				if (tag == 0) {
-					name += ' (Cast)';
-				} else if (tag == 1) {
-					name += ' (Main Hand)';
-				} else if (tag == 2) {
-					name += ' (Off Hand)';
 				}
 				break;
 			case 'Chain Lightning':
@@ -394,34 +395,8 @@ export class ActionId {
 					name += ` (${tag} MW)`;
 				}
 				break;
-			case 'Flame Shock':
-			case 'Earth Shock':
-			case 'Frost Shock':
-			case 'Fire Nova':
-				if (tag == 1) {
-					name += ' (DoT)';
-				} else if (tag == 7) {
-					name += ' (Echo)';
-				}
-				break;
 			case 'Fulmination':
 				name += ` (${tag + 2})`;
-				break;
-			case 'Lightning Shield':
-				if (tag == 1) {
-					name += ' (Wasted)';
-				}
-				break;
-			case 'Windfury Totem Effect':
-				if (tag == 1) {
-					name += ' (Party Weapon Buff)';
-				}
-				break;
-			case 'Moonfire':
-			case 'Sunfire':
-				if (tag == 1) {
-					name += ' (DoT)';
-				}
 				break;
 			// For targetted buffs, tag is the source player's raid index or -1 if none.
 			case 'Bloodlust':
@@ -432,6 +407,7 @@ export class ActionId {
 			case 'Stormlash Totem':
 			case 'Unholy Frenzy':
 			case 'Power Infusion':
+				if (tag === MANA_REGEN_BOOST_TAG) break;
 				if (tag != -1) {
 					if (tag === playerIndex || playerIndex == undefined) {
 						name += ` (self)`;
@@ -454,52 +430,9 @@ export class ActionId {
 					name = `${name} (Instant)`;
 				}
 				break;
-			case 'Whirlwind':
-			case 'Windfury Weapon':
-			case 'Enchant Weapon - Crusader':
-				if (tag == 1) {
-					name += ' (Main Hand)';
-				} else if (tag == 2) {
-					name += ' (Off Hand)';
-				}
-				break;
-			case 'Battle Shout':
-			case 'Commanding Shout':
-				if (tag == 1) {
-					name += ' (External)';
-				} else if (tag == 3) {
-					name += ' (Snapshot)';
-				}
-				break;
-			case 'Heroic Strike':
-			case 'Cleave':
-			case 'Maul':
-				if (tag == 1) {
-					name += ' (Queue)';
-				}
-				break;
-			case 'Sweeping Strikes':
-				if (tag == 1) {
-					name += ' (Normalized)';
-				}
-				break;
-			case 'Sunder Armor':
-				if (tag == 1) {
-					name += ' (Devastate)';
-				}
-				break;
 			case 'Improved Berserker Rage':
 			case 'Improved Overpower':
 				name += ` (${tag}/2)`;
-				break;
-			case 'Seed of Corruption':
-				if (tag == 0) {
-					name += ' (DoT)';
-				} else if (tag == 1) {
-					name += ' (Instant)';
-				} else if (tag == 2) {
-					name += ' (Explosion)';
-				}
 				break;
 			case 'Improved Corruption and Immolate':
 				if (this.spellId === 37380) {
@@ -511,13 +444,6 @@ export class ActionId {
 			case 'Improved Shadow Bolt and Incinerate':
 				if (this.spellId === 38393) {
 					name = 'T6 4PC';
-				}
-				break;
-			case 'Thunderfury':
-				if (tag == 1) {
-					name += ' (ST)';
-				} else if (tag == 2) {
-					name += ' (MT)';
 				}
 				break;
 			case 'Devouring Plague':
@@ -545,39 +471,6 @@ export class ActionId {
 					name += ' (pre)';
 				}
 				break;
-			case 'Immolate':
-				if (tag == 1) {
-					name += ' (DoT)';
-				}
-				break;
-			case 'Enchant Weapon - Mongoose':
-				if (tag == 1) {
-					name += ' (Main Hand)';
-				} else if (tag == 2) {
-					name += ' (Off Hand)';
-				} else if (tag == 3) {
-					name += ' (Spell)';
-				}
-				break;
-			case 'Vampiric Touch':
-			case 'Shadow Word: Pain':
-				if (tag == 77486) {
-					name += ' (Mastery)';
-				}
-
-				break;
-			case 'Agony':
-			case 'Unstable Affliction':
-			case 'Corruption':
-				if (tag == 1) {
-					name += ' (Malefic)';
-				}
-				break;
-			case 'Raptor Strike':
-				if (tag == 2) {
-					name += ' (Cooldown)';
-				}
-				break;
 			case 'Drums of War':
 			case 'Drums of Battle':
 			case 'Drums of Restoration':
@@ -586,12 +479,6 @@ export class ActionId {
 				}
 				if (tag === -1) {
 					name += ' (External)';
-				}
-				break;
-			case 'Retribution Aura':
-			case 'Holy Shield':
-				if (tag == 2) {
-					name += ' (Hit)';
 				}
 				break;
 			case 'Dummy Spell':
@@ -603,13 +490,23 @@ export class ActionId {
 					});
 				}
 				break;
-			default:
+			default: {
+				if (Object.hasOwn(TAG_LABELS, baseName)) {
+					const label = TAG_LABELS[baseName][tag];
+					if (label) name += ` (${label})`;
+					break;
+				}
+				const consumable = this.itemId && tag ? (await Database.get()).getConsumable(this.itemId) : undefined;
 				if (tag === -1) {
 					name += ' (External)';
-				} else if (tag) {
+				} else if (consumable && (tag === 1 || tag === 2)) {
+					// A stone or oil is tagged by the hand it is on, and what a rune does to its user 1.
+					name += !consumable.temporaryEnchant ? ' (Self)' : tag === 1 ? ' (Main Hand)' : ' (Off Hand)';
+				} else if (tag && tag !== MANA_REGEN_BOOST_TAG) {
 					name += ' (??)';
 				}
 				break;
+			}
 		}
 
 		let iconUrl = ActionId.makeIconUrl(tooltipData['icon']);
@@ -691,6 +588,19 @@ export class ActionId {
 			iconUrl: this.iconUrl,
 			randomSuffixId: this.randomSuffixId,
 			rank: this.rank,
+		});
+	}
+
+	withoutRank(): ActionId {
+		return new ActionId({
+			itemId: this.itemId,
+			spellId: this.spellId,
+			otherId: this.otherId,
+			tag: this.tag,
+			baseName: this.baseName,
+			name: this.nameWithoutRank,
+			iconUrl: this.iconUrl,
+			randomSuffixId: this.randomSuffixId,
 		});
 	}
 
@@ -905,6 +815,15 @@ const petNameToActionId: Record<string, ActionId> = {
 	'Earth Spirit': ActionId.fromSpellId(138121),
 	'Storm Spirit': ActionId.fromSpellId(138122),
 	'Fire Spirit': ActionId.fromSpellId(138123),
+};
+
+// The owner's spell a pet is summoned by, for a pet the results list under that spell.
+export const petNameToSummonSpell: Record<string, string> = {
+	'Greater Earth Elemental': 'Earth Elemental Totem',
+	'Greater Fire Elemental': 'Fire Elemental Totem',
+	Shadowfiend: 'Shadowfiend',
+	Treant: 'Force of Nature',
+	'Water Elemental': 'Summon Water Elemental',
 };
 
 // https://wowhead.com/tbc/hunter-pets

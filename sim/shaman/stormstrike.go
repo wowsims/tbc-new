@@ -61,7 +61,7 @@ func (shaman *Shaman) newStormstrikeHitSpell(isMH bool) *core.Spell {
 
 func (shaman *Shaman) newStormstrikeSpellConfig(spellID int32, ssDebuffAuras *core.AuraArray, mhHit *core.Spell, ohHit *core.Spell) core.SpellConfig {
 	stormstrikeSpellConfig := core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: spellID},
+		SpellID:        spellID,
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskEmpty,
@@ -84,9 +84,7 @@ func (shaman *Shaman) newStormstrikeSpellConfig(spellID int32, ssDebuffAuras *co
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			shaman.StormstrikeCastResult = spell.CalcAndDealOutcome(sim, target, spell.OutcomeMeleeSpecialHitNoHitCounter)
 			if shaman.StormstrikeCastResult.Landed() {
-				ssDebuffAura := ssDebuffAuras.Get(target)
-				ssDebuffAura.Activate(sim)
-				ssDebuffAura.SetStacks(sim, 2)
+				ssDebuffAuras.Get(target).ActivateAtMaxStacks(sim)
 
 				if shaman.HasMHWeapon() {
 					mhHit.Cast(sim, target)

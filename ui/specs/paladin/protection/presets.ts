@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import {
 	ConsumesSpec,
 	Debuffs,
@@ -19,18 +20,20 @@ import {
 	ProtectionPaladin_Options as ProtectionPaladinOptions,
 	ProtectionPaladin_Rotation as ProtectionPaladinRotation,
 } from '@generated/proto/paladin';
-import { SavedTalents } from '@generated/proto/ui';
 import { Stats } from '@sim/proto/stats';
 import { defaultExposeWeaknessSettings } from '@sim/proto/utils';
 
+import {
+	ArchimondeEncounter,
+	GorefiendEncounter,
+	HydrossEncounter,
+	KarazhanEncounter,
+	MagtheridonEncounter,
+	MorogrimEncounter,
+	RaidTargetEncounter,
+	tankEncounterBuild,
+} from '../../tank_encounters';
 import DefaultApl from './apls/default.apl.json';
-import ArchimondeBuild from './builds/archimonde_encounter_only.build.json';
-import DefaultBuild from './builds/default_encounter_only.build.json';
-import GorefiendBuild from './builds/gorefiend_encounter_only.build.json';
-import HydrossBuild from './builds/hydross_encounter_only.build.json';
-import KarazhanBuild from './builds/karazhan_encounter_only.build.json';
-import MagtheridonBuild from './builds/magtheridon_encounter_only.build.json';
-import MorogrimBuild from './builds/morogrim_encounter_only.build.json';
 import P1_Gear from './gear_sets/p1.gear.json';
 import P2_Gear from './gear_sets/p2.gear.json';
 import P3_Gear from './gear_sets/p3.gear.json';
@@ -47,21 +50,13 @@ export const P3_GEAR_PRESET = PresetUtils.makePresetGear('P3', P3_Gear);
 export const P4_GEAR_PRESET = PresetUtils.makePresetGear('P4', P4_Gear);
 export const P5_GEAR_PRESET = PresetUtils.makePresetGear('P5', P5_Gear);
 
-export const DEFAULT_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Default', Spec.SpecProtectionPaladin, DefaultBuild, { group: 'Encounters' });
-export const MAGTHERIDON_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Magtheridon', Spec.SpecProtectionPaladin, MagtheridonBuild, {
-	group: 'Encounters',
-});
-export const KARAZHAN_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Karazhan (Boss Average)', Spec.SpecProtectionPaladin, KarazhanBuild, {
-	group: 'Encounters',
-});
-export const MOROGRIM_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Morogrim', Spec.SpecProtectionPaladin, MorogrimBuild, { group: 'Encounters' });
-export const HYDROSS_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Hydross', Spec.SpecProtectionPaladin, HydrossBuild, { group: 'Encounters' });
-export const GOREFIEND_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Teron Gorefiend', Spec.SpecProtectionPaladin, GorefiendBuild, {
-	group: 'Encounters',
-});
-export const ARCHIMONDE_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Archimonde', Spec.SpecProtectionPaladin, ArchimondeBuild, {
-	group: 'Encounters',
-});
+export const DEFAULT_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, RaidTargetEncounter, { group: 'Encounters' });
+export const MAGTHERIDON_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, MagtheridonEncounter, { group: 'Encounters' });
+export const KARAZHAN_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, KarazhanEncounter, { group: 'Encounters' });
+export const MOROGRIM_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, MorogrimEncounter, { group: 'Encounters' });
+export const HYDROSS_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, HydrossEncounter, { group: 'Encounters' });
+export const GOREFIEND_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, GorefiendEncounter, { group: 'Encounters' });
+export const ARCHIMONDE_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionPaladin, ArchimondeEncounter, { group: 'Encounters' });
 
 export const APL_PRESET = PresetUtils.makePresetAPLRotation('Default', DefaultApl);
 
@@ -110,30 +105,26 @@ export const P4_EP_PRESET = PresetUtils.makePresetEpWeights(
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/tbc/talent-calc and copy the numbers in the url.
 
-export const DefaultTalents = {
-	name: 'Default',
-	data: SavedTalents.create({
-		talentsString: '-0530513050000142521051-052050003003',
-	}),
-};
+export const DefaultTalents = PresetUtils.makePresetTalents('Default', '-0530513050000142521051-052050003003');
 
 export const DefaultOptions = ProtectionPaladinOptions.create({
 	classOptions: {},
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	flaskId: 22861, // Flask of Blinding Light
-	foodId: 27657, // Blackened Basilisk
-	potId: 22849, // Ironshield Potion
-	conjuredId: 12662, // Dark Rune
-	mhImbueId: 28017,
-	explosiveId: 30217,
-	superSapper: true,
-	goblinSapper: true,
-	nightmareSeed: true,
-	scrollStr: true,
-	scrollAgi: true,
-	scrollArm: true,
+	flaskId: Consumables.FlaskOfBlindingLight.id,
+	foodId: Consumables.BlackenedBasilisk.id,
+	defensivePotId: Consumables.IronshieldPotion.id,
+	conjuredId: Consumables.DemonicRune.id,
+	mhImbueId: Consumables.SuperiorWizardOil.id,
+	explosiveId: Consumables.AdamantiteGrenade.id,
+	extraIds: [
+		Consumables.ScrollOfAgilityV.id,
+		Consumables.ScrollOfStrengthV.id,
+		Consumables.ScrollOfProtectionV.id,
+		Consumables.SuperSapperCharge.id,
+		Consumables.GoblinSapperCharge.id,
+	],
 });
 
 export const DefaultRaidBuffs = RaidBuffs.create({

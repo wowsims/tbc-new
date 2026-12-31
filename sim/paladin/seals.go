@@ -190,14 +190,9 @@ func (paladin *Paladin) applySeal(newSeal *core.Aura, sealSpell *core.Spell, jud
 			paladin.PreviousSealSpell = paladin.CurrentSealSpell
 			paladin.PreviousSeal = paladin.CurrentSeal
 			paladin.PreviousJudgement = paladin.CurrentJudgement
-			pendingAction := core.NewDelayedAction(core.DelayedActionOptions{
-				DoAt:     sim.CurrentTime + (time.Millisecond * 399),
-				Priority: core.ActionPriorityLow,
-				OnAction: func(sim *core.Simulation) {
-					paladin.PreviousSeal.Deactivate(sim)
-				},
+			sim.RunAt(sim.CurrentTime+time.Millisecond*399, core.ActionPriorityLow, func(sim *core.Simulation) {
+				paladin.PreviousSeal.Deactivate(sim)
 			})
-			sim.AddPendingAction(pendingAction)
 		} else {
 			paladin.CurrentSeal.Deactivate(sim)
 		}
@@ -207,6 +202,82 @@ func (paladin *Paladin) applySeal(newSeal *core.Aura, sealSpell *core.Spell, jud
 	paladin.CurrentSeal = newSeal
 	paladin.CurrentJudgement = judgement
 	paladin.CurrentSeal.Activate(sim)
+}
+
+// The castable seal. The config states what differs: the IDs, the cost, and the multipliers and buff where it has them.
+func (paladin *Paladin) registerSealSpell(config core.SpellConfig, aura *core.Aura, judgement *core.Spell) {
+	config.SpellSchool = core.SpellSchoolHoly
+	config.DefenseType = core.DefenseTypeMagic
+	config.ProcMask = core.ProcMaskEmpty
+	config.Flags = core.SpellFlagAPL
+	config.Cast.DefaultCast.GCD = core.GCDDefault
+	config.ApplyEffects = func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
+		paladin.applySeal(aura, spell, judgement, sim)
+	}
+	paladin.RegisterSpell(config)
+}
+
+// The aura of a seal that casts its spell on a landed swing: on every white one, or with a rate on the melee hits it
+// names. A helpful spell goes to the paladin, any other to the swing's target.
+func (paladin *Paladin) registerSwingSealAura(name string, seal seal, procSpell *core.Spell, rate *core.DynamicProcManager) *core.Aura {
+	cast := core.CastAtTarget(procSpell)
+	if procSpell.Flags.Matches(core.SpellFlagHelpful) {
+		cast = core.CastOnSelf(procSpell)
+	}
+	return paladin.MakeProcTriggerAura(core.ProcTrigger{
+		Name:            name + paladin.Label + " " + seal.GetRankLabel(),
+		ActionID:        core.ActionID{SpellID: seal.spellID},
+		MetricsActionID: core.ActionID{SpellID: seal.spellID},
+		Duration:        time.Second * 30,
+		Outcome:         core.OutcomeLanded,
+		Callback:        core.CallbackOnSpellHitDealt,
+		ProcMask:        core.Ternary(rate == nil, core.ProcMaskMeleeWhiteHit, core.ProcMaskUnknown),
+		DPM:             rate,
+		Handler:         cast,
+	})
+}
+
+// A seal's and a judgement's damage lands a batch window after the hit that caused it.
+func dealAfterBatch(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+	sim.RunAt(sim.CurrentTime+core.SpellBatchWindow, core.ActionPriorityLow, func(sim *core.Simulation) {
+		spell.DealDamage(sim, result)
+	})
+}
+
+// The same with the flags the spell has at the cast, whatever it has when the damage lands.
+func dealAfterBatchWithFlags(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
+	flags := spell.Flags
+	sim.RunAt(sim.CurrentTime+core.SpellBatchWindow, core.ActionPriorityLow, func(sim *core.Simulation) {
+		currentFlags := spell.Flags
+		spell.Flags = flags
+		spell.DealDamage(sim, result)
+		spell.Flags = currentFlags
+	})
+}
+
+// The judgement debuffs Light, Wisdom, Justice and the Crusader put up, which Crusader Strike refreshes.
+func (paladin *Paladin) newJudgementAuras(makeAura func(target *core.Unit) *core.Aura) core.AuraArray {
+	auras := paladin.NewEnemyAuraArray(makeAura)
+	paladin.JudgementAuras = append(paladin.JudgementAuras, auras)
+	return auras
+}
+
+// A judgement that only puts its debuff up. It lands without a roll.
+func (paladin *Paladin) registerJudgementDebuff(spellID int32, classMask int64, auras core.AuraArray) *core.Spell {
+	return paladin.RegisterSpell(core.SpellConfig{
+		SpellID:          spellID,
+		SpellSchool:      core.SpellSchoolHoly,
+		DefenseType:      core.DefenseTypeMagic,
+		ProcMask:         core.ProcMaskEmpty,
+		Flags:            core.SpellFlagMeleeMetrics | core.SpellFlagBinary,
+		ClassSpellMask:   classMask,
+		DamageMultiplier: 1,
+		ThreatMultiplier: 1,
+		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
+			paladin.applyJudgement(sim, target, auras.Get(target))
+		},
+	})
 }
 
 // Seal of Righteousness
@@ -237,7 +308,7 @@ func (paladin *Paladin) registerSealOfRighteousness(seal seal) {
 	 */
 
 	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: seal.judge.spellID},
+		SpellID:        seal.judge.spellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -249,22 +320,9 @@ func (paladin *Paladin) registerSealOfRighteousness(seal seal) {
 		BonusCoefficient: seal.judge.coeff,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			flags := spell.Flags
 			baseDamage := sim.Roll(seal.judge.minDamage, seal.judge.maxDamage)
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-
-			action := core.NewDelayedAction(core.DelayedActionOptions{
-				DoAt:     sim.CurrentTime + core.SpellBatchWindow,
-				Priority: core.ActionPriorityLow,
-				OnAction: func(sim *core.Simulation) {
-					currentFlags := spell.Flags
-					spell.Flags = flags
-					spell.DealDamage(sim, result)
-					spell.Flags = currentFlags
-				},
-			})
-
-			sim.AddPendingAction(action)
+			dealAfterBatchWithFlags(sim, spell, result)
 		},
 	})
 
@@ -273,7 +331,7 @@ func (paladin *Paladin) registerSealOfRighteousness(seal seal) {
 	//   2H: damage = (1.20 * SoRcoef * Speed) - (QualityModifier * Speed * 0.03) + (0.03 * AvgWeaponDmg) + (0.108 * Speed * SP)
 	sorCoef := seal.proc.value * 1.2 * 1.03 / 100
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: seal.proc.spellID},
+		SpellID:     seal.proc.spellID,
 		SpellSchool: core.SpellSchoolHoly,
 		DefenseType: core.DefenseTypeMelee,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
@@ -301,40 +359,16 @@ func (paladin *Paladin) registerSealOfRighteousness(seal seal) {
 			avgWeaponDmg := paladin.AutoAttacks.MH().AverageDamage()
 			flatDamage := baseCoef*sorCoef*speed - mh.QualityModifier*speed*0.03 + 0.03*avgWeaponDmg
 			result := spell.CalcDamage(sim, target, flatDamage, spell.OutcomeAlwaysHit)
-
-			action := core.NewDelayedAction(core.DelayedActionOptions{
-				DoAt:     sim.CurrentTime + core.SpellBatchWindow,
-				Priority: core.ActionPriorityLow,
-				OnAction: func(sim *core.Simulation) {
-					spell.DealDamage(sim, result)
-				},
-			})
-
-			sim.AddPendingAction(action)
+			dealAfterBatch(sim, spell, result)
 		},
 	})
 
-	aura := paladin.MakeProcTriggerAura(core.ProcTrigger{
-		Name:            "Seal of Righteousness" + paladin.Label + " " + seal.GetRankLabel(),
-		ActionID:        core.ActionID{SpellID: seal.spellID},
-		MetricsActionID: core.ActionID{SpellID: seal.spellID},
-		Duration:        time.Second * 30,
-		Outcome:         core.OutcomeLanded,
-		Callback:        core.CallbackOnSpellHitDealt,
-		ProcMask:        core.ProcMaskMeleeWhiteHit,
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			procSpell.Cast(sim, result.Target)
-		},
-	})
+	aura := paladin.registerSwingSealAura("Seal of Righteousness", seal, procSpell, nil)
 	aura.Tag = TwistTag
 
-	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: seal.spellID},
+	paladin.registerSealSpell(core.SpellConfig{
+		SpellID:        seal.spellID,
 		ClassSpellMask: SpellMaskSealOfRighteousness,
-		SpellSchool:    core.SpellSchoolHoly,
-		DefenseType:    core.DefenseTypeMagic,
-		ProcMask:       core.ProcMaskEmpty,
-		Flags:          core.SpellFlagAPL,
 		Rank:           seal.rank,
 
 		DamageMultiplier: 1,
@@ -343,16 +377,7 @@ func (paladin *Paladin) registerSealOfRighteousness(seal seal) {
 		ManaCost: core.ManaCostOptions{
 			FlatCost: int32(seal.manaCost),
 		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD: core.GCDDefault,
-			},
-		},
-
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			paladin.applySeal(aura, spell, judgeSpell, sim)
-		},
-	})
+	}, aura, judgeSpell)
 }
 
 // Seal of Light
@@ -365,26 +390,12 @@ func (paladin *Paladin) registerSealOfRighteousness(seal seal) {
 // Unleashing this Seal's energy will judge an enemy for 20 sec, granting
 // attacks against the judged enemy a chance to heal the attacker.
 func (paladin *Paladin) registerSealOfLight(seal seal) {
-	judgementOfLightAuras := paladin.NewEnemyAuraArray(core.JudgementOfLightAura)
-	paladin.JudgementAuras = append(paladin.JudgementAuras, judgementOfLightAuras)
+	judgementOfLightAuras := paladin.newJudgementAuras(core.JudgementOfLightAura)
 
-	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.judge.spellID},
-		SpellSchool:      core.SpellSchoolHoly,
-		DefenseType:      core.DefenseTypeMagic,
-		ProcMask:         core.ProcMaskEmpty,
-		Flags:            core.SpellFlagMeleeMetrics | core.SpellFlagBinary,
-		ClassSpellMask:   SpellMaskJudgementOfLight,
-		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
-			paladin.applyJudgement(sim, target, judgementOfLightAuras.Get(target))
-		},
-	})
+	judgeSpell := paladin.registerJudgementDebuff(seal.judge.spellID, SpellMaskJudgementOfLight, judgementOfLightAuras)
 
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.proc.spellID},
+		SpellID:          seal.proc.spellID,
 		ClassSpellMask:   SpellMaskSealOfLight,
 		SpellSchool:      core.SpellSchoolHoly,
 		ProcMask:         core.ProcMaskSpellHealing,
@@ -396,39 +407,18 @@ func (paladin *Paladin) registerSealOfLight(seal seal) {
 		},
 	})
 
-	aura := paladin.MakeProcTriggerAura(core.ProcTrigger{
-		Name:            "Seal of Light" + paladin.Label + " " + seal.GetRankLabel(),
-		ActionID:        core.ActionID{SpellID: seal.spellID},
-		MetricsActionID: core.ActionID{SpellID: seal.spellID},
-		Duration:        time.Second * 30,
-		Outcome:         core.OutcomeLanded,
-		Callback:        core.CallbackOnSpellHitDealt,
-		DPM:             paladin.NewLegacyPPMManager(sealOfLightAndWisdomPPM, core.ProcMaskMelee),
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			procSpell.Cast(sim, result.Target)
-		},
-	})
+	aura := paladin.registerSwingSealAura("Seal of Light", seal, procSpell, paladin.NewLegacyPPMManager(sealOfLightAndWisdomPPM, core.ProcMaskMelee))
 
-	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: seal.spellID},
+	paladin.registerSealSpell(core.SpellConfig{
+		SpellID:        seal.spellID,
 		ClassSpellMask: SpellMaskSealOfLight,
-		SpellSchool:    core.SpellSchoolHoly,
-		DefenseType:    core.DefenseTypeMagic,
-		ProcMask:       core.ProcMaskEmpty,
-		Flags:          core.SpellFlagAPL,
 		Rank:           seal.rank,
 		ManaCost: core.ManaCostOptions{
 			FlatCost: int32(seal.manaCost),
 		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{GCD: core.GCDDefault},
-		},
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			paladin.applySeal(aura, spell, judgeSpell, sim)
-		},
-	})
+	}, aura, judgeSpell)
 }
 
 // Seal of Wisdom
@@ -441,26 +431,12 @@ func (paladin *Paladin) registerSealOfLight(seal seal) {
 // Unleashing this Seal's energy will judge an enemy for 20 sec, granting
 // attacks against the judged enemy a chance to restore mana to the attacker.
 func (paladin *Paladin) registerSealOfWisdom(seal seal) {
-	judgementOfWisdomAuras := paladin.NewEnemyAuraArray(core.JudgementOfWisdomAura)
-	paladin.JudgementAuras = append(paladin.JudgementAuras, judgementOfWisdomAuras)
+	judgementOfWisdomAuras := paladin.newJudgementAuras(core.JudgementOfWisdomAura)
 
-	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.judge.spellID},
-		SpellSchool:      core.SpellSchoolHoly,
-		DefenseType:      core.DefenseTypeMagic,
-		ProcMask:         core.ProcMaskEmpty,
-		Flags:            core.SpellFlagMeleeMetrics | core.SpellFlagBinary,
-		ClassSpellMask:   SpellMaskJudgementOfWisdom,
-		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
-			paladin.applyJudgement(sim, target, judgementOfWisdomAuras.Get(target))
-		},
-	})
+	judgeSpell := paladin.registerJudgementDebuff(seal.judge.spellID, SpellMaskJudgementOfWisdom, judgementOfWisdomAuras)
 	sealManaMetrics := paladin.Unit.NewManaMetrics(core.ActionID{SpellID: seal.proc.spellID})
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.proc.spellID},
+		SpellID:          seal.proc.spellID,
 		ClassSpellMask:   SpellMaskSealOfWisdom,
 		SpellSchool:      core.SpellSchoolHoly,
 		ProcMask:         core.ProcMaskEmpty,
@@ -473,38 +449,17 @@ func (paladin *Paladin) registerSealOfWisdom(seal seal) {
 			}
 		},
 	})
-	aura := paladin.MakeProcTriggerAura(core.ProcTrigger{
-		Name:            "Seal of Wisdom" + paladin.Label + " " + seal.GetRankLabel(),
-		ActionID:        core.ActionID{SpellID: seal.spellID},
-		MetricsActionID: core.ActionID{SpellID: seal.spellID},
-		Duration:        time.Second * 30,
-		Outcome:         core.OutcomeLanded,
-		Callback:        core.CallbackOnSpellHitDealt,
-		DPM:             paladin.NewLegacyPPMManager(sealOfLightAndWisdomPPM, core.ProcMaskMelee),
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			procSpell.Cast(sim, result.Target)
-		},
-	})
-	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: seal.spellID},
+	aura := paladin.registerSwingSealAura("Seal of Wisdom", seal, procSpell, paladin.NewLegacyPPMManager(sealOfLightAndWisdomPPM, core.ProcMaskMelee))
+	paladin.registerSealSpell(core.SpellConfig{
+		SpellID:        seal.spellID,
 		ClassSpellMask: SpellMaskSealOfWisdom,
-		SpellSchool:    core.SpellSchoolHoly,
-		DefenseType:    core.DefenseTypeMagic,
-		ProcMask:       core.ProcMaskEmpty,
-		Flags:          core.SpellFlagAPL,
 		Rank:           seal.rank,
 		ManaCost: core.ManaCostOptions{
 			FlatCost: int32(seal.manaCost),
 		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{GCD: core.GCDDefault},
-		},
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			paladin.applySeal(aura, spell, judgeSpell, sim)
-		},
-	})
+	}, aura, judgeSpell)
 }
 
 // Seal of Justice
@@ -526,25 +481,11 @@ func (paladin *Paladin) registerSealOfJustice(seal seal) {
 		})
 	}
 
-	judgementOfJusticeAuras := paladin.NewEnemyAuraArray(registerJoJDebuff)
-	paladin.JudgementAuras = append(paladin.JudgementAuras, judgementOfJusticeAuras)
+	judgementOfJusticeAuras := paladin.newJudgementAuras(registerJoJDebuff)
 
-	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.judge.spellID},
-		SpellSchool:      core.SpellSchoolHoly,
-		DefenseType:      core.DefenseTypeMagic,
-		ProcMask:         core.ProcMaskEmpty,
-		Flags:            core.SpellFlagMeleeMetrics | core.SpellFlagBinary,
-		ClassSpellMask:   SpellMaskJudgementOfJustice,
-		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
-			paladin.applyJudgement(sim, target, judgementOfJusticeAuras.Get(target))
-		},
-	})
+	judgeSpell := paladin.registerJudgementDebuff(seal.judge.spellID, SpellMaskJudgementOfJustice, judgementOfJusticeAuras)
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.proc.spellID},
+		SpellID:          seal.proc.spellID,
 		ClassSpellMask:   SpellMaskSealOfJustice,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMagic,
@@ -561,30 +502,18 @@ func (paladin *Paladin) registerSealOfJustice(seal seal) {
 		ActionID:        core.ActionID{SpellID: seal.spellID},
 		MetricsActionID: core.ActionID{SpellID: seal.spellID},
 		Duration:        time.Second * 30,
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			procSpell.Cast(sim, result.Target)
-		},
+		Handler:         core.CastAtTarget(procSpell),
 	})
-	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: seal.spellID},
+	paladin.registerSealSpell(core.SpellConfig{
+		SpellID:        seal.spellID,
 		ClassSpellMask: SpellMaskSealOfJustice,
-		SpellSchool:    core.SpellSchoolHoly,
-		DefenseType:    core.DefenseTypeMagic,
-		ProcMask:       core.ProcMaskEmpty,
-		Flags:          core.SpellFlagAPL,
 		Rank:           seal.rank,
 		ManaCost: core.ManaCostOptions{
 			BaseCostPercent: seal.manaCost,
 		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{GCD: core.GCDDefault},
-		},
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			paladin.applySeal(aura, spell, judgeSpell, sim)
-		},
-	})
+	}, aura, judgeSpell)
 }
 
 // Seal of the Crusader
@@ -609,31 +538,20 @@ func (paladin *Paladin) registerSealOfTheCrusader(seal seal) {
 		return core.JudgementOfTheCrusaderBonus(flatBonus, core.Ternary(paladin.T4Ret2P.IsActive(), 1.15, 1.0))
 	}
 
-	judgementOfTheCrusaderAuras := paladin.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
+	judgementOfTheCrusaderAuras := paladin.newJudgementAuras(func(target *core.Unit) *core.Aura {
 		return core.ImprovedSealOfTheCrusaderAura(target, casterIndex, paladin.Talents.ImprovedSealOfTheCrusader, damageBonus())
 	})
 
-	paladin.JudgementAuras = append(paladin.JudgementAuras, judgementOfTheCrusaderAuras)
-
-	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: seal.judge.spellID},
-		SpellSchool:      core.SpellSchoolHoly,
-		DefenseType:      core.DefenseTypeMagic,
-		ProcMask:         core.ProcMaskEmpty,
-		Flags:            core.SpellFlagMeleeMetrics | core.SpellFlagBinary,
-		ClassSpellMask:   SpellMaskJudgementOfTheCrusader,
-		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.CalcAndDealOutcome(sim, target, spell.OutcomeAlwaysHit)
-			aura := judgementOfTheCrusaderAuras.Get(target)
-			// The set and the libram worn at the judgement decide. Two paladins share the aura.
-			if priority := damageBonus() + casterIndex; aura.ExclusiveEffects[0].Priority != priority {
-				aura.ExclusiveEffects[0].SetPriority(sim, priority)
-			}
-			paladin.applyJudgement(sim, target, aura)
-		},
-	})
+	judgeSpell := paladin.registerJudgementDebuff(seal.judge.spellID, SpellMaskJudgementOfTheCrusader, judgementOfTheCrusaderAuras)
+	applyJudgement := judgeSpell.ApplyEffects
+	judgeSpell.ApplyEffects = func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+		// The set and the libram worn at the judgement decide. Two paladins share the aura.
+		effect := judgementOfTheCrusaderAuras.Get(target).ExclusiveEffects[0]
+		if priority := damageBonus() + casterIndex; effect.Priority != priority {
+			effect.SetPriority(sim, priority)
+		}
+		applyJudgement(sim, target, spell)
+	}
 
 	aura := paladin.RegisterAura(core.Aura{
 		Label:    "Seal of the Crusader" + paladin.Label + " " + seal.GetRankLabel(),
@@ -648,27 +566,17 @@ func (paladin *Paladin) registerSealOfTheCrusader(seal seal) {
 		}).
 		AttachStatBuff(stats.AttackPower, seal.proc.value)
 
-	paladin.RegisterSpell(core.SpellConfig{
+	paladin.registerSealSpell(core.SpellConfig{
 		ActionID:         aura.ActionID,
 		ClassSpellMask:   SpellMaskSealOfTheCrusader,
-		SpellSchool:      core.SpellSchoolHoly,
-		DefenseType:      core.DefenseTypeMagic,
-		ProcMask:         core.ProcMaskEmpty,
-		Flags:            core.SpellFlagAPL,
 		Rank:             seal.rank,
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 		ManaCost: core.ManaCostOptions{
 			FlatCost: int32(seal.manaCost),
 		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{GCD: core.GCDDefault},
-		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			paladin.applySeal(aura, spell, judgeSpell, sim)
-		},
 		RelatedSelfBuff: aura,
-	})
+	}, aura, judgeSpell)
 }
 
 // Seal of Blood
@@ -679,7 +587,7 @@ func (paladin *Paladin) registerSealOfTheCrusader(seal seal) {
 // Unleashing this Seal's energy will judge an enemy, instantly causing 295 to 325 Holy damage at the cost of health equal to 33% of the damage caused.
 func (paladin *Paladin) registerSealOfBlood() {
 	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 31898},
+		SpellID:          31898,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMelee,
 		ProcMask:         core.ProcMaskMeleeMHSpecial,
@@ -689,24 +597,13 @@ func (paladin *Paladin) registerSealOfBlood() {
 		ThreatMultiplier: 1,
 		BonusCoefficient: 0.429,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			flags := spell.Flags
 			baseDamage := sim.Roll(295, 325)
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialCritOnly)
-			action := core.NewDelayedAction(core.DelayedActionOptions{
-				DoAt:     sim.CurrentTime + core.SpellBatchWindow,
-				Priority: core.ActionPriorityLow,
-				OnAction: func(sim *core.Simulation) {
-					currentFlags := spell.Flags
-					spell.Flags = flags
-					spell.DealDamage(sim, result)
-					spell.Flags = currentFlags
-				},
-			})
-			sim.AddPendingAction(action)
+			dealAfterBatchWithFlags(sim, spell, result)
 		},
 	})
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 31893},
+		SpellID:        31893,
 		ClassSpellMask: SpellMaskSealOfBlood,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMelee,
@@ -718,14 +615,7 @@ func (paladin *Paladin) registerSealOfBlood() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower(target)) * 0.35
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
-			action := core.NewDelayedAction(core.DelayedActionOptions{
-				DoAt:     sim.CurrentTime + core.SpellBatchWindow,
-				Priority: core.ActionPriorityLow,
-				OnAction: func(sim *core.Simulation) {
-					spell.DealDamage(sim, result)
-				},
-			})
-			sim.AddPendingAction(action)
+			dealAfterBatch(sim, spell, result)
 		},
 	})
 	aura := paladin.MakeProcTriggerAura(core.ProcTrigger{
@@ -743,27 +633,15 @@ func (paladin *Paladin) registerSealOfBlood() {
 			procSpell.Cast(sim, result.Target)
 		},
 	})
-	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 31892},
+	paladin.registerSealSpell(core.SpellConfig{
+		SpellID:        31892,
 		ClassSpellMask: SpellMaskSealOfBlood,
-		SpellSchool:    core.SpellSchoolHoly,
-		DefenseType:    core.DefenseTypeMagic,
-		ProcMask:       core.ProcMaskEmpty,
-		Flags:          core.SpellFlagAPL,
 		ManaCost: core.ManaCostOptions{
 			FlatCost: 210,
 		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD: core.GCDDefault,
-			},
-		},
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			paladin.applySeal(aura, spell, judgeSpell, sim)
-		},
-	})
+	}, aura, judgeSpell)
 }
 
 // Seal of Vengeance
@@ -778,7 +656,7 @@ func (paladin *Paladin) registerSealOfBlood() {
 func (paladin *Paladin) registerSealOfVengeance() {
 	holyVengeanceTag := "Holy Vengeance"
 	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 31804},
+		SpellID:          31804,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMagic,
 		ProcMask:         core.ProcMaskEmpty,
@@ -791,18 +669,11 @@ func (paladin *Paladin) registerSealOfVengeance() {
 			// Without Holy Vengeance on the target it still lands, for its spell power share alone.
 			damage := 120 * float64(target.GetActiveAuraWithTag(holyVengeanceTag).GetStacks())
 			result := spell.CalcDamage(sim, target, damage, spell.OutcomeMagicHitAndCrit)
-			action := core.NewDelayedAction(core.DelayedActionOptions{
-				DoAt:     sim.CurrentTime + core.SpellBatchWindow,
-				Priority: core.ActionPriorityLow,
-				OnAction: func(sim *core.Simulation) {
-					spell.DealDamage(sim, result)
-				},
-			})
-			sim.AddPendingAction(action)
+			dealAfterBatch(sim, spell, result)
 		},
 	})
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 42463},
+		SpellID:          42463,
 		ClassSpellMask:   SpellMaskSealOfVengeance,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMagic,
@@ -817,7 +688,7 @@ func (paladin *Paladin) registerSealOfVengeance() {
 		},
 	})
 	holyVengeanceDot := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 31803},
+		SpellID:          31803,
 		ClassSpellMask:   SpellMaskSealOfVengeance,
 		SpellSchool:      core.SpellSchoolHoly,
 		DefenseType:      core.DefenseTypeMagic,
@@ -838,9 +709,7 @@ func (paladin *Paladin) registerSealOfVengeance() {
 				attackTable := dot.Spell.Unit.AttackTables[target.UnitIndex]
 				dot.Snapshot(target, (30+dot.Spell.BonusDamage(attackTable)*0.034)*float64(dot.GetStacks()))
 			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
+			OnTick: core.DealSnapshotTick,
 		},
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			hitResult := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
@@ -882,25 +751,13 @@ func (paladin *Paladin) registerSealOfVengeance() {
 			holyVengeanceDot.Cast(sim, result.Target)
 		},
 	})
-	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 31801},
+	paladin.registerSealSpell(core.SpellConfig{
+		SpellID:        31801,
 		ClassSpellMask: SpellMaskSealOfVengeance,
-		SpellSchool:    core.SpellSchoolHoly,
-		DefenseType:    core.DefenseTypeMagic,
-		ProcMask:       core.ProcMaskEmpty,
-		Flags:          core.SpellFlagAPL,
 		ManaCost: core.ManaCostOptions{
 			FlatCost: 250,
 		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD: core.GCDDefault,
-			},
-		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			paladin.applySeal(aura, spell, judgeSpell, sim)
-		},
-	})
+	}, aura, judgeSpell)
 }
 
 // Seal of Command
@@ -920,7 +777,7 @@ func (paladin *Paladin) registerSealOfCommandRank(seal seal) {
 	minDamage := seal.judge.minDamage
 	maxDamage := seal.judge.maxDamage
 	judgeSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: seal.judge.spellID},
+		SpellID:     seal.judge.spellID,
 		SpellSchool: core.SpellSchoolHoly,
 		// The judgement spell itself (20425 .. 27172) is a dummy that triggers the damage spell
 		// (20467, 20963 .. 20966, 27171), and that one is Melee in SpellCategories.
@@ -939,19 +796,12 @@ func (paladin *Paladin) registerSealOfCommandRank(seal seal) {
 				baseDamage /= 2
 			}
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialCritOnly)
-			action := core.NewDelayedAction(core.DelayedActionOptions{
-				DoAt:     sim.CurrentTime + core.SpellBatchWindow,
-				Priority: core.ActionPriorityLow,
-				OnAction: func(sim *core.Simulation) {
-					spell.DealDamage(sim, result)
-				},
-			})
-			sim.AddPendingAction(action)
+			dealAfterBatch(sim, spell, result)
 		},
 	})
 
 	procSpell := paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: seal.proc.spellID},
+		SpellID:        seal.proc.spellID,
 		ClassSpellMask: SpellMaskSealOfCommand,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMelee,
@@ -964,14 +814,7 @@ func (paladin *Paladin) registerSealOfCommandRank(seal seal) {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := spell.Unit.MHWeaponDamage(sim, spell.MeleeAttackPower(target)) * seal.proc.value
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
-			action := core.NewDelayedAction(core.DelayedActionOptions{
-				DoAt:     sim.CurrentTime + core.SpellBatchWindow,
-				Priority: core.ActionPriorityLow,
-				OnAction: func(sim *core.Simulation) {
-					spell.DealDamage(sim, result)
-				},
-			})
-			sim.AddPendingAction(action)
+			dealAfterBatch(sim, spell, result)
 		},
 	})
 
@@ -986,27 +829,15 @@ func (paladin *Paladin) registerSealOfCommandRank(seal seal) {
 		Callback: core.CallbackOnSpellHitDealt,
 		ICD:      time.Second * 1,
 		DPM:      paladin.NewLegacyPPMManager(7, core.ProcMaskMeleeWhiteHit),
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			procSpell.Cast(sim, result.Target)
-		},
+		Handler:  core.CastAtTarget(procSpell),
 	})
 
-	paladin.RegisterSpell(core.SpellConfig{
+	paladin.registerSealSpell(core.SpellConfig{
 		ActionID:       aura.ActionID,
 		ClassSpellMask: SpellMaskSealOfCommand,
-		SpellSchool:    core.SpellSchoolHoly,
-		DefenseType:    core.DefenseTypeMagic,
-		ProcMask:       core.ProcMaskEmpty,
-		Flags:          core.SpellFlagAPL,
 		Rank:           seal.rank,
 		ManaCost: core.ManaCostOptions{
 			FlatCost: int32(seal.manaCost),
 		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{GCD: core.GCDDefault},
-		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			paladin.applySeal(aura, spell, judgeSpell, sim)
-		},
-	})
+	}, aura, judgeSpell)
 }

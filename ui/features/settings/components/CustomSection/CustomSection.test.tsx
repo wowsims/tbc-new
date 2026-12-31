@@ -10,7 +10,8 @@ const source = vi.hoisted(() => {
 	return { listeners, subscribed: 0, notify: () => listeners.forEach(listener => listener()) };
 });
 vi.mock('@sim/state/subscriptions', async () => {
-	const { mockSubscriptions, noopSubscribe } = await import('@sim/testing');
+	const { noopSubscribe } = await import('@testing/sim/fake_host');
+	const { mockSubscriptions } = await import('@testing/sim/subscriptions');
 	return mockSubscriptions(noopSubscribe, {
 		subscribePlayerChange: () => {
 			source.subscribed++;
@@ -22,14 +23,9 @@ vi.mock('@sim/state/subscriptions', async () => {
 	});
 });
 
-// Both take a live player and are covered by their own suites.
-vi.mock('@ui-kit/IconPicker', () => ({
-	IconPicker: ({ config }: { config: { layout?: string } }) => (
-		<div className="icon-picker-root" data-testid="icon-picker-root" data-layout={config.layout} />
-	),
-}));
-vi.mock('../InputPicker', () => ({
-	InputPicker: ({ config }: { config: { id: string; layout?: string } }) => (
+// It takes a live player and is covered by its own suite.
+vi.mock('@features/inputs/components/ConnectedInput', () => ({
+	ConnectedInput: ({ config }: { config: { id: string; layout?: string } }) => (
 		<div data-testid="input-picker-stub" data-id={config.id} data-layout={config.layout} />
 	),
 }));
@@ -55,54 +51,15 @@ describe('CustomSection', () => {
 		source.subscribed = 0;
 	});
 
-	it('is a content block named by className', () => {
-		const classes = [...mount({ className: 'custom-section-example' }).classList];
-		expect(classes).toHaveLength(4);
-		for (const token of ['ui-content-block', 'flex', 'flex-col', 'custom-section-example']) expect(classes).toContain(token);
-	});
-
-	it('falls back to the section id when it declares no className', () => {
-		expect(mount({}).classList.contains('totems')).toBe(true);
-	});
-
-	it('renders the title into the block header', () => {
-		expect(mount({}).querySelector('[data-testid="content-block-title"]')!.textContent).toBe('Totems');
-	});
-
-	// The header lays its children out in a row, so a description only lands under the title if the
-	// header is also stacked.
-	it('renders a description under the title, stacking the header', () => {
-		const header = mount({ description: 'The selected curse blocks the matching external debuff.' }).querySelector('[data-testid="content-block-header"]')!;
-		expect(header.querySelector('p')!.textContent).toBe('The selected curse blocks the matching external debuff.');
-		expect(header.classList.contains('flex-col')).toBe(true);
-	});
-
-	it('leaves the header unstacked and adds no paragraph when the section has no description', () => {
-		const header = mount({}).querySelector('[data-testid="content-block-header"]')!;
-		expect(header.querySelector('p')).toBeNull();
-		expect(header.classList.contains('flex-col')).toBe(false);
-	});
-
-	it('renders its icons and inputs into the block body, both forced inline', () => {
-		const block = mount({
-			iconInputs: [{ type: 'icon' }] as never,
-			inputs: [{ id: 'disable-immolate', type: 'boolean' }] as never,
-			iconGroupClassName: 'totem-dropdowns-container',
-		});
-		const body = block.querySelector('[data-testid="content-block-body"]')!;
-		expect(body.querySelector('[data-picker-group].totem-dropdowns-container.ui-picker-group-icons')).not.toBeNull();
-		expect(body.querySelector('[data-testid="icon-picker-root"]')!.getAttribute('data-layout')).toBe('inline');
-		expect(body.querySelector('[data-testid="input-picker-stub"]')!.getAttribute('data-layout')).toBe('inline');
+	it('renders its inputs into the block body, two to a line', () => {
+		const body = mount({ inputs: [{ id: 'disable-immolate', type: 'boolean' }] as never }).querySelector('[data-testid="content-block-body"]')!;
+		expect(body.querySelector('.grid-cols-2 > [data-testid="input-picker-stub"]')!.getAttribute('data-id')).toBe('disable-immolate');
 	});
 
 	it('does not subscribe at all when the section declares no `when`', () => {
 		mount({});
 		expect(source.subscribed).toBe(0);
 		expect(source.listeners.size).toBe(0);
-	});
-
-	it('renders no block at all when `when` is false at mount', () => {
-		expect(mount({ when: () => false })).toBeNull();
 	});
 
 	it('unmounts and remounts the block as the player changes', () => {

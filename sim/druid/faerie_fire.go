@@ -14,7 +14,7 @@ func (druid *Druid) registerFaerieFireSpell() {
 
 	druid.FaerieFire = druid.RegisterSpell(Humanoid|Moonkin, core.SpellConfig{
 		ClassSpellMask: DruidSpellFaerieFire,
-		ActionID:       core.ActionID{SpellID: faerieFireRank.SpellID},
+		SpellID:        faerieFireRank.SpellID,
 		SpellSchool:    faerieFireRank.SpellSchool,
 		DefenseType:    faerieFireRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -33,13 +33,7 @@ func (druid *Druid) registerFaerieFireSpell() {
 		FlatThreatBonus:  132,
 		MaxRange:         faerieFireRank.MaxRange,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcAndDealOutcome(sim, target, spell.OutcomeMagicHit)
-
-			if result.Landed() {
-				auras.Get(target).Activate(sim)
-			}
-		},
+		ApplyEffects: auras.ActivateOnMagicHit,
 
 		RelatedAuraArrays: auras.ToMap(),
 	})
@@ -56,7 +50,7 @@ func (druid *Druid) registerFaerieFireFeralSpell() {
 
 	druid.FaerieFireFeral = druid.RegisterSpell(Cat|Bear, core.SpellConfig{
 		ClassSpellMask: DruidSpellFaerieFireFeral,
-		ActionID:       core.ActionID{SpellID: faerieFireFeralRank.SpellID},
+		SpellID:        faerieFireFeralRank.SpellID,
 		SpellSchool:    faerieFireFeralRank.SpellSchool,
 		DefenseType:    faerieFireFeralRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -77,13 +71,7 @@ func (druid *Druid) registerFaerieFireFeralSpell() {
 		FlatThreatBonus:  132,
 		MaxRange:         faerieFireFeralRank.MaxRange,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcAndDealOutcome(sim, target, spell.OutcomeMagicHit)
-
-			if result.Landed() {
-				druid.FaerieFireAuras.Get(target).Activate(sim)
-			}
-		},
+		ApplyEffects: druid.FaerieFireAuras.ActivateOnMagicHit,
 
 		RelatedAuraArrays: druid.FaerieFireAuras.ToMap(),
 	})

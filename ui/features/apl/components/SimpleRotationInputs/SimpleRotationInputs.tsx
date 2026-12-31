@@ -1,22 +1,22 @@
-import { InputPicker } from '@features/settings/components/InputPicker';
-import { useSpecConfig } from '@sim/context/SimHostContext';
-
-import { RotationIconGroup } from './RotationIconGroup';
+import { ConnectedInput } from '@features/inputs/components/ConnectedInput';
+import { IconInputRows } from '@features/settings/components/OptionRows/IconInputRows';
+import { usePlayer, useSpecConfig } from '@sim/context/SimHostContext';
 
 /**
- * The simple-rotation block: the spec's icon row, then its inputs.
+ * The simple-rotation block: the spec's icon inputs, then its other ones.
  *
- * `inline` on the picker adds the class through `PickerShell` without writing into the spec
- * object, so a second construction doesn't append it again.
+ * `inline` on `ConnectedInput` lays each input out on a copy of its config, so the spec object is
+ * never written.
  */
 export const SimpleRotationInputs = () => {
+	const player = usePlayer();
 	const config = useSpecConfig();
 
 	return (
 		<>
-			<RotationIconGroup inputs={config.rotationIconInputs ?? []} />
+			<IconInputRows player={player} inputs={config.rotationIconInputs ?? []} />
 			{(config.rotationInputs?.inputs ?? []).map((input, index) => (
-				<InputPicker key={index} config={input} inline />
+				<ConnectedInput key={index} config={input} inline />
 			))}
 		</>
 	);

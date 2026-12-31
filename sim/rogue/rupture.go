@@ -12,31 +12,20 @@ var ruptureRank = spellData.Rupture.BySpellID(RuptureSpellID)
 func (rogue *Rogue) registerRupture() {
 	tick := ruptureRank.Periodic.(shared.SpellDataPeriodic)
 
-	rogue.Rupture = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: ruptureRank.SpellID},
+	config := core.SpellConfig{
+		SpellID:        ruptureRank.SpellID,
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
-		Flags:          core.SpellFlagMeleeMetrics | SpellFlagFinisher | core.SpellFlagAPL,
-		MetricSplits:   6,
+		Flags:          core.SpellFlagMeleeMetrics | SpellFlagFinisher | core.SpellFlagAPL | core.SpellFlagBleed,
 		ClassSpellMask: RogueSpellRupture,
 
-		EnergyCost: core.EnergyCostOptions{
-			Cost:          ruptureRank.Cost,
-			Refund:        spellData.QuickRecovery.Effect(shared.A_DUMMY, 0).FractionAt(rogue.Talents.QuickRecovery),
-			RefundMetrics: rogue.EnergyRefundMetrics,
-		},
+		EnergyCost: rogue.finisherCost(ruptureRank.Cost),
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
 				GCD: ruptureRank.GCD,
 			},
 			IgnoreHaste: true,
-			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				spell.SetMetricsSplit(rogue.ComboPoints())
-			},
-		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return rogue.ComboPoints() > 0
 		},
 
 		DamageMultiplier: 1,
@@ -53,9 +42,7 @@ func (rogue *Rogue) registerRupture() {
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				dot.SnapshotPhysical(target, rogue.ruptureDamage(target, rogue.ComboPoints(), tick.Tick, 11))
 			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
+			OnTick: core.DealSnapshotTick,
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
@@ -73,7 +60,9 @@ func (rogue *Rogue) registerRupture() {
 			}
 
 		},
-	})
+	}
+	rogue.finisher(&config)
+	rogue.Rupture = rogue.RegisterSpell(config)
 }
 
 func (rogue *Rogue) ruptureDamage(target *core.Unit, comboPoints int32, baseDamage float64, damagePerComboPoint float64) float64 {

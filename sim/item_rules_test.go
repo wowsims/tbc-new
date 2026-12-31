@@ -11,13 +11,20 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
 	"github.com/wowsims/tbc/sim/core/stats"
+	"github.com/wowsims/tbc/sim/paladin"
 )
 
-// A conjured item shares its category's cooldown, and has it as its own where it states none.
+// A conjured item waits for its category's cooldown, and for its own where that is longer.
 func TestConjuredItemCooldowns(t *testing.T) {
-	const flameCap, nightmareSeed, demonicRune, thistleTea = 22788, 22797, 12662, 7676
+	const flameCap = 22788
 	for _, id := range []int32{flameCap, nightmareSeed, demonicRune, thistleTea} {
 		player := warriorPlayer()
+		if id == thistleTea {
+			player = &proto.Player{
+				Class: proto.Class_ClassRogue, Race: proto.Race_RaceOrc,
+				Spec: &proto.Player_Rogue{Rogue: &proto.Rogue{Options: &proto.Rogue_Options{ClassOptions: &proto.RogueOptions{}}}},
+			}
+		}
 		player.Consumables = &proto.ConsumesSpec{ConjuredId: id, ConjuredItems: []int32{id}}
 		_, character := newGearFight(player, nil, nil)
 
@@ -25,8 +32,8 @@ func TestConjuredItemCooldowns(t *testing.T) {
 		if want := item.CategoryCooldownDuration; spell.SharedCD.Duration != want {
 			t.Errorf("%s: the shared cooldown is %s, want %s", item.Name, spell.SharedCD.Duration, want)
 		}
-		if want := max(item.CooldownDuration, item.CategoryCooldownDuration); spell.CD.Duration != want {
-			t.Errorf("%s: the cooldown is %s, want %s", item.Name, spell.CD.Duration, want)
+		if got, want := max(spell.CD.Duration, spell.SharedCD.Duration), max(item.CooldownDuration, item.CategoryCooldownDuration); got != want {
+			t.Errorf("%s: the cooldown is %s, want %s", item.Name, got, want)
 		}
 	}
 }
@@ -78,11 +85,7 @@ func TestAldorRegaliaShortensCooldowns(t *testing.T) {
 
 // Runs the fight on without the player's own swings.
 func passTime(sim *core.Simulation, duration time.Duration) {
-	for end := sim.CurrentTime + duration; sim.CurrentTime < end; {
-		if sim.Step() {
-			return
-		}
-	}
+	core.StepTo(sim, sim.CurrentTime+duration)
 }
 
 func spellWith(character *core.Character, matches func(*core.Spell) bool) *core.Spell {
@@ -276,9 +279,10 @@ func TestRomulosPoisonCanCrit(t *testing.T) {
 	}
 }
 
-// The Lightning Capacitor's bolts make threat, and Prism of Inner Calm takes 150 off for a melee crit.
+// The Lightning Capacitor's bolts make threat, and Prism of Inner Calm takes 150 off for a melee crit and
+// 1,000 for a spell crit.
 func TestTrinketThreat(t *testing.T) {
-	const lightningCapacitor, lightningBolt, prismOfInnerCalm, threatReduction = 28785, 37661, 30621, 38329
+	const lightningCapacitor, lightningBolt, prismOfInnerCalm = 28785, 37661, 30621
 	trinket := proto.ItemSlot_ItemSlotTrinket1
 
 	sim, character := newGearFight(warriorPlayer(), slotItems{trinket: {Id: lightningCapacitor}}, nil)
@@ -292,19 +296,28 @@ func TestTrinketThreat(t *testing.T) {
 		t.Errorf("The Lightning Capacitor: %.0f threat for %.0f damage", metrics.TotalThreat, metrics.TotalDamage)
 	}
 
-	sim, character = newGearFight(warriorPlayer(), slotItems{trinket: {Id: prismOfInnerCalm}, mainHandSlot: {Id: dragonmaw}}, nil)
+	sim, character = newGearFight(paladinPlayer(), slotItems{trinket: {Id: prismOfInnerCalm}, mainHandSlot: {Id: dragonmaw}}, nil)
 	character.AutoAttacks.CancelAutoSwing(sim)
-	for _, outcome := range []core.HitOutcome{core.OutcomeCrit, core.OutcomeHit} {
-		character.OnSpellHitDealt(sim, character.AutoAttacks.MHAuto(), &core.SpellResult{Target: character.CurrentTarget, Outcome: outcome, Damage: 100})
-	}
-	passTime(sim, core.SpellBatchWindow*2)
-	reduction := character.GetSpell(core.ActionID{SpellID: threatReduction})
-	if reduction == nil {
-		t.Fatal("Prism of Inner Calm: no spell takes threat off")
-	}
-	got, want := reduction.SpellMetrics[character.CurrentTarget.UnitIndex].TotalThreat, -150*character.PseudoStats.ThreatMultiplier
-	if math.Abs(got-want) > 0.01 {
-		t.Errorf("Prism of Inner Calm: a melee crit and a hit change the threat by %.1f, want %.1f", got, want)
+	for _, crit := range []struct {
+		spell           *core.Spell
+		threatReduction int32
+		threat          float64
+	}{
+		{character.AutoAttacks.MHAuto(), 38329, 150},
+		{spellWith(character, func(spell *core.Spell) bool { return spell.Matches(paladin.SpellMaskExorcism) }), 38328, 1000},
+	} {
+		for _, outcome := range []core.HitOutcome{core.OutcomeCrit, core.OutcomeHit} {
+			character.OnSpellHitDealt(sim, crit.spell, &core.SpellResult{Target: character.CurrentTarget, Outcome: outcome, Damage: 100})
+		}
+		passTime(sim, core.SpellBatchWindow*2)
+		reduction := character.GetSpell(core.ActionID{SpellID: crit.threatReduction})
+		if reduction == nil {
+			t.Fatalf("Prism of Inner Calm: no spell %d takes threat off", crit.threatReduction)
+		}
+		got, want := reduction.SpellMetrics[character.CurrentTarget.UnitIndex].TotalThreat, -crit.threat*character.PseudoStats.ThreatMultiplier
+		if math.Abs(got-want) > 0.01 {
+			t.Errorf("Prism of Inner Calm: a crit and a hit of %v change the threat by %.1f, want %.1f", crit.spell.ActionID, got, want)
+		}
 	}
 }
 
@@ -404,7 +417,7 @@ func TestEyeOfTheDeadLastsFiveSpells(t *testing.T) {
 // What an engineer's explosives do: a sapper deals its user less than the enemies, bombs fly at the game's speed, and the
 // turret, which the sim does not have, does no harm.
 func TestExplosives(t *testing.T) {
-	const adamantiteGrenade, crystalCharge, flameTurret = 30217, 15239, 30526
+	const goblinSapper, adamantiteGrenade, flameTurret = 10646, 23737, 23841
 	engineer := func(consumes *proto.ConsumesSpec) (*core.Simulation, *core.Character) {
 		player := warriorPlayer()
 		player.Profession1, player.Consumables = proto.Profession_Engineering, consumes
@@ -412,15 +425,14 @@ func TestExplosives(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		id       core.ActionID
-		consumes *proto.ConsumesSpec
+		id       int32
 		min, max float64
 	}{
-		{core.SuperSapperActionID, &proto.ConsumesSpec{SuperSapper: true}, 675, 1125},
-		{core.GoblinSapperActionID, &proto.ConsumesSpec{GoblinSapper: true}, 375, 625},
+		{superSapper, 675, 1125},
+		{goblinSapper, 375, 625},
 	} {
-		sim, character := engineer(tc.consumes)
-		sapper := character.GetSpell(tc.id)
+		sim, character := engineer(&proto.ConsumesSpec{ExtraIds: []int32{tc.id}})
+		sapper := character.GetSpell(core.ActionID{ItemID: tc.id})
 		sapper.BonusCritPercent = -100
 		total, metrics := 0.0, &sapper.SpellMetrics[character.UnitIndex]
 		for range 200 {
@@ -428,21 +440,18 @@ func TestExplosives(t *testing.T) {
 			sapper.ApplyEffects(sim, character.CurrentTarget, sapper)
 			damage := metrics.TotalDamage - before
 			if total += damage; damage > tc.max {
-				t.Fatalf("%s deals %.0f to its user, want %v to %v", tc.id, damage, tc.min, tc.max)
+				t.Fatalf("%d deals %.0f to its user, want %v to %v", tc.id, damage, tc.min, tc.max)
 			}
 		}
 		if mean := total / 200; mean < tc.min || mean > tc.max {
-			t.Errorf("%s deals %.0f to its user on average, want %v to %v", tc.id, mean, tc.min, tc.max)
+			t.Errorf("%d deals %.0f to its user on average, want %v to %v", tc.id, mean, tc.min, tc.max)
 		}
 	}
 
-	for explosive, bomb := range map[int32]struct {
-		id    core.ActionID
-		speed float64
-	}{adamantiteGrenade: {core.AdamantiteGrenadeActionID, 25}, crystalCharge: {core.CrystalChargeActionID, 14}} {
+	for explosive, speed := range map[int32]float64{adamantiteGrenade: 25, crystalCharge: 14} {
 		_, character := engineer(&proto.ConsumesSpec{ExplosiveId: explosive})
-		if got := character.GetSpell(bomb.id).MissileSpeed; got != bomb.speed {
-			t.Errorf("%s flies at %v yards a second, want %v", bomb.id, got, bomb.speed)
+		if got := character.GetSpell(core.ActionID{ItemID: explosive}).MissileSpeed; got != speed {
+			t.Errorf("%d flies at %v yards a second, want %v", explosive, got, speed)
 		}
 	}
 	engineer(&proto.ConsumesSpec{ExplosiveId: flameTurret})
@@ -648,7 +657,7 @@ func TestStoneformIsNoDamageCooldown(t *testing.T) {
 func TestSwapSetEffects(t *testing.T) {
 	trinket, head, shoulder := proto.ItemSlot_ItemSlotTrinket1, proto.ItemSlot_ItemSlotHead, proto.ItemSlot_ItemSlotShoulder
 	const bow = 28772
-	dawnstoneCrab, jomGabbar := core.ActionID{SpellID: 31039, ItemID: 24125}, core.ActionID{SpellID: 29602}
+	dawnstoneCrab, jomGabbar := core.ActionID{SpellID: 31039}, core.ActionID{SpellID: 29602}
 	one := func(slot proto.ItemSlot, id int32) slotItems { return slotItems{slot: {Id: id}} }
 	isUp := func(label string) func(*core.Simulation, *core.Character) bool {
 		return func(_ *core.Simulation, character *core.Character) bool { return character.GetAura(label).IsActive() }
@@ -662,9 +671,8 @@ func TestSwapSetEffects(t *testing.T) {
 		_, base := newGearFight(class(), gear, gear)
 		return func(_ *core.Simulation, character *core.Character) bool { return value(character) > value(base)+1e-9 }
 	}
-	rangedStat := func(stat stats.Stat) func(*core.Character) float64 {
-		return func(character *core.Character) float64 { return character.GetStat(stat) }
-	}
+	shotHit := func(character *core.Character) float64 { return character.AutoAttacks.RangedAuto().BonusHitPercent }
+	shotCrit := func(character *core.Character) float64 { return character.AutoAttacks.RangedAuto().BonusCritPercent }
 	petCrit := func(character *core.Character) float64 { return character.Pets[0].GetStat(stats.PhysicalCritPercent) }
 
 	for _, tc := range []struct {
@@ -686,10 +694,10 @@ func TestSwapSetEffects(t *testing.T) {
 		{"Tome of Fiery Redemption in the swap set", paladinPlayer, one(trinket, 28830), one(trinket, 30447), false, isUp("Tome of Fiery Redemption")},
 		{"Beast-tamer's Shoulders worn", hunterPlayer, one(shoulder, 30892), one(shoulder, 29084), true, above(petCrit, one(shoulder, 29084), hunterPlayer)},
 		{"Beast-tamer's Shoulders in the swap set", hunterPlayer, one(shoulder, 29084), one(shoulder, 30892), false, above(petCrit, one(shoulder, 29084), hunterPlayer)},
-		{"hit scope worn", hunterPlayer, slotItems{rangedSlot: {Id: bow, Enchant: 2523}}, one(rangedSlot, bow), true, above(rangedStat(stats.RangedHitPercent), one(rangedSlot, bow), hunterPlayer)},
-		{"hit scope in the swap set", hunterPlayer, one(rangedSlot, bow), slotItems{rangedSlot: {Id: bow, Enchant: 2523}}, false, above(rangedStat(stats.RangedHitPercent), one(rangedSlot, bow), hunterPlayer)},
-		{"crit scope worn", hunterPlayer, slotItems{rangedSlot: {Id: bow, Enchant: 2724}}, one(rangedSlot, bow), true, above(rangedStat(stats.RangedCritPercent), one(rangedSlot, bow), hunterPlayer)},
-		{"crit scope in the swap set", hunterPlayer, one(rangedSlot, bow), slotItems{rangedSlot: {Id: bow, Enchant: 2724}}, false, above(rangedStat(stats.RangedCritPercent), one(rangedSlot, bow), hunterPlayer)},
+		{"hit scope worn", hunterPlayer, slotItems{rangedSlot: {Id: bow, Enchant: 2523}}, one(rangedSlot, bow), true, above(shotHit, one(rangedSlot, bow), hunterPlayer)},
+		{"hit scope in the swap set", hunterPlayer, one(rangedSlot, bow), slotItems{rangedSlot: {Id: bow, Enchant: 2523}}, false, above(shotHit, one(rangedSlot, bow), hunterPlayer)},
+		{"crit scope worn", hunterPlayer, slotItems{rangedSlot: {Id: bow, Enchant: 2724}}, one(rangedSlot, bow), true, above(shotCrit, one(rangedSlot, bow), hunterPlayer)},
+		{"crit scope in the swap set", hunterPlayer, one(rangedSlot, bow), slotItems{rangedSlot: {Id: bow, Enchant: 2724}}, false, above(shotCrit, one(rangedSlot, bow), hunterPlayer)},
 		{"run speed of a worn meta gem with a helm in the swap set", warriorPlayer, slotItems{head: {Id: 29021, Gems: []int32{25894}}}, one(head, 29021), true,
 			func(_ *core.Simulation, character *core.Character) bool {
 				return character.PseudoStats.MovementSpeedMultiplier > 1

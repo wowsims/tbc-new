@@ -47,6 +47,19 @@ func TestOverloadLeavesElementalMastery(t *testing.T) {
 	}
 }
 
+// The orc's Command names hunter and warlock pets.
+func TestCommandLeavesTheElementalsAlone(t *testing.T) {
+	_, shaman := newElemental("")
+	for _, pet := range shaman.Pets {
+		if pet.HasAura("Command") {
+			t.Errorf("Command is on %s", pet.Name)
+		}
+	}
+	if len(shaman.Pets) == 0 {
+		t.Error("the shaman has no elementals")
+	}
+}
+
 func TestLightningBoltCastTimePerRank(t *testing.T) {
 	_, shaman := newElemental("")
 	for spellID, want := range map[int32]float64{403: 1.5, 529: 2, 548: 2.5, 25449: 2.5} {

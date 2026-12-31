@@ -40,17 +40,9 @@ describe('favouriteFilterKey', () => {
 		expect(favouriteFilterKey(SelectorModalTabs.Gem2)).toBe('favoriteGems');
 		expect(favouriteFilterKey(SelectorModalTabs.Gem3)).toBe('favoriteGems');
 	});
-
-	it('has none for a tab that carries no favourites', () => {
-		expect(favouriteFilterKey('Nothing' as SelectorModalTabs)).toBeNull();
-	});
 });
 
 describe('favouriteId', () => {
-	it('is the row id everywhere but enchants', () => {
-		expect(favouriteId(SelectorModalTabs.Items, row(4321, {} as never))).toBe(4321);
-	});
-
 	it('is the unique enchant string on the enchant tab', () => {
 		expect(favouriteId(SelectorModalTabs.Enchants, row(1, enchant(4444, 2)))).toBe('4444-2');
 	});

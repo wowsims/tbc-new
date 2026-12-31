@@ -1,11 +1,11 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { ConsumesSpec, Profession, Race, Spec, Stat } from '@generated/proto/common';
 import {
 	FeralCatDruid_Options as FeralDruidOptions,
 	FeralCatDruid_Rotation as FeralCatDruidRotation,
 	FeralCatDruid_Rotation_FinishingMove as FinishingMove,
 } from '@generated/proto/druid';
-import { SavedTalents } from '@generated/proto/ui';
 import { Phase } from '@sim/constants/other';
 import { Stats } from '@sim/proto/stats';
 
@@ -29,19 +29,9 @@ import PreRaidGear from './gear_sets/pre_raid.gear.json';
 
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/tbc/talent-calc and copy the numbers in the url.
-export const StandardTalents = {
-	name: 'Standard',
-	data: SavedTalents.create({
-		talentsString: '-503032132322105301251-05503301',
-	}),
-};
+export const StandardTalents = PresetUtils.makePresetTalents('Standard', '-503032132322105301251-05503301');
 
-export const MonocatTalents = {
-	name: 'Monocat',
-	data: SavedTalents.create({
-		talentsString: '-553002132322105301051-05503301',
-	}),
-};
+export const MonocatTalents = PresetUtils.makePresetTalents('Monocat', '-553002132322105301051-05503301');
 
 // Phase 1
 export const PRE_RAID_GEARSET = PresetUtils.makePresetGear('Pre-Raid', PreRaidGear, { phase: Phase.Phase1 });
@@ -72,16 +62,13 @@ export const P5_GEARSET = PresetUtils.makePresetGear('BiS', P5Gear, { phase: Pha
 export const DefaultOptions = FeralDruidOptions.create({});
 
 export const DefaultConsumables = ConsumesSpec.create({
-	potId: 22838, // Haste Potion
-	battleElixirId: 22831, // Elixir of Major Agility
-	guardianElixirId: 32067, // Elixir of Draenic Wisdom
-	foodId: 27664, // Grilled Mudfish (+20 Agility)
-	mhImbueId: 34340, // Adamantite Weightstone
-	conjuredId: 12662, // Demonic Rune
-	superSapper: true,
-	goblinSapper: true,
-	scrollAgi: true,
-	scrollStr: true,
+	offensivePotId: Consumables.HastePotion.id,
+	battleElixirId: Consumables.ElixirOfMajorAgility.id,
+	guardianElixirId: Consumables.ElixirOfDraenicWisdom.id,
+	foodId: Consumables.GrilledMudfish.id,
+	mhImbueId: Consumables.AdamantiteWeightstone.id,
+	conjuredId: Consumables.DemonicRune.id,
+	extraIds: [Consumables.ScrollOfAgilityV.id, Consumables.ScrollOfStrengthV.id, Consumables.SuperSapperCharge.id, Consumables.GoblinSapperCharge.id],
 });
 
 export const OtherDefaults = {

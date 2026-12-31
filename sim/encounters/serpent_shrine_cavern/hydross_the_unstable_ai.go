@@ -136,7 +136,7 @@ func (ai *HydrossAI) registerMarks() {
 			FloatValue: 0,
 		})
 		return unit.GetOrRegisterAura(core.Aura{
-			Label:     label,
+			Label:     label + ai.BossUnit.Label,
 			ActionID:  core.ActionID{SpellID: spellID},
 			Duration:  time.Second * 30,
 			MaxStacks: int32(len(hydrossMarkDamageBonuses)),
@@ -161,7 +161,7 @@ func (ai *HydrossAI) registerMarks() {
 
 	// Frost mark spell — cast every 15s while in Frost phase.
 	ai.frostMarkSpell = ai.BossUnit.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: hydrossFrostMarkSpellID},
+		SpellID:     hydrossFrostMarkSpellID,
 		SpellSchool: core.SpellSchoolFrost,
 		ProcMask:    core.ProcMaskEmpty,
 		Flags:       core.SpellFlagAPL,
@@ -180,7 +180,7 @@ func (ai *HydrossAI) registerMarks() {
 
 	// Nature mark spell — cast every 15s while in Nature phase.
 	ai.natureMarkSpell = ai.BossUnit.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: hydrossNatureMarkSpellID},
+		SpellID:     hydrossNatureMarkSpellID,
 		SpellSchool: core.SpellSchoolNature,
 		ProcMask:    core.ProcMaskEmpty,
 		Flags:       core.SpellFlagAPL,

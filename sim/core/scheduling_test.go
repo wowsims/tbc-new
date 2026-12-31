@@ -60,10 +60,11 @@ func (st *schedTest) startEntries(actions ...*APLAction) {
 	st.fw.AutoAttacks.CancelAutoSwing(st.sim)
 }
 
-// Runs every pending action and task up to and including until, then moves the clock to until.
+// Runs every pending action, task and aura expiry up to and including until, then moves the clock to until.
 func (st *schedTest) runUntil(until time.Duration) {
 	sim := st.sim
-	for (sim.pendingActions[len(sim.pendingActions)-1].NextActionAt <= until || sim.minTaskTime <= until) && !sim.Step() {
+	for (sim.pendingActions[len(sim.pendingActions)-1].NextActionAt <= until || sim.minTaskTime <= until ||
+		sim.minTrackerTime > sim.CurrentTime && sim.minTrackerTime <= until) && !sim.Step() {
 	}
 	sim.advance(until)
 }
@@ -75,8 +76,8 @@ func seconds(values ...float64) []time.Duration {
 // A spell that records when it lands.
 func recordedSpellConfig(id int32, landedAt *[]time.Duration) SpellConfig {
 	return SpellConfig{
-		ActionID: ActionID{SpellID: id},
-		Flags:    SpellFlagAPL,
+		SpellID: id,
+		Flags:   SpellFlagAPL,
 		ApplyEffects: func(sim *Simulation, _ *Unit, _ *Spell) {
 			*landedAt = append(*landedAt, sim.CurrentTime)
 		},
@@ -286,14 +287,15 @@ func (action *gatedAction) IsReady(sim *Simulation) bool {
 // A 2 s cast on the 1.5 s GCD that puts up a one-minute aura of another id as it lands, an instant on the
 // GCD, a one-minute major cooldown off the GCD ready from 1.5 s, a 2 s cast with its own 5 s dot, a 2 s
 // cast that stacks its own 10 s buff of up to 3 stacks on the caster, a 2 s cast with an 8 s cooldown, a 1 s
-// cast on the GCD and an instant off the GCD with a one-minute cooldown. The slow cast, the instant, the
-// major cooldown and the spell off the GCD note their names in order as they land.
+// cast on the GCD, an instant off the GCD with a one-minute cooldown and an instant on the GCD with a 4 s
+// cooldown. The slow cast, the first instant, the major cooldown and the spell off the GCD note their names in
+// order as they land.
 type hardcastTest struct {
 	*schedTest
-	slow, nuke, cooldown, dotCast, buffCast, blast, short, offGCD *Spell
-	slowAura, buff                                                *Aura
-	slowAt, nukeAt, cooldownAt, blastAt, shortAt, offGCDAt        []time.Duration
-	order                                                         []string
+	slow, nuke, cooldown, dotCast, buffCast, blast, short, offGCD, shock *Spell
+	slowAura, buff                                                       *Aura
+	slowAt, nukeAt, cooldownAt, blastAt, shortAt, offGCDAt, shockAt      []time.Duration
+	order                                                                []string
 }
 
 func newHardcastTest() *hardcastTest {
@@ -348,10 +350,15 @@ func newHardcastTestFrom(request *proto.RaidSimRequest) *hardcastTest {
 		blast.Cast.CD = Cooldown{Timer: char.NewTimer(), Duration: 8 * time.Second}
 		ht.blast = char.RegisterSpell(blast)
 
-		ht.short = char.RegisterSpell(hardcastConfig(910427, time.Second, &ht.shortAt))
+		short := hardcastConfig(910427, time.Second, &ht.shortAt)
+		short.Cast.IgnoreHaste = false
+		ht.short = char.RegisterSpell(short)
 		offGCD := recordedSpellConfig(910428, &ht.offGCDAt)
 		offGCD.Cast = CastConfig{CD: Cooldown{Timer: char.NewTimer(), Duration: time.Minute}}
 		ht.offGCD = char.RegisterSpell(ordered("off the GCD", offGCD))
+		shock := instantConfig(910429, &ht.shockAt)
+		shock.Cast.CD = Cooldown{Timer: char.NewTimer(), Duration: 4 * time.Second}
+		ht.shock = char.RegisterSpell(shock)
 	})
 	ht.fw.majorCooldownManager.finalize()
 	ht.fw.majorCooldownManager.reset(ht.sim)
@@ -368,9 +375,39 @@ func aplCast(spell *Spell) *proto.APLAction {
 	return &proto.APLAction{Action: &proto.APLAction_CastSpell{CastSpell: &proto.APLActionCastSpell{SpellId: spell.ActionID.ToProto()}}}
 }
 
+// The action, only at 0.
+func atPull(impl APLActionImpl) APLActionImpl {
+	return &gatedAction{APLActionImpl: impl, ready: func(sim *Simulation) bool { return sim.CurrentTime == 0 }}
+}
+
 // The spell's cast action, only as the rotation's first action at 0.
-func (ht *hardcastTest) castAtPull(spell *Spell) APLActionImpl {
-	return &gatedAction{APLActionImpl: ht.castOf(spell), ready: func(sim *Simulation) bool { return sim.CurrentTime == 0 }}
+func (ht *hardcastTest) castAtPull(spell *Spell) APLActionImpl { return atPull(ht.castOf(spell)) }
+
+// A reference to a group of the actions.
+func (ht *hardcastTest) groupReferenceOf(actions ...*APLAction) *APLAction {
+	reference := ht.rot.newActionGroupReference(&proto.APLActionGroupReference{GroupName: "g"}).(*APLActionGroupReference)
+	reference.group = &APLGroup{name: "g", referencedBy: reference, actions: actions}
+	return newAPLActionEntry(nil, reference)
+}
+
+// A Schedule of the action, due at 0.
+func scheduleOf(action *APLAction) *APLAction {
+	return newAPLActionEntry(nil, &APLActionSchedule{innerAction: action, timings: []time.Duration{0}})
+}
+func (ht *hardcastTest) sequenceOf(actions ...*APLAction) *APLAction {
+	return newAPLActionEntry(nil, &APLActionSequence{unit: &ht.fw.Unit, subactions: actions})
+}
+func (ht *hardcastTest) strictSequenceOf(actions ...*APLAction) *APLAction {
+	return newAPLActionEntry(nil, &APLActionStrictSequence{unit: &ht.fw.Unit, subactions: actions})
+}
+
+// True from the time on.
+func fromTime(at string) *proto.APLValue {
+	return &proto.APLValue{Value: &proto.APLValue_Cmp{Cmp: &proto.APLValueCompare{
+		Op:  proto.APLValueCompare_OpGe,
+		Lhs: &proto.APLValue{Value: &proto.APLValue_CurrentTime{CurrentTime: &proto.APLValueCurrentTime{}}},
+		Rhs: constValue(at),
+	}}}
 }
 
 func TestRotationPicksAtCastEndBeforeLanding(t *testing.T) {
@@ -500,6 +537,27 @@ func TestRotationPicksAtCastEndBeforeLanding(t *testing.T) {
 		}
 		if !slices.Equal(ht.nukeAt, []time.Duration{1500 * time.Millisecond}) {
 			t.Fatalf("the next cast should go at the GCD's end, 1.5 s, went at %v", ht.nukeAt)
+		}
+	})
+
+	t.Run("a scheduled major cooldown goes at the cast end, ahead of the pick or in its place", func(t *testing.T) {
+		ht := newHardcastTest()
+		ht.start(scheduleOf(newAPLActionEntry(nil, ht.castOf(ht.cooldown))).impl, ht.castAtPull(ht.slow), ht.castOf(ht.nuke))
+
+		ht.runUntil(castEnd)
+		if !slices.Equal(ht.cooldownAt, []time.Duration{castEnd}) || !slices.Equal(ht.nukeAt, []time.Duration{castEnd}) ||
+			!slices.Equal(ht.order, []string{"slow", "cooldown", "nuke"}) {
+			t.Fatalf("the scheduled cooldown, ready from 1.5 s, should go at the 2 s cast end ahead of the instant picked there, the cooldown at %v, instant at %v, in the order %v", ht.cooldownAt, ht.nukeAt, ht.order)
+		}
+
+		ht = newHardcastTest()
+		ht.shock.Flags |= SpellFlagMCD
+		ht.shock.CD.Set(1500 * time.Millisecond)
+		ht.start(scheduleOf(newAPLActionEntry(nil, ht.castOf(ht.shock))).impl, ht.castAtPull(ht.slow), ht.castOf(ht.nuke))
+
+		ht.runUntil(castEnd + GCDDefault + 1)
+		if !slices.Equal(ht.shockAt, []time.Duration{castEnd}) || !slices.Equal(ht.nukeAt, []time.Duration{castEnd + GCDDefault}) {
+			t.Fatalf("the scheduled cooldown on the GCD should go at the 2 s cast end in place of the picked instant, which goes when its GCD ends at 3.5 s, the cooldown at %v, instant at %v", ht.shockAt, ht.nukeAt)
 		}
 	})
 }
@@ -665,7 +723,7 @@ func TestStrictMultidotStepWaitsForTheCastEndPass(t *testing.T) {
 		nuke = char.RegisterSpell(instantConfig(910441, &[]time.Duration{}))
 	})
 	multidot := st.rot.newActionStrictMultidot(&proto.APLActionStrictMultidot{SpellId: dotCast.ActionID.ToProto(), MaxDots: 2})
-	st.start(multidot, st.castOf(nuke))
+	st.startEntries(newAPLActionEntry(nil, multidot), newAPLActionEntry(nil, st.castOf(nuke)))
 	st.runUntil(2*castEnd + time.Millisecond)
 
 	if !slices.Equal(dotAt, []time.Duration{castEnd, 2 * castEnd}) || !slices.Equal(dotTargets, []int32{0, 1}) {
@@ -699,6 +757,25 @@ func TestRotationReadsOwnCastAsLanded(t *testing.T) {
 		}
 		if got, _ := remaining.firstAt(castEnd); got != 5*time.Second {
 			t.Fatalf("at the pick the dot should read its full 5 s, got %v", got)
+		}
+	})
+
+	t.Run("its own dot reads up on any target and on all of them", func(t *testing.T) {
+		ht := newHardcastTest()
+		onAny := &readProbe[bool]{}
+		onAll := &readProbe[bool]{}
+		anyValue := ht.rot.newValueAuraIsActiveOnAnyTarget(&proto.APLValueAuraIsActiveOnAnyTarget{AuraId: ht.dotCast.ActionID.ToProto()}, nil)
+		allValue := ht.rot.newValueAuraIsActiveOnAllTargets(&proto.APLValueAuraIsActiveOnAllTargets{AuraId: ht.dotCast.ActionID.ToProto()}, nil)
+		onAny.read = anyValue.GetBool
+		onAll.read = allValue.GetBool
+		ht.start(ht.castAtPull(ht.dotCast), onAny, onAll)
+		ht.runUntil(castEnd)
+
+		if got, ok := onAny.firstAt(castEnd); !ok || !got {
+			t.Fatalf("at the pick the dot should read as up on any target")
+		}
+		if got, _ := onAll.firstAt(castEnd); !got {
+			t.Fatalf("at the pick the dot should read as up on all targets, the one target being the cast's")
 		}
 	})
 
@@ -780,6 +857,7 @@ func TestRotationReadsManaAfterTheRunningCast(t *testing.T) {
 		nukeConfig.ManaCost = ManaCostOptions{FlatCost: 100}
 		nuke = char.RegisterSpell(nukeConfig)
 	})
+	st.pinManaTicks() // No tick before 1.9 s.
 	st.start()
 	st.fw.currentMana = 150
 	slow.Cast(st.sim, st.fw.CurrentTarget)
@@ -937,16 +1015,441 @@ func TestQueuedSpellDuringAWaitKeepsItsWake(t *testing.T) {
 	}
 }
 
+// A Strict Sequence goes on from a step that casts nothing itself while the GCD of the instant before it runs. Each step
+// runs without a look until the GCD ends and with one at 1.2 s, in the GCD's last 400 ms, when a cast is queued.
+func TestStrictSequenceGoesOnUnderTheGcd(t *testing.T) {
+	entry := func(impl APLActionImpl) *APLAction { return newAPLActionEntry(nil, impl) }
+	walk := func(ht *hardcastTest) *APLAction {
+		return entry(ht.rot.newActionMoveDuration(&proto.APLActionMoveDuration{Duration: constValue("500ms")}))
+	}
+	afterGCD, afterTwoGCDs := GCDDefault+time.Second, 2*GCDDefault+time.Second
+
+	for _, step := range []struct {
+		name  string
+		lands time.Duration // When the 1 s cast after the step lands.
+		of    func(ht *hardcastTest) *APLAction
+	}{
+		{"Move", afterGCD, func(ht *hardcastTest) *APLAction {
+			return entry(ht.rot.newActionMove(&proto.APLActionMove{RangeFromTarget: constValue("2")}))
+		}},
+		{"Move Duration", afterGCD, walk},
+		{"Wait Until", afterGCD, func(ht *hardcastTest) *APLAction {
+			return entry(ht.rot.newActionWaitUntil(&proto.APLActionWaitUntil{Condition: fromTime("0.5s")}))
+		}},
+		{"Change Target", afterGCD, func(ht *hardcastTest) *APLAction {
+			return ht.rot.newAPLAction(&proto.APLAction{Action: &proto.APLAction_ChangeTarget{ChangeTarget: &proto.APLActionChangeTarget{
+				NewTarget: &proto.UnitReference{Type: proto.UnitReference_Target, Index: 0},
+			}}})
+		}},
+		{"Cancel Aura", afterGCD, func(ht *hardcastTest) *APLAction { return entry(&APLActionCancelAura{aura: ht.buff}) }},
+		{"Activate Aura", afterGCD, func(ht *hardcastTest) *APLAction { return entry(&APLActionActivateAura{aura: ht.slowAura}) }},
+		{"Wait", afterGCD, func(ht *hardcastTest) *APLAction {
+			return entry(ht.rot.newActionWait(&proto.APLActionWait{Duration: constValue("0.5s")}))
+		}},
+		{"Activate Aura With Stacks", afterGCD, func(ht *hardcastTest) *APLAction {
+			return entry(&APLActionActivateAuraWithStacks{aura: ht.buff, numStacks: 2})
+		}},
+		{"Trigger ICD", afterGCD, func(ht *hardcastTest) *APLAction {
+			ht.buff.Icd = &Cooldown{Timer: ht.fw.NewTimer(), Duration: time.Second}
+			return entry(&APLActionTriggerICD{aura: ht.buff})
+		}},
+		{"Schedule of a walk", afterGCD, func(ht *hardcastTest) *APLAction { return scheduleOf(walk(ht)) }},
+		{"group whose second action, a walk, is ready", afterGCD, func(ht *hardcastTest) *APLAction {
+			return ht.groupReferenceOf(entry(ht.castOf(ht.shock)), walk(ht))
+		}},
+		{"Sequence of a spell off the GCD", afterGCD, func(ht *hardcastTest) *APLAction { return ht.sequenceOf(entry(ht.castOf(ht.offGCD))) }},
+		{"Strict Sequence of an instant", afterTwoGCDs, func(ht *hardcastTest) *APLAction { return ht.strictSequenceOf(entry(ht.castOf(ht.shock))) }},
+		{"Strict Multidot of a 2 s cast", GCDDefault + 3*time.Second, func(ht *hardcastTest) *APLAction {
+			return entry(ht.rot.newActionStrictMultidot(&proto.APLActionStrictMultidot{SpellId: ht.dotCast.ActionID.ToProto(), MaxDots: 1}))
+		}},
+	} {
+		t.Run(step.name, func(t *testing.T) {
+			for _, look := range []bool{false, true} {
+				ht := newHardcastTest()
+				action := step.of(ht)
+				var ranAt []time.Duration
+				ht.sim.aplActionExecuted = func(sim *Simulation, executed *APLAction) {
+					if executed == action {
+						ranAt = append(ranAt, sim.CurrentTime)
+					}
+				}
+				ht.start(atPull(ht.strictSequenceOf(entry(ht.castOf(ht.nuke)), action, entry(ht.castOf(ht.short))).impl))
+				action.impl.Reset(ht.sim)
+				ht.buff.Activate(ht.sim)
+
+				if look {
+					ht.runUntil(1200 * time.Millisecond)
+					ht.fw.ReactToEvent(ht.sim, false, false)
+				}
+				ht.runUntil(step.lands + 1)
+				if len(ranAt) != 1 || len(ht.shortAt) != 1 {
+					t.Errorf("with a look at 1.2 s (%t) the step should run once and the 1 s cast after it land at %v, the step ran at %v, the cast landed at %v", look, step.lands, ranAt, ht.shortAt)
+				}
+				if len(ht.rot.controllingActions) != 0 {
+					t.Errorf("with a look at 1.2 s (%t) the Strict Sequence should hand the rotation back once its last step went off", look)
+				}
+			}
+		})
+	}
+}
+
+// A Strict Sequence moves past a step on the cast that step queued, no other.
+func TestStrictSequenceWaitsForItsOwnQueuedCast(t *testing.T) {
+	entry := func(impl APLActionImpl) *APLAction { return newAPLActionEntry(nil, impl) }
+	lookAt := func(ht *hardcastTest, at time.Duration) {
+		ht.runUntil(at)
+		ht.fw.ReactToEvent(ht.sim, false, false)
+	}
+
+	t.Run("a group step whose cast is queued runs no second action", func(t *testing.T) {
+		for _, secondFrom := range []string{"0s", "0.1s"} {
+			ht := newHardcastTest()
+			ht.shock.CD.Set(200 * time.Millisecond)
+			instant := entry(ht.castOf(ht.shock))
+			second := newAPLActionEntry(ht.rot.newAPLValue(fromTime(secondFrom)), &APLActionActivateAura{aura: ht.slowAura})
+			step := ht.groupReferenceOf(instant, second)
+			if secondFrom != "0s" {
+				step = ht.groupReferenceOf(second, instant)
+			}
+			ht.start(atPull(ht.strictSequenceOf(step, entry(ht.castOf(ht.short))).impl))
+
+			lookAt(ht, 100*time.Millisecond)
+			ht.runUntil(200*time.Millisecond + GCDDefault + time.Second + 2)
+			if ht.slowAura.IsActive() || len(ht.shortAt) != 1 {
+				t.Errorf("the group's instant should go off its cooldown at 0.2 s and the 1 s cast land at 2.7 s, landed at %v, the group's action ready from %s ran: %t", ht.shortAt, secondFrom, ht.slowAura.IsActive())
+			}
+		}
+	})
+
+	t.Run("a spell off the GCD its group has ready once its cast is queued does not move the sequence on", func(t *testing.T) {
+		ht := newHardcastTest()
+		offGCD := newAPLActionEntry(ht.rot.newAPLValue(fromTime("1.3s")), ht.castOf(ht.offGCD))
+		step := ht.groupReferenceOf(offGCD, entry(ht.castOf(ht.shock)))
+		ht.start(atPull(ht.strictSequenceOf(entry(ht.castOf(ht.nuke)), step, entry(ht.castOf(ht.short)), entry(ht.castOf(ht.slow))).impl))
+
+		lookAt(ht, 1200*time.Millisecond)
+		lookAt(ht, 1350*time.Millisecond)
+		ht.runUntil(2*GCDDefault + time.Second + 1)
+		if len(ht.offGCDAt) != 0 || len(ht.shortAt) != 1 {
+			t.Errorf("the group's instant should go when the GCD ends at 1.5 s and the 1 s cast after it land at 4 s, landed at %v, the spell off the GCD at %v", ht.shortAt, ht.offGCDAt)
+		}
+	})
+
+	t.Run("a step after stat buffs that waited still runs", func(t *testing.T) {
+		ht := newHardcastTest()
+		ht.cooldown.CD.Set(200 * time.Millisecond)
+		statBuffs := &APLActionCastAllStatBuffCooldowns{character: &ht.fw.Character, allSubactions: []*APLActionCastSpell{ht.castOf(ht.cooldown).(*APLActionCastSpell)}}
+		ht.start(atPull(ht.strictSequenceOf(entry(statBuffs), entry(&APLActionActivateAura{aura: ht.slowAura}), entry(ht.castOf(ht.offGCD))).impl))
+
+		ht.runUntil(300 * time.Millisecond)
+		if len(ht.cooldownAt) != 1 || !ht.slowAura.IsActive() {
+			t.Errorf("the potion should go off its cooldown at 0.2 s and the aura step run, the potion at %v, the aura active: %t", ht.cooldownAt, ht.slowAura.IsActive())
+		}
+	})
+
+	t.Run("a Multidot that queued its cast holds the sequence until the cast goes off", func(t *testing.T) {
+		ht := newHardcastTest()
+		ht.dotCast.CD = Cooldown{Timer: ht.fw.NewTimer(), Duration: time.Minute}
+		ht.dotCast.CD.Set(200 * time.Millisecond)
+		multidot := entry(ht.rot.newActionMultidot(&proto.APLActionMultidot{SpellId: ht.dotCast.ActionID.ToProto(), MaxDots: 1}))
+		wait := entry(ht.rot.newActionWait(&proto.APLActionWait{Duration: constValue("1s")}))
+		ht.start(atPull(ht.strictSequenceOf(multidot, wait, entry(ht.castOf(ht.short))).impl))
+
+		ht.runUntil(2200*time.Millisecond + 2*time.Second + 2)
+		if !slices.Equal(ht.shortAt, []time.Duration{4200*time.Millisecond + 1}) {
+			t.Errorf("the 2 s dot cast should start at 0.2 s, and after it and the 1 s wait the 1 s cast land at 4.2 s, landed at %v", ht.shortAt)
+		}
+	})
+
+	t.Run("the major cooldown a Sequence step queued moves the sequence on by one step", func(t *testing.T) {
+		ht := newHardcastTest()
+		ht.cooldown.CD.Set(0)
+		ht.start(atPull(ht.strictSequenceOf(entry(ht.castOf(ht.nuke)), ht.sequenceOf(entry(ht.castOf(ht.cooldown))), entry(ht.castOf(ht.short))).impl))
+
+		ht.runUntil(GCDDefault + time.Second + 1)
+		if !slices.Equal(ht.cooldownAt, []time.Duration{GCDDefault + 1}) || len(ht.shortAt) != 1 {
+			t.Errorf("the potion should go when the GCD ends at 1.5 s and the 1 s cast after it land at 2.5 s, the potion at %v, the cast landed at %v", ht.cooldownAt, ht.shortAt)
+		}
+	})
+
+	t.Run("a spell a line above queued at the same look holds the next step back and does not stand for a step", func(t *testing.T) {
+		for _, grouped := range []bool{false, true} {
+			ht := newHardcastTest()
+			first := entry(&APLActionActivateAura{aura: ht.slowAura})
+			if grouped {
+				first = ht.groupReferenceOf(first)
+			}
+			atTheLook := &gatedAction{APLActionImpl: ht.strictSequenceOf(first, entry(ht.castOf(ht.offGCD))).impl, ready: func(sim *Simulation) bool { return sim.CurrentTime == 1200*time.Millisecond }}
+			ht.start(ht.castOf(ht.nuke), atTheLook)
+
+			lookAt(ht, 1200*time.Millisecond)
+			ht.runUntil(GCDDefault + 2)
+			if !ht.slowAura.IsActive() || !slices.Equal(ht.order, []string{"nuke", "nuke", "off the GCD"}) {
+				t.Errorf("the first step (in a group: %t) should run and the spell off the GCD go right after the instant queued for 1.5 s, the aura active: %t, went in the order %v", grouped, ht.slowAura.IsActive(), ht.order)
+			}
+		}
+	})
+
+	t.Run("a step on cooldown ends the sequence and leaves the spell picked at the cast end to its line", func(t *testing.T) {
+		ht := newHardcastTest()
+		ht.offGCD.Flags |= SpellFlagMCD
+		ht.offGCD.CD.Set(time.Minute)
+		ht.start(ht.strictSequenceOf(entry(ht.castOf(ht.cooldown)), entry(ht.castOf(ht.offGCD)), entry(ht.castOf(ht.short))).impl, ht.castAtPull(ht.slow), ht.castOf(ht.nuke))
+
+		ht.runUntil(2*time.Second + GCDDefault + 1)
+		if !slices.Equal(ht.order, []string{"slow", "cooldown", "nuke", "nuke"}) {
+			t.Errorf("the instant picked at 2 s should go then and again at 3.5 s, went in the order %v", ht.order)
+		}
+	})
+
+	t.Run("a Strict Sequence led by one that a major cooldown leads goes at the cast end", func(t *testing.T) {
+		ht := newHardcastTest()
+		ht.start(ht.strictSequenceOf(ht.strictSequenceOf(entry(ht.castOf(ht.cooldown)), entry(ht.castOf(ht.nuke))), entry(ht.castOf(ht.short))).impl, ht.castAtPull(ht.slow), ht.castOf(ht.shock))
+
+		ht.runUntil(2*time.Second + GCDDefault + time.Second + 1)
+		if !slices.Equal(ht.order, []string{"slow", "cooldown", "nuke"}) || len(ht.shortAt) != 1 {
+			t.Errorf("the cooldown and the instant should go at 2 s and the 1 s cast land at 4.5 s, went in the order %v, the cast landed at %v", ht.order, ht.shortAt)
+		}
+	})
+}
+
+// A class's own cast action, such as the warlock's assigned curse.
+type classCastAction struct {
+	defaultAPLActionImpl
+	spell *Spell
+}
+
+func (action *classCastAction) IsReady(sim *Simulation) bool {
+	return action.spell.CanCastOrQueue(sim, action.spell.Unit.CurrentTarget)
+}
+func (action *classCastAction) Execute(sim *Simulation) {
+	action.spell.CastOrQueue(sim, action.spell.Unit.CurrentTarget)
+}
+func (action *classCastAction) GetSpellFromAction(*Simulation) *Spell { return action.spell }
+func (action *classCastAction) String() string                        { return "class cast test action" }
+
+// A step whose spell has 0.2 s left on its cooldown is only queued at 0, with the GCD ready. The sequence stays on it
+// until the cast goes off, so the 1 s cast after it is not skipped.
+func TestStrictSequenceKeepsAStepThatOnlyQueuedItsCast(t *testing.T) {
+	for _, step := range []struct {
+		name  string
+		lands time.Duration // When the 1 s cast after the step lands.
+		of    func(ht *hardcastTest) (APLActionImpl, *Spell)
+	}{
+		{"Cast Spell", 200*time.Millisecond + GCDDefault + time.Second, func(ht *hardcastTest) (APLActionImpl, *Spell) {
+			return ht.castOf(ht.shock), ht.shock
+		}},
+		{"Cast Friendly Spell", 200*time.Millisecond + 3*time.Second, func(ht *hardcastTest) (APLActionImpl, *Spell) {
+			ht.buffCast.CD = Cooldown{Timer: ht.fw.NewTimer(), Duration: time.Minute}
+			return ht.rot.newActionCastFriendlySpell(&proto.APLActionCastFriendlySpell{SpellId: ht.buffCast.ActionID.ToProto(), Target: &proto.UnitReference{Type: proto.UnitReference_Self}}), ht.buffCast
+		}},
+		{"a class's own cast", 200*time.Millisecond + GCDDefault + time.Second, func(ht *hardcastTest) (APLActionImpl, *Spell) {
+			return &classCastAction{spell: ht.shock}, ht.shock
+		}},
+	} {
+		t.Run(step.name, func(t *testing.T) {
+			ht := newHardcastTest()
+			impl, spell := step.of(ht)
+			spell.CD.Set(200 * time.Millisecond)
+			ht.start(atPull(ht.strictSequenceOf(newAPLActionEntry(nil, impl), newAPLActionEntry(nil, ht.castOf(ht.short))).impl))
+
+			ht.runUntil(step.lands + 2)
+			if len(ht.shortAt) != 1 || ht.shortAt[0] < step.lands {
+				t.Fatalf("the step's cast should go at 0.2 s and the 1 s cast after it land at %v, landed at %v", step.lands, ht.shortAt)
+			}
+		})
+	}
+}
+
+// The buffs of a Cast All Stat Buff Cooldowns step go together, once the last of them can be cast, and the 1 s cast after
+// them follows. Each case runs without a look on the way and with one.
+func TestStrictSequenceCastsItsStatBuffsTogether(t *testing.T) {
+	const second = 200 * time.Millisecond // When the second buff's cooldown ends.
+	for _, tc := range []struct {
+		name          string
+		first, second time.Duration // When the buffs' cooldowns end.
+		shared        bool
+		lead          func(ht *hardcastTest) *Spell
+		lookAt        time.Duration
+		goAt          time.Duration
+	}{
+		{name: "one ready, one soon", second: second, lookAt: second / 2, goAt: second},
+		{name: "both soon", first: second / 2, second: second, lookAt: second * 3 / 4, goAt: second},
+		{name: "one ready, one soon, on a shared cooldown", second: second, shared: true, lookAt: second / 2, goAt: second},
+		{name: "after an instant", lead: func(ht *hardcastTest) *Spell { return ht.nuke }, lookAt: 1200 * time.Millisecond, goAt: GCDDefault},
+		{name: "after a 2 s cast", lead: func(ht *hardcastTest) *Spell { return ht.slow }, lookAt: 1800 * time.Millisecond, goAt: 2 * time.Second},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, look := range []bool{false, true} {
+				ht := newHardcastTest()
+				first, last := ht.cooldown, ht.offGCD
+				last.Flags |= SpellFlagMCD
+				first.CD.Set(tc.first)
+				last.CD.Set(tc.second)
+				if tc.shared {
+					shared := Cooldown{Timer: ht.fw.NewTimer(), Duration: 20 * time.Second}
+					first.SharedCD, last.SharedCD = shared, shared
+				}
+				entry := func(spell *Spell) *APLAction { return newAPLActionEntry(nil, ht.castOf(spell)) }
+				steps := []*APLAction{newAPLActionEntry(nil, &APLActionCastAllStatBuffCooldowns{character: &ht.fw.Character, allSubactions: []*APLActionCastSpell{
+					ht.castOf(first).(*APLActionCastSpell), ht.castOf(last).(*APLActionCastSpell),
+				}}), entry(ht.short)}
+				if tc.lead != nil {
+					steps = append([]*APLAction{entry(tc.lead(ht))}, steps...)
+				}
+				ht.start(atPull(ht.strictSequenceOf(steps...).impl))
+
+				if look {
+					ht.runUntil(tc.lookAt)
+					ht.fw.ReactToEvent(ht.sim, false, false)
+				}
+				ht.runUntil(tc.goAt + time.Second + 1)
+				wantLast := []time.Duration{tc.goAt}
+				if tc.shared {
+					wantLast = nil // The first one's cast starts its cooldown.
+				}
+				if !slices.Equal(ht.cooldownAt, []time.Duration{tc.goAt}) || !slices.Equal(ht.offGCDAt, wantLast) || len(ht.shortAt) != 1 {
+					t.Errorf("with a look at %v (%t) the buffs should go at %v and the 1 s cast land 1 s later, the first at %v, the second at %v, landed at %v",
+						tc.lookAt, look, tc.goAt, ht.cooldownAt, ht.offGCDAt, ht.shortAt)
+				}
+			}
+		})
+	}
+}
+
+// While the stat buffs wait, no spell another line queued goes off: its GCD would hold them back.
+func TestStrictSequenceStatBuffsDropAnotherLinesQueuedSpell(t *testing.T) {
+	t.Run("an instant a lower line queued for the GCD's end", func(t *testing.T) {
+		ht := newHardcastTest()
+		buffs := &APLActionCastAllStatBuffCooldowns{character: &ht.fw.Character, allSubactions: []*APLActionCastSpell{ht.castOf(ht.cooldown).(*APLActionCastSpell)}}
+		ht.cooldown.CD.Set(1700 * time.Millisecond)
+		sequence := &gatedAction{APLActionImpl: ht.strictSequenceOf(newAPLActionEntry(nil, buffs), newAPLActionEntry(nil, ht.castOf(ht.short))).impl, ready: func(sim *Simulation) bool {
+			return sim.CurrentTime >= 1400*time.Millisecond
+		}}
+		ht.start(sequence, ht.castOf(ht.nuke))
+
+		for _, look := range []time.Duration{1200 * time.Millisecond, 1400 * time.Millisecond} {
+			ht.runUntil(look)
+			ht.fw.ReactToEvent(ht.sim, false, false)
+		}
+		ht.runUntil(2700*time.Millisecond + 1)
+		if !slices.Equal(ht.cooldownAt, []time.Duration{1700 * time.Millisecond}) || len(ht.nukeAt) != 1 || len(ht.shortAt) != 1 {
+			t.Fatalf("the buff should go at 1.7 s, without the instant queued for 1.5 s, and the 1 s cast land at 2.7 s, the buff at %v, instants at %v, landed at %v", ht.cooldownAt, ht.nukeAt, ht.shortAt)
+		}
+	})
+
+	t.Run("an instant picked at a cast end, after the major cooldown that leads the sequence", func(t *testing.T) {
+		ht := newHardcastTest()
+		buff := ht.offGCD
+		buff.Flags |= SpellFlagMCD
+		buff.CD.Set(2200 * time.Millisecond)
+		buffs := &APLActionCastAllStatBuffCooldowns{character: &ht.fw.Character, allSubactions: []*APLActionCastSpell{ht.castOf(buff).(*APLActionCastSpell)}}
+		ht.start(ht.strictSequenceOf(newAPLActionEntry(nil, ht.castOf(ht.cooldown)), newAPLActionEntry(nil, buffs), newAPLActionEntry(nil, ht.castOf(ht.short))).impl,
+			ht.castAtPull(ht.slow), ht.castOf(ht.nuke))
+
+		ht.runUntil(3200*time.Millisecond + 1)
+		if !slices.Equal(ht.cooldownAt, []time.Duration{2 * time.Second}) || !slices.Equal(ht.offGCDAt, []time.Duration{2200 * time.Millisecond}) || len(ht.nukeAt) != 0 || len(ht.shortAt) != 1 {
+			t.Fatalf("the major cooldown should go at 2 s, the buff at 2.2 s and the 1 s cast land at 3.2 s, the cooldown at %v, the buff at %v, instants at %v, landed at %v", ht.cooldownAt, ht.offGCDAt, ht.nukeAt, ht.shortAt)
+		}
+	})
+}
+
+// A group step runs one action. Once its cast is queued at a cast end, its stat buffs do not hold the sequence back, and
+// the 1 s cast after the group follows.
+func TestStrictSequenceStatBuffsInAGroupLeaveItsQueuedCast(t *testing.T) {
+	ht := newHardcastTest()
+	buff := ht.cooldown
+	buff.CD.Set(2200 * time.Millisecond)
+	entry := func(spell *Spell) *APLAction { return newAPLActionEntry(nil, ht.castOf(spell)) }
+	buffs := newAPLActionEntry(nil, &APLActionCastAllStatBuffCooldowns{character: &ht.fw.Character, allSubactions: []*APLActionCastSpell{ht.castOf(buff).(*APLActionCastSpell)}})
+	ht.start(atPull(ht.strictSequenceOf(entry(ht.slow), ht.groupReferenceOf(entry(ht.blast), buffs), entry(ht.short)).impl))
+
+	ht.runUntil(5*time.Second + 1)
+	if len(ht.blastAt) != 1 || len(ht.shortAt) != 1 {
+		t.Fatalf("the group's 2 s cast should land at 4 s and the 1 s cast after it at 5 s, landed at %v and %v", ht.blastAt, ht.shortAt)
+	}
+}
+
+// TBC only: CanQueue lets a spell with a cast time through while the unit moves, and the cast then fails. A Strict
+// Sequence neither starts on such a step nor goes past it.
+func TestStrictSequenceCastsNoHardcastOnTheMove(t *testing.T) {
+	walk := func(ht *hardcastTest, duration string) *APLAction {
+		return newAPLActionEntry(nil, ht.rot.newActionMoveDuration(&proto.APLActionMoveDuration{Duration: constValue(duration)}))
+	}
+
+	t.Run("a cast and a walk repeat", func(t *testing.T) {
+		for _, tc := range []struct {
+			walk  string
+			casts int // In 30 s, one per GCD and walk.
+		}{{"0.5s", 15}, {"2s", 9}, {"4s", 6}} {
+			ht := newHardcastTest()
+			ht.start(ht.strictSequenceOf(newAPLActionEntry(nil, ht.castOf(ht.short)), walk(ht, tc.walk)).impl)
+
+			ht.runUntil(30 * time.Second)
+			if len(ht.shortAt) != tc.casts {
+				t.Errorf("with a walk of %s the 1 s cast should land %d times, landed at %v", tc.walk, tc.casts, ht.shortAt)
+			}
+		}
+	})
+
+	t.Run("the instant after a cast that cannot go on the move does not go in its place", func(t *testing.T) {
+		ht := newHardcastTest()
+		entry := func(spell *Spell) *APLAction { return newAPLActionEntry(nil, ht.castOf(spell)) }
+		ht.start(atPull(ht.strictSequenceOf(entry(ht.nuke), walk(ht, "2s"), entry(ht.short), entry(ht.shock)).impl))
+
+		ht.runUntil(10 * time.Second)
+		if len(ht.shockAt) > len(ht.shortAt) {
+			t.Errorf("the second instant went at %v without the 1 s cast ahead of it, landed at %v", ht.shockAt, ht.shortAt)
+		}
+	})
+
+	t.Run("a cast an aura makes instant goes on the move", func(t *testing.T) {
+		ht := newHardcastTest()
+		ht.start(atPull(ht.strictSequenceOf(walk(ht, "6s"), newAPLActionEntry(nil, ht.castOf(ht.short))).impl))
+		ht.short.CastTimeMultiplier = 0 // As Presence of Mind does.
+
+		ht.runUntil(time.Second)
+		if len(ht.shortAt) != 1 {
+			t.Errorf("the cast made instant should go during the 6 s walk, landed at %v", ht.shortAt)
+		}
+	})
+
+	t.Run("a Strict Multidot waits for the unit to stand", func(t *testing.T) {
+		ht := newHardcastTest()
+		multidot := ht.rot.newActionStrictMultidot(&proto.APLActionStrictMultidot{SpellId: ht.dotCast.ActionID.ToProto(), MaxDots: 1})
+		ht.startEntries(newAPLActionEntry(nil, atPull(walk(ht, "2s").impl)), newAPLActionEntry(nil, multidot))
+
+		ht.runUntil(4*time.Second + 2*time.Millisecond)
+		if dot := ht.dotCast.Dot(ht.fw.CurrentTarget); !dot.IsActive() {
+			t.Errorf("the 2 s dot cast should start when the 2 s walk ends and its dot be up at 4 s")
+		}
+	})
+}
+
+// Inside a sequence a major cooldown is queued for the GCD's end, after a step that is a sequence of its own too.
+func TestStrictSequenceQueuesAMajorCooldownAfterANestedSequence(t *testing.T) {
+	for _, nested := range []func(ht *hardcastTest, actions ...*APLAction) *APLAction{(*hardcastTest).sequenceOf, (*hardcastTest).strictSequenceOf} {
+		ht := newHardcastTest()
+		ht.cooldown.CD.Set(0)
+		entry := func(spell *Spell) *APLAction { return newAPLActionEntry(nil, ht.castOf(spell)) }
+		step := nested(ht, entry(ht.offGCD))
+		ht.start(atPull(ht.strictSequenceOf(entry(ht.nuke), step, entry(ht.cooldown)).impl))
+
+		ht.runUntil(1200 * time.Millisecond)
+		ht.fw.ReactToEvent(ht.sim, false, false)
+		ht.runUntil(GCDDefault + 1)
+		if !slices.Equal(ht.cooldownAt, []time.Duration{GCDDefault + 1}) {
+			t.Errorf("after the step %v the potion should go when the instant's GCD ends at 1.5 s, went at %v", step, ht.cooldownAt)
+		}
+	}
+}
+
 // A rotation with a move keeps looking through the GCD once an event wakes it: after an event at 0.5 s under the
 // GCD of the instant cast at the pull (as an Auto Shot, a swing or a proc would), a walk whose condition turns true
 // at 0.9 s starts then rather than at the GCD's end.
 func TestMoveConditionTurningTrueDuringTheGcdStartsTheWalk(t *testing.T) {
 	ht := newHardcastTest()
-	fromNinth := ht.rot.newAPLValue(&proto.APLValue{Value: &proto.APLValue_Cmp{Cmp: &proto.APLValueCompare{
-		Op:  proto.APLValueCompare_OpGe,
-		Lhs: &proto.APLValue{Value: &proto.APLValue_CurrentTime{CurrentTime: &proto.APLValueCurrentTime{}}},
-		Rhs: constValue("0.9s"),
-	}}})
+	fromNinth := ht.rot.newAPLValue(fromTime("0.9s"))
 	ht.startEntries(
 		&APLAction{condition: fromNinth, impl: ht.rot.newActionMove(&proto.APLActionMove{RangeFromTarget: constValue("20")})},
 		&APLAction{impl: ht.castAtPull(ht.nuke)},

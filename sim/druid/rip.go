@@ -14,12 +14,12 @@ func (druid *Druid) registerRipSpell() {
 	}
 
 	druid.Rip = druid.RegisterSpell(Cat, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: ripRank.SpellID},
+		SpellID:        ripRank.SpellID,
 		SpellSchool:    ripRank.SpellSchool,
 		DefenseType:    ripRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
 		ClassSpellMask: DruidSpellRip,
-		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL | core.SpellFlagBleed,
 
 		EnergyCost: core.EnergyCostOptions{
 			Cost: ripRank.Cost,
@@ -56,9 +56,7 @@ func (druid *Druid) registerRipSpell() {
 				dot.SnapshotPhysical(target, tickDamage)
 				druid.UpdateBleedPower(druid.Rip, sim, target, true, true)
 			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
+			OnTick: core.DealSnapshotTick,
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {

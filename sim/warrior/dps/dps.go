@@ -13,13 +13,6 @@ func RegisterDpsWarrior() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewDpsWarrior(character, options)
 		},
-		func(player *proto.Player, spec interface{}) {
-			playerSpec, ok := spec.(*proto.Player_DpsWarrior)
-			if !ok {
-				panic("Invalid spec value for Dps Warrior!")
-			}
-			player.Spec = playerSpec
-		},
 	)
 }
 
@@ -32,42 +25,13 @@ type DpsWarrior struct {
 	MeatCleaverAura *core.Aura
 }
 
-func (war *DpsWarrior) ApplyTalents() {
-	war.Warrior.ApplyTalents()
-}
-
 func NewDpsWarrior(character *core.Character, options *proto.Player) *DpsWarrior {
 	dpsOptions := options.GetDpsWarrior().Options
-	classOptions := dpsOptions.ClassOptions
 
 	war := &DpsWarrior{
-		Warrior: warrior.NewWarrior(character, dpsOptions.ClassOptions, options.TalentsString, warrior.WarriorInputs{
-			DefaultShout:          classOptions.DefaultShout,
-			DefaultStance:         classOptions.DefaultStance,
-			StartingRage:          classOptions.StartingRage,
-			QueueDelay:            classOptions.QueueDelay,
-			StanceSnapshot:        classOptions.StanceSnapshot,
-			HasBsSolarianSapphire: classOptions.HasBsSolarianSapphire,
-			HasBsT2:               classOptions.HasBsT2,
-		}),
+		Warrior: warrior.NewWarrior(character, dpsOptions.ClassOptions, options.TalentsString),
 		Options: dpsOptions,
 	}
 
 	return war
-}
-
-func (war *DpsWarrior) GetWarrior() *warrior.Warrior {
-	return war.Warrior
-}
-
-func (war *DpsWarrior) Initialize() {
-	war.Warrior.Initialize()
-}
-
-func (war *DpsWarrior) Reset(sim *core.Simulation) {
-	war.Warrior.Reset(sim)
-}
-
-func (war *DpsWarrior) OnEncounterStart(sim *core.Simulation) {
-	war.Warrior.OnEncounterStart(sim)
 }

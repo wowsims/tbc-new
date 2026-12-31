@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import {
 	Class,
 	ConsumesSpec,
@@ -21,7 +22,6 @@ import {
 	HunterOptions_PetType as PetType,
 	HunterOptions_QuiverBonus,
 } from '@generated/proto/hunter';
-import { SavedTalents } from '@generated/proto/ui';
 import { Phase } from '@sim/constants/other';
 import { Stats } from '@sim/proto/stats';
 import { defaultExposeWeaknessSettings, defaultRaidBuffMajorDamageCooldowns } from '@sim/proto/utils';
@@ -194,18 +194,8 @@ export const P1_SV_EP_PRESET = PresetUtils.makePresetEpWeights(
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/wotlk/talent-calc and copy the numbers in the url.
 
-export const BMTalents = {
-	name: 'BM',
-	data: SavedTalents.create({
-		talentsString: '522002005150122431051-0505201205',
-	}),
-};
-export const SVTalents = {
-	name: 'SV',
-	data: SavedTalents.create({
-		talentsString: '502-0550201205-333200022003223005103',
-	}),
-};
+export const BMTalents = PresetUtils.makePresetTalents('BM', '522002005150122431051-0505201205');
+export const SVTalents = PresetUtils.makePresetTalents('SV', '502-0550201205-333200022003223005103');
 
 export const DefaultOptions = HunterOptions.create({
 	classOptions: {
@@ -264,19 +254,16 @@ export const DefaultDebuffs = Debuffs.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	battleElixirId: 22831, // Elixir of Major Agility
-	guardianElixirId: 22840, // Elixir of Major Mageblood
-	foodId: 27659, // Warp Burger
-	potId: 22838, // Haste Potion
-	conjuredId: 12662,
-	explosiveId: 30217,
-	petFoodId: 33874, // Kibler's Bits
+	battleElixirId: Consumables.ElixirOfMajorAgility.id,
+	guardianElixirId: Consumables.ElixirOfMajorMageblood.id,
+	foodId: Consumables.WarpBurger.id,
+	offensivePotId: Consumables.HastePotion.id,
+	conjuredId: Consumables.DemonicRune.id,
+	explosiveId: Consumables.AdamantiteGrenade.id,
+	petFoodId: Consumables.KiblersBits.id,
 	petScrollAgi: true,
 	petScrollStr: true,
-	superSapper: true,
-	goblinSapper: true,
-	scrollAgi: true,
-	scrollStr: true,
+	extraIds: [Consumables.ScrollOfAgilityV.id, Consumables.ScrollOfStrengthV.id, Consumables.SuperSapperCharge.id, Consumables.GoblinSapperCharge.id],
 });
 
 export const OtherDefaults = {

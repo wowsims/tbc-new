@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { ReforgeSettings } from '@generated/proto/api';
 import { APLRotation_Type } from '@generated/proto/apl';
 import {
@@ -16,7 +17,6 @@ import {
 	TristateEffect,
 } from '@generated/proto/common';
 import { PaladinAura, RetributionPaladin_Options as RetributionPaladinOptions, RetributionPaladin_Rotation as PaladinRotation } from '@generated/proto/paladin';
-import { SavedTalents } from '@generated/proto/ui';
 import { Phase } from '@sim/constants/other';
 import { Stats } from '@sim/proto/stats';
 import { defaultExposeWeaknessSettings } from '@sim/proto/utils';
@@ -105,41 +105,23 @@ export const P3_EP_PRESET = PresetUtils.makePresetEpWeights(
 	),
 );
 
-export const DefaultTalents = {
-	name: 'Default',
-	data: SavedTalents.create({
-		talentsString: '5-053201-0523005120033125331051',
-	}),
-};
+export const DefaultTalents = PresetUtils.makePresetTalents('Default', '5-053201-0523005120033125331051');
 
-export const NoKingsTalents = {
-	name: 'No Kings',
-	data: SavedTalents.create({
-		talentsString: '5-0532-0523005130033125331051',
-	}),
-};
+export const NoKingsTalents = PresetUtils.makePresetTalents('No Kings', '5-0532-0523005130033125331051');
 
-export const ImpMightTalents = {
-	name: 'Imp Might',
-	data: SavedTalents.create({
-		talentsString: '5-053201-5023005120033125331051',
-	}),
-};
+export const ImpMightTalents = PresetUtils.makePresetTalents('Imp Might', '5-053201-5023005120033125331051');
 
 export const DefaultOptions = RetributionPaladinOptions.create({
 	classOptions: {},
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	potId: 22838,
-	flaskId: 22854,
-	foodId: 27658,
-	conjuredId: 12662,
-	superSapper: true,
-	goblinSapper: true,
-	scrollAgi: true,
-	scrollStr: true,
-	explosiveId: 30217,
+	offensivePotId: Consumables.HastePotion.id,
+	flaskId: Consumables.FlaskOfRelentlessAssault.id,
+	foodId: Consumables.RoastedClefthoof.id,
+	conjuredId: Consumables.DemonicRune.id,
+	extraIds: [Consumables.ScrollOfAgilityV.id, Consumables.ScrollOfStrengthV.id, Consumables.SuperSapperCharge.id, Consumables.GoblinSapperCharge.id],
+	explosiveId: Consumables.AdamantiteGrenade.id,
 });
 
 export const DefaultRaidBuffs = RaidBuffs.create({

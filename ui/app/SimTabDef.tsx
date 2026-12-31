@@ -8,6 +8,5 @@ export interface SimTabDefProps {
 	children: ReactNode;
 }
 
-// A declaration, never rendered: `SimTabs` reads these props off its children and splits them
-// between the tab strip and the panel it portals into the pane container.
+// A declaration, never rendered: `SimTabs` reads these props off its children.
 export const SimTabDef = (_props: SimTabDefProps): null => null;

@@ -1,6 +1,7 @@
 package mage
 
 import (
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -10,7 +11,7 @@ func (mage *Mage) registerArcaneExplosionSpell() {
 	arcaneExplosionCoefficient := 0.21400000155
 
 	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: arcaneExplosionRank.SpellID},
+		SpellID:        arcaneExplosionRank.SpellID,
 		SpellSchool:    arcaneExplosionRank.SpellSchool,
 		DefenseType:    arcaneExplosionRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -30,9 +31,6 @@ func (mage *Mage) registerArcaneExplosionSpell() {
 		BonusCoefficient: arcaneExplosionCoefficient,
 		ThreatMultiplier: 1,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := arcaneExplosionRank.Direct.Damage(sim)
-			spell.CalcAndDealAoeDamage(sim, baseDamage, spell.OutcomeMagicHitAndCrit)
-		},
+		ApplyEffects: shared.DealAreaDamage(arcaneExplosionRank.Direct),
 	})
 }

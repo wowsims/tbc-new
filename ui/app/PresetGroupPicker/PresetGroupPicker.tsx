@@ -1,6 +1,7 @@
 import { Tabs } from '@base-ui/react/tabs';
 import i18n from '@i18n/config';
 import type { Phase } from '@sim/constants/other';
+import { pushTo } from '@sim/utils/collections';
 import { ContentBlock } from '@ui-kit/ContentBlock';
 import { TabNav } from '@ui-kit/TabNav';
 import { useMemo } from 'react';
@@ -25,8 +26,7 @@ const rowsOf = (items: ReadonlyArray<PresetGroupItem>, phase: Phase, groupNames:
 	for (const item of items) {
 		if (item.phase !== undefined && item.phase !== phase) continue;
 		const group = item.group || UNGROUPED;
-		if (!byGroup.has(group)) byGroup.set(group, []);
-		byGroup.get(group)!.push(item);
+		pushTo(byGroup, group, item);
 	}
 
 	// Ungrouped first (e.g. "Pre-Raid"), then the named groups in the order they were declared.
@@ -51,12 +51,15 @@ export const PresetGroupPicker = ({ sections, phases, phase, onSelectPhase }: Pr
 				</Tabs.Root>
 			)}
 			{sections.map(section => (
-				<ContentBlock key={section.title} config={{ header: { title: section.title, tooltip: section.tooltip } }}>
+				<ContentBlock
+					key={section.title}
+					config={{ header: { title: section.title, tooltip: section.tooltip, collapsible: section.collapsible } }}
+					headerChildren={section.headerChildren}>
 					<div className="flex flex-col gap-2" data-testid="preset-group-section-body">
 						{rowsOf(section.items, phase, groupNames).map(([group, items]) => (
 							<div key={group || UNGROUPED} className="contents">
 								{showGroupLabels && group !== UNGROUPED && (
-									<div className="text-xs font-semibold tracking-wide text-foreground uppercase" data-testid="preset-group-label">
+									<div className="text-xs font-semibold tracking-wide text-foreground" data-testid="preset-group-label">
 										{group}
 									</div>
 								)}

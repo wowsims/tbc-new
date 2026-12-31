@@ -1,15 +1,25 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { ConsumesSpec, HealingModel, Profession, Race, Spec, Stat } from '@generated/proto/common';
 import {
 	FeralBearDruid_Options as DruidOptions,
 	FeralBearDruid_Rotation as DruidRotation,
 	FeralBearDruid_Rotation_SwipeUsage as SwipeUsage,
 } from '@generated/proto/druid';
-import { SavedTalents } from '@generated/proto/ui';
 import { Phase } from '@sim/constants/other';
 import { Stats } from '@sim/proto/stats';
 import { OtherDefaults as SimUIOtherDefaults } from '@sim/spec_config';
 
+import {
+	ArchimondeEncounter,
+	GorefiendEncounter,
+	HydrossEncounter,
+	KarazhanEncounter,
+	MagtheridonEncounter,
+	MorogrimEncounter,
+	RaidTargetEncounter,
+	tankEncounterBuild,
+} from '../../tank_encounters';
 import P1Gear from './gear_sets/p1.gear.json';
 import P2BalancedGear from './gear_sets/p2_balanced.gear.json';
 import P2HydrossFrostGear from './gear_sets/p2_hydross_frost.gear.json';
@@ -47,22 +57,13 @@ import DefaultApl from './apls/default.apl.json';
 export const ROTATION_SIMPLE = PresetUtils.makePresetSimpleRotation('Simple', Spec.SpecFeralBearDruid, DefaultSimpleRotation);
 export const ROTATION_DEFAULT = PresetUtils.makePresetAPLRotation('APL', DefaultApl);
 
-import ArchimondeBuild from './builds/archimonde_encounter_only.build.json';
-import DefaultBuild from './builds/default_encounter_only.build.json';
-import GorefiendBuild from './builds/gorefiend_encounter_only.build.json';
-import HydrossBuild from './builds/hydross_encounter_only.build.json';
-import KarazhanBuild from './builds/karazhan_encounter_only.build.json';
-import MagtheridonBuild from './builds/magtheridon_encounter_only.build.json';
-import MorogrimBuild from './builds/morogrim_encounter_only.build.json';
-export const DEFAULT_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Default', Spec.SpecFeralBearDruid, DefaultBuild);
-export const MAGTHERIDON_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Magtheridon', Spec.SpecFeralBearDruid, MagtheridonBuild);
-export const KARAZHAN_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Karazhan (Boss Average)', Spec.SpecFeralBearDruid, KarazhanBuild);
-export const MOROGRIM_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Morogrim', Spec.SpecFeralBearDruid, MorogrimBuild);
-export const HYDROSS_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Hydross', Spec.SpecFeralBearDruid, HydrossBuild);
-export const GOREFIEND_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Teron Gorefiend', Spec.SpecFeralBearDruid, GorefiendBuild);
-export const ARCHIMONDE_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Archimonde', Spec.SpecFeralBearDruid, ArchimondeBuild, {
-	group: 'Encounters',
-});
+export const DEFAULT_PRESET_BUILD = tankEncounterBuild(Spec.SpecFeralBearDruid, RaidTargetEncounter);
+export const MAGTHERIDON_PRESET_BUILD = tankEncounterBuild(Spec.SpecFeralBearDruid, MagtheridonEncounter);
+export const KARAZHAN_PRESET_BUILD = tankEncounterBuild(Spec.SpecFeralBearDruid, KarazhanEncounter);
+export const MOROGRIM_PRESET_BUILD = tankEncounterBuild(Spec.SpecFeralBearDruid, MorogrimEncounter);
+export const HYDROSS_PRESET_BUILD = tankEncounterBuild(Spec.SpecFeralBearDruid, HydrossEncounter);
+export const GOREFIEND_PRESET_BUILD = tankEncounterBuild(Spec.SpecFeralBearDruid, GorefiendEncounter);
+export const ARCHIMONDE_PRESET_BUILD = tankEncounterBuild(Spec.SpecFeralBearDruid, ArchimondeEncounter, { group: 'Encounters' });
 
 // Preset options for EP weights
 export const P1_EP_PRESET = PresetUtils.makePresetEpWeights(
@@ -88,38 +89,29 @@ export const P1_EP_PRESET = PresetUtils.makePresetEpWeights(
 );
 
 // Default talents — Standard feral bear TBC build.
-export const StandardTalents = {
-	name: 'Standard',
-	data: SavedTalents.create({
-		talentsString: '-503032132322105301251-05503301',
-	}),
-};
+export const StandardTalents = PresetUtils.makePresetTalents('Standard', '-503032132322105301251-05503301');
 
 // Alternative talents focused on Demoralizing Roar uptime.
-export const DemoRoarTalents = {
-	name: 'DemoRoar',
-	data: SavedTalents.create({
-		talentsString: '-553032132322105301051-05503001',
-	}),
-};
+export const DemoRoarTalents = PresetUtils.makePresetTalents('DemoRoar', '-553032132322105301051-05503001');
 
 export const DefaultOptions = DruidOptions.create({
 	startingRage: 0,
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	battleElixirId: 22831, // Elixir of Major Agility
-	guardianElixirId: 9088, // Gift of Arthas
-	foodId: 27667, // Spicy Crawdad
-	potId: 22849, // Ironshield Potion
-	conjuredId: 22105, // Healthstone
-	mhImbueId: 34340, // Adamantite Weightstone
-	goblinSapper: true,
-	superSapper: true,
-	scrollAgi: true,
-	scrollStr: true,
-	scrollArm: true,
-	nightmareSeed: true,
+	battleElixirId: Consumables.ElixirOfMajorAgility.id,
+	guardianElixirId: Consumables.GiftOfArthas.id,
+	foodId: Consumables.SpicyCrawdad.id,
+	defensivePotId: Consumables.IronshieldPotion.id,
+	conjuredId: Consumables.MasterHealthstone.id,
+	mhImbueId: Consumables.AdamantiteWeightstone.id,
+	extraIds: [
+		Consumables.ScrollOfAgilityV.id,
+		Consumables.ScrollOfStrengthV.id,
+		Consumables.ScrollOfProtectionV.id,
+		Consumables.SuperSapperCharge.id,
+		Consumables.GoblinSapperCharge.id,
+	],
 });
 
 export const OtherDefaults: Partial<SimUIOtherDefaults> = {

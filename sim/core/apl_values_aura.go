@@ -54,6 +54,35 @@ func (unit *Unit) readLanding(sim *Simulation, aura *Aura, duration func() time.
 	return reading
 }
 
+// What a value that reads one aura holds. The label is its name in String.
+type auraValue struct {
+	DefaultAPLValueImpl
+	unit  *Unit // The rotation's unit.
+	aura  AuraReference
+	label string
+}
+
+func (value *auraValue) String() string {
+	return fmt.Sprintf("%s(%s)", value.label, value.aura.String())
+}
+
+type auraValueConfig interface {
+	GetAuraId() *proto.ActionID
+	GetSourceUnit() *proto.UnitReference
+}
+
+// The value build makes of the aura find gives, nil for a config that names none or an aura the unit lacks.
+func (rot *APLRotation) newAuraValue(label string, find func(UnitReference, *proto.ActionID) AuraReference, config auraValueConfig, build func(auraValue) APLValue) APLValue {
+	if config.GetAuraId() == nil {
+		return nil
+	}
+	aura := find(rot.GetSourceUnit(config.GetSourceUnit()), config.GetAuraId())
+	if aura.Get() == nil {
+		return nil
+	}
+	return build(auraValue{unit: rot.unit, aura: aura, label: label})
+}
+
 func (rot *APLRotation) newValueAuraIsKnown(config *proto.APLValueAuraIsKnown, uuid *proto.UUID) APLValue {
 	aura := rot.GetAPLAura(rot.GetSourceUnit(config.SourceUnit), config.AuraId)
 	return rot.newValueConst(&proto.APLValueConst{
@@ -62,67 +91,123 @@ func (rot *APLRotation) newValueAuraIsKnown(config *proto.APLValueAuraIsKnown, u
 }
 
 type APLValueAuraIsActive struct {
-	DefaultAPLValueImpl
-	unit                *Unit
-	aura                AuraReference
+	APLBoolValue
+	auraValue
 	includeReactionTime bool
 }
 
 func (rot *APLRotation) newValueAuraIsActive(config *proto.APLValueAuraIsActive, _ *proto.UUID) APLValue {
-	if config.AuraId == nil {
-		return nil
-	}
-	aura := rot.GetAPLAura(rot.GetSourceUnit(config.SourceUnit), config.AuraId)
-	if aura.Get() == nil {
-		return nil
-	}
-	return &APLValueAuraIsActive{
-		unit:                rot.unit,
-		aura:                aura,
-		includeReactionTime: config.IncludeReactionTime,
-	}
-}
-func (value *APLValueAuraIsActive) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
+	return rot.newAuraValue("Aura Active", rot.GetAPLAura, config, func(base auraValue) APLValue {
+		return &APLValueAuraIsActive{auraValue: base, includeReactionTime: config.IncludeReactionTime}
+	})
 }
 func (value *APLValueAuraIsActive) GetBool(sim *Simulation) bool {
-	aura := value.aura.Get()
-	if reading := value.unit.readAura(sim, aura); reading.landing {
+	return value.unit.auraReadsActive(sim, value.aura.Get(), value.includeReactionTime)
+}
+
+// The aura as Aura Is Active reads it: as the unit's own cast leaves it, or up for the reaction time when asked.
+func (unit *Unit) auraReadsActive(sim *Simulation, aura *Aura, includeReactionTime bool) bool {
+	reading := unit.readAura(sim, aura)
+	if reading.landing || !includeReactionTime {
 		return reading.active
 	}
-	if value.includeReactionTime {
-		return aura.IsActive() && aura.TimeActive(sim) >= value.unit.ReactionTime
-	}
-	return aura.IsActive()
+	return reading.active && aura.TimeActive(sim) >= unit.ReactionTime
 }
-func (value *APLValueAuraIsActive) String() string {
-	return fmt.Sprintf("Aura Active(%s)", value.aura.String())
+
+// The aura with one id on each target, read on the targets that are up, each copy as Aura Is Active reads it.
+// A target that is up without such an aura counts as one without it active.
+type targetAuras struct {
+	unit                *Unit
+	auraID              ActionID
+	auras               AuraArray
+	includeReactionTime bool
+}
+
+func (rot *APLRotation) newTargetAuras(auraId *proto.ActionID, includeReactionTime bool) *targetAuras {
+	if auraId == nil {
+		return nil
+	}
+	actionID := ProtoToActionID(auraId)
+	auras := make(AuraArray, len(rot.unit.Env.AllUnits))
+	for _, target := range rot.unit.Env.Encounter.AllTargetUnits {
+		auras[target.UnitIndex] = target.GetAuraByID(actionID)
+	}
+	if auras.IsEmpty() {
+		rot.ValidationMessage(proto.LogLevel_Warning, "Could not find an aura for %s on Target(s)", actionID)
+		return nil
+	}
+	return &targetAuras{
+		unit:                rot.unit,
+		auraID:              actionID,
+		auras:               auras,
+		includeReactionTime: includeReactionTime,
+	}
+}
+func (value *targetAuras) isActiveOn(sim *Simulation, target *Unit) bool {
+	aura := value.auras.Get(target)
+	return aura != nil && value.unit.auraReadsActive(sim, aura, value.includeReactionTime)
+}
+
+type APLValueAuraIsActiveOnAllTargets struct {
+	APLBoolValue
+	DefaultAPLValueImpl
+	*targetAuras
+}
+
+func (rot *APLRotation) newValueAuraIsActiveOnAllTargets(config *proto.APLValueAuraIsActiveOnAllTargets, _ *proto.UUID) APLValue {
+	targets := rot.newTargetAuras(config.AuraId, config.IncludeReactionTime)
+	if targets == nil {
+		return nil
+	}
+	return &APLValueAuraIsActiveOnAllTargets{targetAuras: targets}
+}
+func (value *APLValueAuraIsActiveOnAllTargets) GetBool(sim *Simulation) bool {
+	for _, target := range sim.Encounter.ActiveTargetUnits {
+		if !value.isActiveOn(sim, target) {
+			return false
+		}
+	}
+	return true
+}
+func (value *APLValueAuraIsActiveOnAllTargets) String() string {
+	return fmt.Sprintf("Aura Active On All Targets(%s)", value.auraID)
+}
+
+type APLValueAuraIsActiveOnAnyTarget struct {
+	APLBoolValue
+	DefaultAPLValueImpl
+	*targetAuras
+}
+
+func (rot *APLRotation) newValueAuraIsActiveOnAnyTarget(config *proto.APLValueAuraIsActiveOnAnyTarget, _ *proto.UUID) APLValue {
+	targets := rot.newTargetAuras(config.AuraId, config.IncludeReactionTime)
+	if targets == nil {
+		return nil
+	}
+	return &APLValueAuraIsActiveOnAnyTarget{targetAuras: targets}
+}
+func (value *APLValueAuraIsActiveOnAnyTarget) GetBool(sim *Simulation) bool {
+	for _, target := range sim.Encounter.ActiveTargetUnits {
+		if value.isActiveOn(sim, target) {
+			return true
+		}
+	}
+	return false
+}
+func (value *APLValueAuraIsActiveOnAnyTarget) String() string {
+	return fmt.Sprintf("Aura Active On Any Target(%s)", value.auraID)
 }
 
 type APLValueAuraIsInactive struct {
-	DefaultAPLValueImpl
-	unit                *Unit
-	aura                AuraReference
+	APLBoolValue
+	auraValue
 	includeReactionTime bool
 }
 
 func (rot *APLRotation) newValueAuraIsInactive(config *proto.APLValueAuraIsInactive, _ *proto.UUID) APLValue {
-	if config.AuraId == nil {
-		return nil
-	}
-	aura := rot.GetAPLAura(rot.GetSourceUnit(config.SourceUnit), config.AuraId)
-	if aura.Get() == nil {
-		return nil
-	}
-
-	return &APLValueAuraIsInactive{
-		unit:                rot.unit,
-		aura:                aura,
-		includeReactionTime: config.IncludeReactionTime,
-	}
-}
-func (value *APLValueAuraIsInactive) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
+	return rot.newAuraValue("Aura Inactive", rot.GetAPLAura, config, func(base auraValue) APLValue {
+		return &APLValueAuraIsInactive{auraValue: base, includeReactionTime: config.IncludeReactionTime}
+	})
 }
 func (value *APLValueAuraIsInactive) GetBool(sim *Simulation) bool {
 	aura := value.aura.Get()
@@ -134,43 +219,22 @@ func (value *APLValueAuraIsInactive) GetBool(sim *Simulation) bool {
 	}
 	return !aura.IsActive()
 }
-func (value *APLValueAuraIsInactive) String() string {
-	return fmt.Sprintf("Aura Inactive(%s)", value.aura.String())
-}
 
 type APLValueAuraRemainingTime struct {
-	DefaultAPLValueImpl
-	unit *Unit
-	aura AuraReference
+	APLDurationValue
+	auraValue
 }
 
 func (rot *APLRotation) newValueAuraRemainingTime(config *proto.APLValueAuraRemainingTime, _ *proto.UUID) APLValue {
-	if config.AuraId == nil {
-		return nil
-	}
-	aura := rot.GetAPLAura(rot.GetSourceUnit(config.SourceUnit), config.AuraId)
-	if aura.Get() == nil {
-		return nil
-	}
-	return &APLValueAuraRemainingTime{
-		unit: rot.unit,
-		aura: aura,
-	}
-}
-func (value *APLValueAuraRemainingTime) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeDuration
+	return rot.newAuraValue("Aura Remaining Time", rot.GetAPLAura, config, func(base auraValue) APLValue { return &APLValueAuraRemainingTime{auraValue: base} })
 }
 func (value *APLValueAuraRemainingTime) GetDuration(sim *Simulation) time.Duration {
 	return value.unit.readAura(sim, value.aura.Get()).remaining
 }
-func (value *APLValueAuraRemainingTime) String() string {
-	return fmt.Sprintf("Aura Remaining Time(%s)", value.aura.String())
-}
 
 type APLValueAuraNumStacks struct {
-	DefaultAPLValueImpl
-	unit                *Unit
-	aura                AuraReference
+	APLIntValue
+	auraValue
 	includeReactionTime bool
 
 	stackHistories []auraStackHistory // Indexed by UnitIndex, one per unit the aura reference can resolve to.
@@ -197,8 +261,7 @@ func (rot *APLRotation) newValueAuraNumStacks(config *proto.APLValueAuraNumStack
 	}
 
 	value := &APLValueAuraNumStacks{
-		unit:                rot.unit,
-		aura:                aura,
+		unit: rot.unit, aura: aura, label: "Aura Num Stacks",
 		includeReactionTime: config.IncludeReactionTime,
 		stackHistories:      make([]auraStackHistory, len(rot.unit.Env.AllUnits)),
 	}
@@ -225,9 +288,6 @@ func (rot *APLRotation) newValueAuraNumStacks(config *proto.APLValueAuraNumStack
 
 	return value
 }
-func (value *APLValueAuraNumStacks) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeInt
-}
 func (value *APLValueAuraNumStacks) GetInt(sim *Simulation) int32 {
 	aura := value.aura.Get()
 	if aura == nil {
@@ -242,60 +302,29 @@ func (value *APLValueAuraNumStacks) GetInt(sim *Simulation) int32 {
 	}
 	return history.stacks
 }
-func (value *APLValueAuraNumStacks) String() string {
-	return fmt.Sprintf("Aura Num Stacks(%s)", value.aura.String())
-}
 
 type APLValueAuraInternalCooldown struct {
-	DefaultAPLValueImpl
-	aura AuraReference
+	APLDurationValue
+	auraValue
 }
 
 func (rot *APLRotation) newValueAuraInternalCooldown(config *proto.APLValueAuraInternalCooldown, _ *proto.UUID) APLValue {
-	if config.AuraId == nil {
-		return nil
-	}
-	aura := rot.GetAPLICDAura(rot.GetSourceUnit(config.SourceUnit), config.AuraId)
-	if aura.Get() == nil {
-		return nil
-	}
-	return &APLValueAuraInternalCooldown{
-		aura: aura,
-	}
-}
-func (value *APLValueAuraInternalCooldown) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeDuration
+	return rot.newAuraValue("Aura Remaining ICD", rot.GetAPLICDAura, config, func(base auraValue) APLValue { return &APLValueAuraInternalCooldown{auraValue: base} })
 }
 func (value *APLValueAuraInternalCooldown) GetDuration(sim *Simulation) time.Duration {
 	return value.aura.Get().Icd.TimeToReady(sim)
 }
-func (value *APLValueAuraInternalCooldown) String() string {
-	return fmt.Sprintf("Aura Remaining ICD(%s)", value.aura.String())
-}
 
 type APLValueAuraICDIsReady struct {
-	DefaultAPLValueImpl
-	unit                *Unit
-	aura                AuraReference
+	APLBoolValue
+	auraValue
 	includeReactionTime bool
 }
 
 func (rot *APLRotation) newValueAuraICDIsReady(config *proto.APLValueAuraICDIsReady, _ *proto.UUID) APLValue {
-	if config.AuraId == nil {
-		return nil
-	}
-	aura := rot.GetAPLICDAura(rot.GetSourceUnit(config.SourceUnit), config.AuraId)
-	if aura.Get() == nil {
-		return nil
-	}
-	return &APLValueAuraICDIsReady{
-		unit:                rot.unit,
-		aura:                aura,
-		includeReactionTime: config.IncludeReactionTime,
-	}
-}
-func (value *APLValueAuraICDIsReady) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
+	return rot.newAuraValue("Aura ICD Is Ready", rot.GetAPLICDAura, config, func(base auraValue) APLValue {
+		return &APLValueAuraICDIsReady{auraValue: base, includeReactionTime: config.IncludeReactionTime}
+	})
 }
 func (value *APLValueAuraICDIsReady) GetBool(sim *Simulation) bool {
 	aura := value.aura.Get()
@@ -304,17 +333,14 @@ func (value *APLValueAuraICDIsReady) GetBool(sim *Simulation) bool {
 	}
 	return aura.Icd.IsReady(sim)
 }
-func (value *APLValueAuraICDIsReady) String() string {
-	return fmt.Sprintf("Aura ICD Is Ready(%s)", value.aura.String())
-}
 
 type APLValueAuraShouldRefresh struct {
-	DefaultAPLValueImpl
-	aura       AuraReference
+	APLBoolValue
+	auraValue
 	maxOverlap APLValue
 }
 
-func (rot *APLRotation) newValueAuraShouldRefresh(config *proto.APLValueAuraShouldRefresh, uuid *proto.UUID) APLValue {
+func (rot *APLRotation) newValueAuraShouldRefresh(config *proto.APLValueAuraShouldRefresh, _ *proto.UUID) APLValue {
 	if config.AuraId == nil {
 		return nil
 	}
@@ -323,52 +349,28 @@ func (rot *APLRotation) newValueAuraShouldRefresh(config *proto.APLValueAuraShou
 		return nil
 	}
 
-	maxOverlap := rot.coerceTo(rot.newAPLValue(config.MaxOverlap), proto.APLValueType_ValueTypeDuration)
-	if maxOverlap == nil {
-		maxOverlap = rot.newValueConst(&proto.APLValueConst{Val: "0ms"}, uuid)
-	}
+	maxOverlap := rot.newDurationOrZero(config.MaxOverlap)
 
 	return &APLValueAuraShouldRefresh{
-		aura:       aura,
+		unit: rot.unit, aura: aura, label: "Should Refresh Aura",
 		maxOverlap: maxOverlap,
 	}
 }
 func (value *APLValueAuraShouldRefresh) GetInnerValues() []APLValue {
 	return []APLValue{value.maxOverlap}
 }
-func (value *APLValueAuraShouldRefresh) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
-}
 func (value *APLValueAuraShouldRefresh) GetBool(sim *Simulation) bool {
 	return value.aura.Get().ShouldRefreshExclusiveEffects(sim, value.maxOverlap.GetDuration(sim))
 }
-func (value *APLValueAuraShouldRefresh) String() string {
-	return fmt.Sprintf("Should Refresh Aura(%s)", value.aura.String())
-}
 
 type APLValueAuraDuration struct {
-	DefaultAPLValueImpl
-	aura AuraReference
+	APLDurationValue
+	auraValue
 }
 
 func (rot *APLRotation) newValueAuraDuration(config *proto.APLValueAuraDuration, _ *proto.UUID) APLValue {
-	if config.AuraId == nil {
-		return nil
-	}
-	aura := rot.GetAPLAura(rot.GetSourceUnit(config.SourceUnit), config.AuraId)
-	if aura.Get() == nil {
-		return nil
-	}
-	return &APLValueAuraDuration{
-		aura: aura,
-	}
-}
-func (value *APLValueAuraDuration) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeDuration
+	return rot.newAuraValue("Aura Duration", rot.GetAPLAura, config, func(base auraValue) APLValue { return &APLValueAuraDuration{auraValue: base} })
 }
 func (value *APLValueAuraDuration) GetDuration(sim *Simulation) time.Duration {
 	return value.aura.Get().Duration
-}
-func (value *APLValueAuraDuration) String() string {
-	return fmt.Sprintf("Aura Duration(%s)", value.aura.String())
 }

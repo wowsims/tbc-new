@@ -1,5 +1,5 @@
-/** Attributes wowhead's tooltip script reads. icon: false for an element with no href: there is no icon to suppress. */
-export const wowheadAnchorProps = ({ icon = true }: { icon?: boolean } = {}) => ({
-	...(icon ? { 'data-whtticon': 'false' } : {}),
+/** Attributes wowhead's tooltip script reads. */
+export const WOWHEAD_ANCHOR_PROPS = {
+	'data-whtticon': 'false',
 	'data-disable-wowhead-touch-tooltip': 'true',
-});
+};

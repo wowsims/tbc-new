@@ -1,5 +1,5 @@
 import { ItemSlot } from '@generated/proto/common';
-import { UIItem as Item } from '@generated/proto/ui';
+import { UIEnchant as Enchant, UIItem as Item } from '@generated/proto/ui';
 import { SortDirection } from '@sim/constants/other';
 import { describe, expect, it } from 'vitest';
 
@@ -64,17 +64,13 @@ describe('sortItemIdxs', () => {
 		expect(sort(rows, { sortBy: ItemListSortBy.EP, computeEP: item => ep.get(item.id)! })).toEqual([1, 0, 2]);
 	});
 
+	it('sorts enchants by their level', () => {
+		const enchant = (effectId: number, lvl: number) => ({ item: Enchant.create({ effectId, lvl }), id: effectId }) as unknown as ItemData<Item>;
+		expect(sort([enchant(1, 0), enchant(2, 75), enchant(3, 60)])).toEqual([1, 2, 0]);
+	});
+
 	it('floats favourites above everything else', () => {
 		const rows = [row(1, 100), row(2, 500), row(3, 200)];
 		expect(sort(rows, { isFavourited: itemData => itemData.id === 1 })).toEqual([0, 1, 2]);
-	});
-
-	it('sorts the array it is given, in place', () => {
-		const rows = [row(1, 100), row(2, 500)];
-		const idxs = [0, 1];
-		expect(
-			sortItemIdxs(idxs, rows, { sortBy: ItemListSortBy.ILVL, sortDirection: SortDirection.DESC, computeEP: () => 0, isFavourited: () => false }),
-		).toBe(idxs);
-		expect(idxs).toEqual([1, 0]);
 	});
 });

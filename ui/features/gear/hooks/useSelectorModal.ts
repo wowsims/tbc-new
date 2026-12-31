@@ -20,7 +20,7 @@ export interface SelectorModalState {
 	openTab: OpenSelectorModal;
 }
 
-/** Held by whichever tab body renders the modal; the pickers in that tab open it through the context below. */
+/** Held by whichever tab body renders the modal. The pickers in that tab open it through the context below. */
 export const useSelectorModalState = (): SelectorModalState => {
 	const [state, setState] = useState<{ request: SelectorModalRequest | null; open: boolean }>({ request: null, open: false });
 

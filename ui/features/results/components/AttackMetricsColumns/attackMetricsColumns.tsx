@@ -3,7 +3,7 @@ import type { ActionMetrics } from '@sim/proto/sim_result';
 import { formatToCompactNumber, formatToNumber, formatToPercent } from '@sim/utils/format';
 import type { RefObject } from 'react';
 
-import { createMetricsColumnHelper, MetricsActionCell, type MetricsColumnMeta } from '../MetricsTable';
+import { createMetricsColumnHelper, type MetricsColumnMeta, nameColumn } from '../MetricsTable';
 import { MetricsTotalBar } from '../MetricsTotalBar';
 
 const helper = createMetricsColumnHelper<ActionMetrics>();
@@ -38,7 +38,7 @@ export interface TicksColumnConfig {
 	format: (value: number) => string;
 	/** Sorts as 0 whatever the cell shows. */
 	zeroWhen?: (metric: ActionMetrics) => boolean;
-	/** Renders a dash instead of the numbers. Damage dashes a passive action's Avg Cast; dtps does not. */
+	/** Renders a dash instead of the numbers. Damage dashes a passive action's Avg Cast, and dtps does not. */
 	dashWhen?: (metric: ActionMetrics) => boolean;
 	meta?: MetricsColumnMeta;
 }
@@ -50,34 +50,34 @@ export interface RateColumnConfig {
 	tooltipId?: string;
 }
 
+const withTicks = ({ id, header, value, tick, format, zeroWhen, dashWhen, meta }: TicksColumnConfig) =>
+	helper.accessor(row => (zeroWhen?.(row.metric) ? 0 : value(row.metric) || tick(row.metric)), {
+		id,
+		header,
+		meta,
+		cell: info => {
+			const metric = info.row.original.metric;
+			if (dashWhen?.(metric)) return '-';
+			const primary = value(metric);
+			const ticks = tick(metric);
+			return (
+				<>
+					{format(primary || ticks)}
+					{!!primary && !!ticks && <> ({format(ticks)})</>}
+				</>
+			);
+		},
+	});
+
 /**
- * The column shapes the damage, damage-taken and healing tables share.
+ * The columns the damage, damage-taken, healing and threat tables share.
  *
- * Parameterises the **column set, its order and each column's bindings** — the caller writes its own
- * array and hands every builder the metric fields, the header key and the tooltip ids it wants. Fixes
- * only **how one named shape renders**: the Name cell's markup, the primary cell's bar and its two
- * class tokens, the `value (tick)` pair, and the rate column's `text-success` data cells.
- *
- * The three consumers already disagree on order (damage puts Crit % before Miss %, dtps after it) and
- * healing shares four of its twelve columns, so a builder keyed on a table *kind* would have been
- * bypassed. A column shape none of these covers is written inline with `createMetricsColumnHelper` and
- * dropped into the same array — adding an entry, never forking the markup.
+ * The caller writes its own array and hands each builder the tooltip ids it wants. `primary`, `withTicks` and `rate`
+ * fix only how one named shape renders, and take the metric fields and the header too. A column none of these covers is
+ * written inline with `createMetricsColumnHelper` and dropped into the same array.
  */
 export const attackMetricsColumns = {
-	name: () =>
-		helper.accessor(row => row.metric.name, {
-			id: 'name',
-			header: i18n.t('results_tab.details.columns.name'),
-			cell: info => (
-				<MetricsActionCell
-					name={info.row.original.metric.name}
-					actionId={info.row.original.metric.actionId}
-					expandable={info.row.getCanExpand()}
-					expanded={info.row.getIsExpanded()}
-					onToggle={info.row.getToggleExpandedHandler()}
-				/>
-			),
-		}),
+	name: nameColumn<ActionMetrics>,
 
 	primary: ({ id, header, total, value, percentage, max, overlay, tooltipId }: PrimaryMetricColumnConfig) =>
 		helper.accessor(row => total(row.metric), {
@@ -107,23 +107,43 @@ export const attackMetricsColumns = {
 			cell: info => attackFormat.number(info.getValue()),
 		}),
 
-	withTicks: ({ id, header, value, tick, format, zeroWhen, dashWhen, meta }: TicksColumnConfig) =>
-		helper.accessor(row => (zeroWhen?.(row.metric) ? 0 : value(row.metric) || tick(row.metric)), {
-			id,
-			header,
+	withTicks,
+
+	hits: (meta: MetricsColumnMeta) =>
+		withTicks({
+			id: 'hits',
+			header: i18n.t('results_tab.details.columns.hits'),
+			value: metric => metric.landedHits,
+			tick: metric => metric.landedTicks,
+			format: attackFormat.number,
 			meta,
-			cell: info => {
-				const metric = info.row.original.metric;
-				if (dashWhen?.(metric)) return '-';
-				const primary = value(metric);
-				const ticks = tick(metric);
-				return (
-					<>
-						{format(primary || ticks)}
-						{!!primary && !!ticks && <> ({format(ticks)})</>}
-					</>
-				);
-			},
+		}),
+
+	avgHit: (meta?: MetricsColumnMeta) =>
+		withTicks({
+			id: 'avg-hit',
+			header: i18n.t('results_tab.details.columns.avg_hit'),
+			value: metric => metric.avgHit,
+			tick: metric => metric.avgTick,
+			format: attackFormat.compact,
+			meta,
+		}),
+
+	critPercent: () =>
+		withTicks({
+			id: 'crit-percent',
+			header: i18n.t('results_tab.details.columns.crit_percent'),
+			value: metric => metric.critPercent + metric.blockedCritPercent,
+			tick: metric => metric.critTickPercent,
+			format: attackFormat.percent,
+		}),
+
+	missPercent: (meta: MetricsColumnMeta) =>
+		helper.accessor(row => row.metric.totalMissesPercent, {
+			id: 'miss-percent',
+			header: i18n.t('results_tab.details.columns.miss_percent'),
+			meta,
+			cell: info => attackFormat.percent(info.getValue()),
 		}),
 
 	rate: ({ id, header, value, tooltipId }: RateColumnConfig) =>

@@ -10,8 +10,8 @@ var pyroblastRank = spellData.Pyroblast.BySpellID(33938)
 func (mage *Mage) registerPyroblastSpell() {
 	actionID := core.ActionID{SpellID: pyroblastRank.SpellID}
 
-	pyroblastDotCoefficient := 0.05000000075
-	pyroblastTick := pyroblastRank.Periodic.(shared.SpellDataPeriodic)
+	pyroblastDot := pyroblastRank.Periodic.(shared.SpellDataPeriodic).DotConfig(core.Aura{Label: "PyroblastDoT"})
+	pyroblastDot.BonusCoefficient = 0.05000000075
 
 	mage.Pyroblast = mage.RegisterSpell(core.SpellConfig{
 		ActionID:       actionID,
@@ -60,20 +60,7 @@ func (mage *Mage) registerPyroblastSpell() {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 
-		Dot: core.DotConfig{
-			Aura: core.Aura{
-				Label: "PyroblastDoT",
-			},
-			NumberOfTicks:    pyroblastTick.NumberOfTicks,
-			TickLength:       pyroblastTick.TickLength,
-			BonusCoefficient: pyroblastDotCoefficient,
-			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.Snapshot(target, pyroblastTick.Tick)
-			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
-		},
+		Dot: pyroblastDot,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			spell.Dot(target).Apply(sim)

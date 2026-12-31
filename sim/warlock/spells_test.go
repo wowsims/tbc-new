@@ -47,6 +47,28 @@ func TestEmpoweredCorruptionWithoutImprovedCorruption(t *testing.T) {
 	}
 }
 
+// Three points of Demonic Knowledge give the warlock 12% of the demon's Stamina and Intellect as spell damage, in every iteration.
+func TestDemonicKnowledgeInEveryIteration(t *testing.T) {
+	spellDamage := func(talents string) (values []float64) {
+		sim, warlock := newTestWarlock(talents, proto.WarlockOptions_Felguard)
+		for range 3 {
+			sim.PrePull()
+			values = append(values, warlock.GetStat(stats.SpellDamage))
+			for !sim.Step() {
+			}
+			sim.Cleanup()
+			sim.Reset()
+		}
+		return values
+	}
+	without, with := spellDamage(""), spellDamage("-00000000000000000003")
+	for i := range with {
+		if got := with[i] - without[i]; got < 50 || !core.WithinToleranceFloat64(with[0]-without[0], got, 1e-9) {
+			t.Errorf("iteration %d: %.2f spell damage from the talent, want the first one's %.2f", i+1, got, with[0]-without[0])
+		}
+	}
+}
+
 func TestSearingPainAndShadowburnFields(t *testing.T) {
 	// Shadowburn is the 8th Destruction talent.
 	_, warlock := newTestWarlock("--00000001", proto.WarlockOptions_NoSummon)
@@ -116,9 +138,7 @@ func TestDemonicFrenzyStacks(t *testing.T) {
 	pet := warlock.Felguard
 	frenzy := pet.GetAura("Demonic Frenzy")
 	stepTo := func(end time.Duration) {
-		for sim.CurrentTime < end {
-			sim.Step()
-		}
+		core.StepFor(t, sim, end-sim.CurrentTime)
 	}
 
 	sim.PrePull()

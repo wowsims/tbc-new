@@ -1,7 +1,6 @@
 package rogue
 
 import (
-	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -11,31 +10,20 @@ func (rogue *Rogue) registerEviscerate() {
 	flatDamage, flatDamageMax := eviscerateRank.Direct.Range()
 	damageVariance := flatDamageMax - flatDamage
 
-	rogue.Eviscerate = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: eviscerateRank.SpellID},
+	config := core.SpellConfig{
+		SpellID:        eviscerateRank.SpellID,
 		SpellSchool:    eviscerateRank.SpellSchool,
 		DefenseType:    eviscerateRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
 		Flags:          core.SpellFlagMeleeMetrics | SpellFlagFinisher | core.SpellFlagAPL,
-		MetricSplits:   6,
 		ClassSpellMask: RogueSpellEviscerate,
 
-		EnergyCost: core.EnergyCostOptions{
-			Cost:          eviscerateRank.Cost,
-			Refund:        spellData.QuickRecovery.Effect(shared.A_DUMMY, 0).FractionAt(rogue.Talents.QuickRecovery),
-			RefundMetrics: rogue.EnergyRefundMetrics,
-		},
+		EnergyCost: rogue.finisherCost(eviscerateRank.Cost),
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
 				GCD: eviscerateRank.GCD,
 			},
 			IgnoreHaste: true,
-			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				spell.SetMetricsSplit(rogue.ComboPoints())
-			},
-		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return rogue.ComboPoints() > 0
 		},
 
 		DamageMultiplier:         1,
@@ -62,5 +50,7 @@ func (rogue *Rogue) registerEviscerate() {
 
 			spell.DealDamage(sim, result)
 		},
-	})
+	}
+	rogue.finisher(&config)
+	rogue.Eviscerate = rogue.RegisterSpell(config)
 }

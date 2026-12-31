@@ -8,13 +8,6 @@ import (
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
-func (paladin *Paladin) getHolyShieldTimer() *core.Timer {
-	if paladin.holyShieldTimer == nil {
-		paladin.holyShieldTimer = paladin.NewTimer()
-	}
-	return paladin.holyShieldTimer
-}
-
 var HolyShieldRankMap = spellData.HolyShield
 
 // Holy Shield (Talent)
@@ -48,14 +41,12 @@ func (paladin *Paladin) registerHolyShield(rankConfig shared.SpellData) {
 		},
 	})
 
-	maxStacks := []int32{4, 6, 8}[paladin.Talents.ImprovedHolyShield]
-
 	var holyShieldAura *core.Aura
 	holyShieldAura = paladin.RegisterAura(core.Aura{
 		Label:     "Holy Shield" + paladin.Label + " " + rankConfig.GetRankLabel(),
 		ActionID:  actionID,
 		Duration:  time.Second * 10,
-		MaxStacks: maxStacks,
+		MaxStacks: []int32{4, 6, 8}[paladin.Talents.ImprovedHolyShield],
 	}).AttachProcTrigger(core.ProcTrigger{
 		Callback: core.CallbackOnSpellHitTaken,
 		Outcome:  core.OutcomeBlock,
@@ -86,14 +77,13 @@ func (paladin *Paladin) registerHolyShield(rankConfig shared.SpellData) {
 				GCD: rankConfig.GCD,
 			},
 			CD: core.Cooldown{
-				Timer:    paladin.getHolyShieldTimer(),
+				Timer:    paladin.GetOrInitTimer(&paladin.holyShieldTimer),
 				Duration: rankConfig.Cooldown,
 			},
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			holyShieldAura.Activate(sim)
-			holyShieldAura.SetStacks(sim, maxStacks)
+			holyShieldAura.ActivateAtMaxStacks(sim)
 		},
 
 		RelatedSelfBuff: holyShieldAura,

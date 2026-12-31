@@ -13,13 +13,6 @@ func RegisterRestorationDruid() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewRestorationDruid(character, options)
 		},
-		func(player *proto.Player, spec interface{}) {
-			playerSpec, ok := spec.(*proto.Player_RestorationDruid)
-			if !ok {
-				panic("Invalid spec value for Restoration Druid!")
-			}
-			player.Spec = playerSpec
-		},
 	)
 }
 
@@ -41,23 +34,4 @@ func NewRestorationDruid(character *core.Character, options *proto.Player) *Rest
 
 type RestorationDruid struct {
 	*druid.Druid
-}
-
-func (resto *RestorationDruid) GetDruid() *druid.Druid {
-	return resto.Druid
-}
-
-func (resto *RestorationDruid) Initialize() {
-	resto.Druid.Initialize()
-}
-
-// The stat passives (Living Spirit, Heart of the Wild, Thick Hide) are what a gear planner shows;
-// WCL combatant info from the TBC anniversary realms had every deep-Restoration druid 5-15% short
-// on Spirit while this was empty.
-func (resto *RestorationDruid) ApplyTalents() {
-	resto.Druid.ApplyTalents()
-}
-
-func (resto *RestorationDruid) Reset(sim *core.Simulation) {
-	resto.Druid.Reset(sim)
 }

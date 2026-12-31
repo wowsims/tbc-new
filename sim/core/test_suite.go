@@ -39,8 +39,22 @@ func NewIndividualTestSuite(suiteName string) *IndividualTestSuite {
 func (testSuite *IndividualTestSuite) TestCharacterStats(testName string, csr *proto.ComputeStatsRequest) {
 	testSuite.testNames = append(testSuite.testNames, testName)
 
-	result := ComputeStats(csr)
-	finalStats := stats.FromUnitStatsProto(result.RaidStats.Parties[0].Players[0].FinalStats)
+	encounter := csr.Encounter
+	if encounter == nil {
+		encounter = &proto.Encounter{}
+	}
+	env, raidStats, _ := NewEnvironment(csr.Raid, encounter, false, csr.SkipRotation)
+	finalStats := stats.FromUnitStatsProto(raidStats.Parties[0].Players[0].FinalStats)
+
+	// The ranged offsets, read with every build-phase aura up the way the final stats are. The sheet's
+	// melee row holds the main hand's weapon-bound mods, so the ranged row less the melee row is no
+	// ranged offset once the two weapons' mods differ.
+	character := env.Raid.Parties[0].Players[0].GetCharacter()
+	character.applyBuildPhaseAuras(CharacterBuildPhaseAll)
+	pseudoStats := character.GetPseudoStatsProto()
+	finalStats[stats.RangedHitPercent] = pseudoStats[proto.PseudoStat_PseudoStatRangedHitPercent] - character.GetStat(stats.PhysicalHitPercent)
+	finalStats[stats.RangedCritPercent] = pseudoStats[proto.PseudoStat_PseudoStatRangedCritPercent] - character.GetStat(stats.PhysicalCritPercent)
+	character.clearBuildPhaseAuras(CharacterBuildPhaseAll)
 
 	testSuite.testResults.CharacterStatsResults[testName] = &proto.CharacterStatsTestResult{
 		FinalStats: toFixedStats(finalStats[:], storagePrecision),
@@ -130,10 +144,25 @@ func (testSuite *IndividualTestSuite) writeToFile() {
 	str = strings.ReplaceAll(str, "  ", " ")
 	data := []byte(str)
 
-	err := os.WriteFile(testSuite.Name+".results.tmp", data, 0644)
-	if err != nil {
+	// go test caches no package whose test opened a file that is seconds old, so the file is written under another name
+	// and renamed. The Stat makes a cached pass depend on it: with the file gone or edited, the suite runs again.
+	path, written := testSuite.Name+".results.tmp", testSuite.Name+".new.results.tmp"
+	if err := os.WriteFile(written, data, 0644); err != nil {
 		panic(err)
 	}
+	if err := os.Rename(written, path); err != nil {
+		panic(err)
+	}
+	if _, err := os.Stat(path); err != nil {
+		panic(err)
+	}
+}
+
+// A run in three blocks costs more than the test it repeats, so -short, which the local gates pass, repeats the Average
+// test and one Settings row in eleven. The settings matrix has fewer than 11 races, encounters and buff sets, so a step of
+// 11 takes each of them in turn. CI repeats every test.
+func comparesResults(testName string, testIdx int) bool {
+	return !testing.Short() || strings.HasPrefix(testName, "Average-") || (strings.HasPrefix(testName, "Settings-") && testIdx%11 == 0)
 }
 
 func (testSuite *IndividualTestSuite) readExpectedResults() (*proto.TestSuiteResult, error) {
@@ -169,6 +198,13 @@ type TestGenerator interface {
 	GetTest(testIdx int) (string, *proto.ComputeStatsRequest, *proto.StatWeightsRequest, *proto.RaidSimRequest)
 }
 
+func checkResult(t *testing.T, name string, expected, actual float64) {
+	t.Helper()
+	if !WithinToleranceFloat64(expected, actual, tolerance) {
+		t.Errorf("%s expected %0.03f but was %0.03f!.", name, expected, actual)
+	}
+}
+
 func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
 	testSuite := NewIndividualTestSuite(suiteName)
 	var currentTestName string
@@ -187,7 +223,7 @@ func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
 	Each(generators, func(generator TestGenerator) {
 		stopTest := false
 		numTests := generator.NumTests()
-		for i := 0; i < numTests; i++ {
+		for i := range numTests {
 			if stopTest {
 				break
 			}
@@ -197,9 +233,6 @@ func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
 			// Elements clears the raid's copy), and generators share fixtures such as
 			// FullDebuffs between tests and suites, so each test gets its own copy.
 			csr, swr, rsr = googleProto.CloneOf(csr), googleProto.CloneOf(swr), googleProto.CloneOf(rsr)
-			if strings.Contains(testName, "Average") && testing.Short() {
-				continue
-			}
 			currentTestName = testName
 
 			t.Run(currentTestName, func(t *testing.T) {
@@ -245,31 +278,16 @@ func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
 					if actualDpsResult, ok := testSuite.testResults.DpsResults[fullTestName]; ok {
 						if expectedDpsResult, ok := expectedResults.DpsResults[fullTestName]; ok {
 							// Check whichever of DPS/HPS is larger first, so we get better test diff printouts.
-							if actualDpsResult.Dps < actualDpsResult.Hps {
-								if actualDpsResult.Hps < expectedDpsResult.Hps-tolerance || actualDpsResult.Hps > expectedDpsResult.Hps+tolerance {
-									t.Logf("HPS expected %0.03f but was %0.03f!.", expectedDpsResult.Hps, actualDpsResult.Hps)
-									t.Fail()
-								}
+							healsMore := actualDpsResult.Dps < actualDpsResult.Hps
+							if healsMore {
+								checkResult(t, "HPS", expectedDpsResult.Hps, actualDpsResult.Hps)
 							}
-							if actualDpsResult.Dps < expectedDpsResult.Dps-tolerance || actualDpsResult.Dps > expectedDpsResult.Dps+tolerance {
-								t.Logf("DPS expected %0.03f but was %0.03f!.", expectedDpsResult.Dps, actualDpsResult.Dps)
-								t.Fail()
+							checkResult(t, "DPS", expectedDpsResult.Dps, actualDpsResult.Dps)
+							if !healsMore {
+								checkResult(t, "HPS", expectedDpsResult.Hps, actualDpsResult.Hps)
 							}
-							if actualDpsResult.Dps >= actualDpsResult.Hps {
-								if actualDpsResult.Hps < expectedDpsResult.Hps-tolerance || actualDpsResult.Hps > expectedDpsResult.Hps+tolerance {
-									t.Logf("HPS expected %0.03f but was %0.03f!.", expectedDpsResult.Hps, actualDpsResult.Hps)
-									t.Fail()
-								}
-							}
-
-							if actualDpsResult.Tps < expectedDpsResult.Tps-tolerance || actualDpsResult.Tps > expectedDpsResult.Tps+tolerance {
-								t.Logf("TPS expected %0.03f but was %0.03f!.", expectedDpsResult.Tps, actualDpsResult.Tps)
-								t.Fail()
-							}
-							if actualDpsResult.Dtps < expectedDpsResult.Dtps-tolerance || actualDpsResult.Dtps > expectedDpsResult.Dtps+tolerance {
-								t.Logf("DTPS expected %0.03f but was %0.03f!.", expectedDpsResult.Dtps, actualDpsResult.Dtps)
-								t.Fail()
-							}
+							checkResult(t, "TPS", expectedDpsResult.Tps, actualDpsResult.Tps)
+							checkResult(t, "DTPS", expectedDpsResult.Dtps, actualDpsResult.Dtps)
 						} else {
 							t.Logf("Unexpected test %s with %0.03f DPS!", fullTestName, actualDpsResult.Dps)
 							t.Fail()
@@ -279,14 +297,13 @@ func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
 						t.Fail()
 					}
 
-					// The purpose of this test is not only to confirm concurrency result combination to work,
-					// but also to check if the sim resets everything properly between iterations.
-					// If there are differences in results it hints towards state leaking into following iterations.
-					if rsr != nil {
-
+					// The run against its count as three sims at consecutive seeds, combined: this checks that results
+					// combine and that the sim resets everything between iterations, which a leak would break in the
+					// one sim alone. If there are differences in results it hints towards state leaking into following
+					// iterations.
+					if comparesResults(testName, i) {
 						t.Run(testName+"/CompareResults", func(t *testing.T) {
-							mtResult := RunRaidSimConcurrent(rsr)
-							CompareConcurrentSimResultsTest(t, currentTestName, simResult, mtResult, 1e-8, 1e-9)
+							CompareConcurrentSimResultsTest(t, currentTestName, simResult, runIterationsInThree(rsr), 1e-8, 1e-9)
 							if t.Failed() {
 								t.Log("You can debug the first failed comparison further by starting tests with DEBUG_FIRST_COMPARE=1")
 								debugFirstFail, err := strconv.ParseBool(os.Getenv("DEBUG_FIRST_COMPARE"))
@@ -311,7 +328,7 @@ func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
 					if actualCastsResult, ok := testSuite.testResults.CastsResults[fullTestName]; ok {
 						if expectedCastsResult, ok := expectedResults.CastsResults[fullTestName]; ok {
 							for action, casts := range actualCastsResult.Casts {
-								if casts < expectedCastsResult.Casts[action]-tolerance || casts > expectedCastsResult.Casts[action]+tolerance {
+								if !WithinToleranceFloat64(expectedCastsResult.Casts[action], casts, tolerance) {
 									t.Logf("Expected %0.03f casts of %s but was %0.03f!.", expectedCastsResult.Casts[action], action, casts)
 									t.Fail()
 								}

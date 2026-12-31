@@ -15,16 +15,11 @@ import (
 func (paladin *Paladin) registerDivineFavor() {
 	actionID := core.ActionID{SpellID: 20216}
 
-	var divineFavor *core.Spell
 	var divineFavorAura *core.Aura
 	divineFavorAura = paladin.RegisterAura(core.Aura{
 		Label:    "Divine Favor" + paladin.Label,
 		ActionID: actionID,
 		Duration: core.NeverExpires,
-		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			// 20216 has Cooldown On Event: its cooldown starts when the aura ends.
-			divineFavor.CD.Use(sim)
-		},
 	}).AttachSpellMod(core.SpellModConfig{
 		Kind:       core.SpellMod_BonusCrit_Percent,
 		ClassMask:  SpellMaskHolyLight | SpellMaskFlashOfLight | SpellMaskHolyShock,
@@ -39,9 +34,9 @@ func (paladin *Paladin) registerDivineFavor() {
 		},
 	})
 
-	divineFavor = paladin.RegisterSpell(core.SpellConfig{
+	divineFavor := paladin.RegisterSpell(core.SpellConfig{
 		ActionID:       actionID,
-		Flags:          core.SpellFlagAPL | core.SpellFlagHelpful,
+		Flags:          core.SpellFlagAPL | core.SpellFlagHelpful | core.SpellFlagCooldownOnEvent,
 		ClassSpellMask: SpellMaskDivineFavor,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
@@ -59,12 +54,7 @@ func (paladin *Paladin) registerDivineFavor() {
 			},
 		},
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return !divineFavorAura.IsActive()
-		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			spell.RelatedSelfBuff.Activate(sim)
-		},
+		ApplyEffects: divineFavorAura.ActivateOnCast,
 
 		RelatedSelfBuff: divineFavorAura,
 	})

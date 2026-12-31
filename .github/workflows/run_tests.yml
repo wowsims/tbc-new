@@ -34,6 +34,10 @@ jobs:
               uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
               with:
                   ref: ${{ inputs.ref }}
+                  # The full history, so the build can name each spec's last change (tools/vite/build_info.mts).
+                  # git log over paths reads commits and trees only, so the file contents stay out of it.
+                  fetch-depth: 0
+                  filter: blob:none
 
             - name: Check commit blacklist 🔎
               run: |
@@ -45,10 +49,10 @@ jobs:
             - name: Install Go
               uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
               with:
-                  go-version: 1.25.x
+                  go-version: 1.27.x
 
             # The makefile runs `go env` as it loads, so this runs after Install Go.
-            - name: Evidence and ruling ids
+            - name: Skills check
               run: make skills-check
 
             - name: Install Protoc
@@ -60,7 +64,7 @@ jobs:
             - name: Install Node
               uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
               with:
-                  node-version: 22
+                  node-version: 26
                   cache: npm
 
             - name: Test Locales 💬
@@ -86,7 +90,32 @@ jobs:
             - name: Unit tests 🧪
               run: npm run test:unit
 
+            # `check` builds the SIML extension afresh and fails when the committed build in .vscode/extensions
+            # differs. The tests build the SIML server (`go build --tags=with_db ./cmd/wowsimcli`) as the extension
+            # does, and run the panel and the sims against it. They run one file at a time: the files build the server
+            # into one storage folder.
+            - name: Test the SIML extension
+              run: |
+                  cd tools/vscode-apl
+                  npm ci --no-audit --no-fund
+                  npm run check
+                  npm test
+
+            # `check` regenerates the parser with the pinned CLI and fails when the committed one differs, runs the
+            # corpus, parses every committed .siml file, compiles the Zed queries and parses the Zed snippets.
+            - name: Test the SIML tree-sitter grammar
+              run: |
+                  cd tools/tree-sitter-siml
+                  npm ci --no-audit --no-fund
+                  npm run check
+
+            - name: Build Storybook 📚
+              run: npm run storybook:build
+
             - name: Build 🔧
+              env:
+                  # The release the page shows names the commit the preview comment names, not the merge commit.
+                  BUILD_COMMIT: ${{ github.event.pull_request.head.sha }}
               run: |
                   make dist/tbc/.dirstamp
 
@@ -116,20 +145,25 @@ jobs:
     test:
         runs-on: ubuntu-latest
         timeout-minutes: 30
+        permissions:
+            contents: read
         strategy:
             fail-fast: false
             matrix:
                 shard: [0, 1, 2, 3]
         steps:
+            # Two commits deep, so a pull request's merge commit comes with its first parent, the base branch's
+            # commit the name table check reads.
             - name: Checkout 🛎️
               uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
               with:
                   ref: ${{ inputs.ref }}
+                  fetch-depth: 2
 
             - name: Install Go
               uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
               with:
-                  go-version: 1.25.x
+                  go-version: 1.27.x
 
             - name: Install Protoc
               uses: ./.github/actions/setup-protoc
@@ -140,7 +174,7 @@ jobs:
             - name: Install Node
               uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
               with:
-                  node-version: 22
+                  node-version: 26
                   cache: npm
 
             # TestProtoVersioning in sim/core shells out to `npx buf`, which needs node_modules.
@@ -149,6 +183,29 @@ jobs:
 
             - name: Generate proto and dist stubs
               run: make sim/core/proto/api.pb.go binary_dist/dist.go
+
+            # TestTableKeepsItsEntries regenerates from the table the pull request holds, so it passes a table whose
+            # names changed meaning. This fails when a name of the base branch's table means something else, or nothing,
+            # unless the pull request adds the name's line to sim/siml/gen/repinned.txt, which simlnames -w -repin
+            # writes. A pull request is checked out as its merge commit, whose first parent is the base.
+            - name: Check the name table keeps its names
+              if: github.event_name == 'pull_request' && matrix.shard == 0
+              run: |
+                  git rev-parse --verify --quiet HEAD^2 > /dev/null || { echo "HEAD is not the pull request's merge commit"; exit 1; }
+                  go run ./sim/siml/cmd/simlnames -base HEAD^1
+
+            # The game files database is not in the repo, so the tests that need it skip.
+            - name: Test the generators and the other tools
+              if: matrix.shard == 0
+              run: go test ./tools/...
+
+            # The tools that read and sim SIML files, and sim/siml built without the with_db tag, which holds no name
+            # table. The test that the table keeps its entries runs with ./sim/... below.
+            - name: Test the SIML tools
+              if: matrix.shard == 0
+              run: |
+                  go test --tags=with_db ./cmd/wowsimcli/...
+                  go test ./sim/siml/...
 
             - name: Test (shard ${{ matrix.shard }})
               env:

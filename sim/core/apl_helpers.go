@@ -73,6 +73,11 @@ func (rot *APLRotation) GetTargetUnit(ref *proto.UnitReference) UnitReference {
 	return rot.getUnit(ref, &proto.UnitReference{Type: proto.UnitReference_CurrentTarget})
 }
 
+// The character whose rotation it is. It panics for a unit that is no player or pet.
+func (rot *APLRotation) character() *Character {
+	return rot.unit.Env.Raid.GetPlayerFromUnit(rot.unit).GetCharacter()
+}
+
 type AuraReference struct {
 	fixedAura *Aura
 
@@ -191,8 +196,7 @@ func (rot *APLRotation) GetAPLICDAura(sourceUnit UnitReference, auraId *proto.Ac
 }
 
 func (rot *APLRotation) GetAPLItemProcAuras(statTypesToMatch []stats.Stat, minIcd time.Duration, warnIfNoneFound bool, uuid *proto.UUID) []*StatBuffAura {
-	unit := rot.unit
-	character := unit.Env.Raid.GetPlayerFromUnit(unit).GetCharacter()
+	character := rot.character()
 	matchingAuras := character.GetMatchingItemProcAuras(statTypesToMatch, minIcd)
 
 	if (len(matchingAuras) == 0) && warnIfNoneFound {
@@ -202,6 +206,14 @@ func (rot *APLRotation) GetAPLItemProcAuras(statTypesToMatch []stats.Stat, minIc
 	return matchingAuras
 }
 
+// The consumes of the player the rotation is for, nil for a target's.
+func (rot *APLRotation) pickedConsumes() *proto.ConsumesSpec {
+	if rot.unit.Type != PlayerUnit {
+		return nil
+	}
+	return rot.unit.Env.GetAgentFromUnit(rot.unit).GetCharacter().Consumables
+}
+
 func (rot *APLRotation) GetAPLSpell(spellId *proto.ActionID) *Spell {
 	if spellId == nil {
 		return nil
@@ -209,12 +221,9 @@ func (rot *APLRotation) GetAPLSpell(spellId *proto.ActionID) *Spell {
 	actionID := ProtoToActionID(spellId)
 	var spell *Spell
 
-	if actionID.IsOtherAction(proto.OtherAction_OtherActionPotion) {
-		for _, s := range rot.unit.Spellbook {
-			if s.Flags.Matches(SpellFlagCombatPotion) {
-				spell = s
-				break
-			}
+	if potionID, isPotion := placeholderPotionID(rot.pickedConsumes(), actionID.OtherID); isPotion {
+		if potionID != 0 {
+			spell = rot.unit.GetSpell(ActionID{ItemID: potionID})
 		}
 	} else {
 		// Prefer spells marked with APL, but fallback to unmarked spells.
@@ -244,6 +253,9 @@ func (rot *APLRotation) GetTargetAPLSpell(spellId *proto.ActionID, targetUnit Un
 	}
 	actionID := ProtoToActionID(spellId)
 	target := targetUnit.Get()
+	if target == nil {
+		return nil
+	}
 	spell := target.GetSpell(actionID)
 
 	if spell == nil {

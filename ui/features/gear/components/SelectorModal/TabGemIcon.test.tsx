@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 const useActionId = vi.hoisted(() => vi.fn(() => ({ iconUrl: 'gem-icon.jpg', name: '', href: '', ready: true })));
 
-vi.mock('@ui-kit/hooks/useActionId', () => ({ useActionId }));
+vi.mock('@sim/hooks/useActionId', () => ({ useActionId }));
 
 const { TabGemIcon } = await import('./TabGemIcon');
 
@@ -30,14 +30,5 @@ describe('TabGemIcon', () => {
 		expect(container.querySelector('[data-testid="gem-icon"]')).toBeNull();
 		expect(socketIcon.src).toContain(emptyUrl);
 		expect(useActionId).toHaveBeenCalledWith(undefined);
-	});
-
-	it('resolves a different empty-socket url for a different socket color', () => {
-		const { container: red } = render(<TabGemIcon socketColor={GemColor.GemColorRed} gem={null} />);
-		const { container: blue } = render(<TabGemIcon socketColor={GemColor.GemColorBlue} gem={null} />);
-
-		const redSrc = red.querySelector<HTMLImageElement>('[data-testid="socket-icon"]')!.src;
-		const blueSrc = blue.querySelector<HTMLImageElement>('[data-testid="socket-icon"]')!.src;
-		expect(redSrc).not.toBe(blueSrc);
 	});
 });

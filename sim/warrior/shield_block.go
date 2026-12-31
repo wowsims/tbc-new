@@ -55,8 +55,7 @@ func (war *Warrior) registerShieldBlock() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			spell.RelatedSelfBuff.Activate(sim)
-			spell.RelatedSelfBuff.SetStacks(sim, spell.RelatedSelfBuff.MaxStacks)
+			aura.ActivateAtMaxStacks(sim)
 		},
 
 		RelatedSelfBuff: aura,

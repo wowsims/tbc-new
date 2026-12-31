@@ -39,29 +39,12 @@ type StatConfig struct {
 	IsMultiplicative bool
 }
 
-func makeMultiplierBuff(aura *Aura, stat stats.Stat, value float64) {
-	dep := aura.Unit.NewDynamicMultiplyStat(stat, value)
-	aura.ApplyOnGain(func(aura *Aura, sim *Simulation) {
-		aura.Unit.EnableBuildPhaseStatDep(sim, dep)
-	}).ApplyOnExpire(func(aura *Aura, sim *Simulation) {
-		aura.Unit.DisableBuildPhaseStatDep(sim, dep)
-	})
-}
-
-func makeFlatStatBuff(aura *Aura, stat stats.Stat, value float64) {
-	aura.ApplyOnGain(func(aura *Aura, sim *Simulation) {
-		aura.Unit.AddStatDynamic(sim, stat, value)
-	}).ApplyOnExpire(func(aura *Aura, sim *Simulation) {
-		aura.Unit.AddStatDynamic(sim, stat, -value)
-	})
-}
-
 func registerStatEffect(aura *Aura, config []StatConfig) {
 	for _, statConfig := range config {
 		if statConfig.IsMultiplicative {
-			makeMultiplierBuff(aura, statConfig.Stat, statConfig.Amount)
+			aura.AttachStatDependency(aura.Unit.NewDynamicMultiplyStat(statConfig.Stat, statConfig.Amount))
 		} else {
-			makeFlatStatBuff(aura, statConfig.Stat, statConfig.Amount)
+			aura.AttachStatBuff(statConfig.Stat, statConfig.Amount)
 		}
 	}
 }
@@ -79,14 +62,15 @@ func makeExclusiveMultiplierBuff(aura *Aura, stat stats.Stat, value float64, exc
 	})
 }
 
-func makeExclusiveFlatStatBuff(aura *Aura, stat stats.Stat, value float64, exclusiveCategory string) {
+// The aura adds the stat, and among the active auras of the category only the highest value counts.
+func MakeExclusiveFlatStatBuff(aura *Aura, stat stats.Stat, value float64, exclusiveCategory string) {
 	aura.NewExclusiveEffect(exclusiveCategory+stat.StatName()+"Add", false, ExclusiveEffect{
 		Priority: value,
 		OnGain: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stat, value)
+			ee.Aura.Unit.AddStatDynamic(sim, stat, ee.Priority)
 		},
 		OnExpire: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.AddStatDynamic(sim, stat, -value)
+			ee.Aura.Unit.AddStatDynamic(sim, stat, -ee.Priority)
 		},
 	})
 }
@@ -96,7 +80,7 @@ func registerExlusiveEffects(aura *Aura, config []StatConfig, exclusiveCategory 
 		if statConfig.IsMultiplicative {
 			makeExclusiveMultiplierBuff(aura, statConfig.Stat, statConfig.Amount, exclusiveCategory)
 		} else {
-			makeExclusiveFlatStatBuff(aura, statConfig.Stat, statConfig.Amount, exclusiveCategory)
+			MakeExclusiveFlatStatBuff(aura, statConfig.Stat, statConfig.Amount, exclusiveCategory)
 		}
 	}
 }
@@ -445,7 +429,7 @@ func DivineSpiritAura(char *Character, improved bool) *Aura {
 	// The Spirit is exclusive with other flat Spirit buffs (Scroll of Spirit), so
 	// only the strongest source applies. The Imp. DS conversion is DS-only and stays
 	// tied to the aura itself.
-	makeExclusiveFlatStatBuff(aura, stats.Spirit, 50, StatBuffCategory)
+	MakeExclusiveFlatStatBuff(aura, stats.Spirit, 50, StatBuffCategory)
 	return aura
 }
 
@@ -474,11 +458,11 @@ func GiftOfTheWildAura(char *Character, improved bool) *Aura {
 	// dedicated resistance buffs (Shadow Protection, Frost/Nature Resistance
 	// Aura/Totem). Only the highest value applies per school.
 	resistMod := math.Floor(25 * mod)
-	makeExclusiveFlatStatBuff(aura, stats.ArcaneResistance, resistMod, ResistanceCategoryArcane)
-	makeExclusiveFlatStatBuff(aura, stats.FireResistance, resistMod, ResistanceCategoryFire)
-	makeExclusiveFlatStatBuff(aura, stats.FrostResistance, resistMod, ResistanceCategoryFrost)
-	makeExclusiveFlatStatBuff(aura, stats.NatureResistance, resistMod, ResistanceCategoryNature)
-	makeExclusiveFlatStatBuff(aura, stats.ShadowResistance, resistMod, ResistanceCategoryShadow)
+	MakeExclusiveFlatStatBuff(aura, stats.ArcaneResistance, resistMod, ResistanceCategoryArcane)
+	MakeExclusiveFlatStatBuff(aura, stats.FireResistance, resistMod, ResistanceCategoryFire)
+	MakeExclusiveFlatStatBuff(aura, stats.FrostResistance, resistMod, ResistanceCategoryFrost)
+	MakeExclusiveFlatStatBuff(aura, stats.NatureResistance, resistMod, ResistanceCategoryNature)
+	MakeExclusiveFlatStatBuff(aura, stats.ShadowResistance, resistMod, ResistanceCategoryShadow)
 	return aura
 }
 
@@ -681,9 +665,7 @@ func ApplyFixedShoutAura(char *Character, aura *Aura, category string) {
 		}
 
 		playerAura.ApplyOnGain(func(_ *Aura, _ *Simulation) {
-			pa := sim.GetConsumedPendingActionFromPool()
-			pa.NextActionAt = playerAura.ExpiresAt() + char.ReactionTime
-			pa.OnAction = func(sim *Simulation) {
+			sim.RunAt(playerAura.ExpiresAt()+char.ReactionTime, ActionPriorityGCD, func(sim *Simulation) {
 				aura.Activate(sim)
 
 				StartPeriodicAction(sim, PeriodicActionOptions{
@@ -693,8 +675,7 @@ func ApplyFixedShoutAura(char *Character, aura *Aura, category string) {
 						aura.Activate(sim)
 					},
 				})
-			}
-			sim.AddPendingAction(pa)
+			})
 		})
 	})
 
@@ -1024,14 +1005,12 @@ func ManaSpringTotemAura(char *Character, improved bool) *Aura {
 		mp5Buff *= 1.25
 	}
 
-	return makeStatBuff(char, BuffConfig{
+	aura := makeStatBuff(char, BuffConfig{
 		Label:    "Mana Spring Totem",
 		ActionID: ActionID{SpellID: 25570},
-		Stats: []StatConfig{
-			{stats.MP5, mp5Buff, false},
-		},
-		ExclusiveCategory: ManaSpringTotemCategory,
 	})
+	NewManaEnergizeExclusiveEffect(aura, ManaSpringTotemCategory, mp5Buff)
+	return aura
 }
 
 const (
@@ -1339,7 +1318,6 @@ func drumsSpellConfig(character *Character, drum proto.Drums, isExternal bool) S
 		actionID = ActionID{SpellID: 35475}
 	case proto.Drums_GreaterDrumsOfRestoration, proto.Drums_LesserDrumsOfRestoration:
 		drumLabel = "Drums of Restoration"
-		drumStats = stats.Stats{stats.MP5: 200}
 		duration = time.Second * 15
 		actionID = ActionID{SpellID: 35478}
 	}
@@ -1350,6 +1328,23 @@ func drumsSpellConfig(character *Character, drum proto.Drums, isExternal bool) S
 	}
 
 	aura := character.NewTemporaryStatsAura(drumLabel, actionID, drumStats, duration)
+
+	isRestoration := drum == proto.Drums_GreaterDrumsOfRestoration || drum == proto.Drums_LesserDrumsOfRestoration
+	if isRestoration && character.HasManaBar() {
+		// The periodic energize of 35478: 120 mana every 3 sec for its 15 sec (SpellEffect 854124, aura 24, period
+		// 3000, base 119 + 1). It is not MP5: no regen multiplier scales it and it ticks on its own timer, not the
+		// regen's. Its row is an energize buff's, which makes no mana gain threat, as the MP5 it was did not.
+		manaMetrics := character.regenBuffMetrics(actionID)
+		aura.ApplyOnGain(func(_ *Aura, sim *Simulation) {
+			StartPeriodicAction(sim, PeriodicActionOptions{
+				Period:   time.Second * 3,
+				NumTicks: 5,
+				OnAction: func(sim *Simulation) {
+					character.AddMana(sim, 120, manaMetrics)
+				},
+			})
+		})
+	}
 
 	tinnitus := character.GetOrRegisterAura(Aura{
 		Label:    TinnitusAuraLabel,
@@ -1385,6 +1380,7 @@ func drumsSpellConfig(character *Character, drum proto.Drums, isExternal bool) S
 
 func DrumsBuff(character *Character, drum proto.Drums) {
 	config := drumsSpellConfig(character, drum, true)
+	config.Flags |= SpellFlagNoMetrics // Another player presses them, as with Bloodlust and Mana Tide Totem.
 	config.Cast = CastConfig{
 		CD: Cooldown{
 			Timer:    character.NewTimer(),
@@ -1546,9 +1542,7 @@ func BlessingOfSanctuaryAura(char *Character) *Aura {
 		Duration: time.Minute * 10,
 		Outcome:  OutcomeBlock,
 		Callback: CallbackOnSpellHitTaken,
-		Handler: func(sim *Simulation, spell *Spell, result *SpellResult) {
-			procSpell.Cast(sim, spell.Unit)
-		},
+		Handler:  CastAtAttacker(procSpell),
 	}).AttachAdditivePseudoStatBuff(&char.PseudoStats.BonusPhysicalDamageTaken, -80).
 		AttachAdditivePseudoStatBuff(&char.PseudoStats.BonusSpellDamageTaken, -80)
 }
@@ -1561,13 +1555,13 @@ func BlessingOfWisdomAura(char *Character, improved bool) *Aura {
 		mp5Buff = math.Floor(mp5Buff * 1.20)
 	}
 
-	return makeStatBuff(char, BuffConfig{
+	return char.AttachManaEnergize(makeStatBuff(char, BuffConfig{
 		Label:    "Blessing of Wisdom",
 		ActionID: ActionID{SpellID: 25894},
 		Stats: []StatConfig{
 			{stats.MP5, mp5Buff, false},
 		},
-	})
+	}), mp5Buff)
 }
 
 ////////////////////////////
@@ -1712,40 +1706,35 @@ func registerInnervateCD(char *Character, numInnervates int32) {
 			},
 			AddAura: func(sim *Simulation, character *Character) {
 				innervateAura.Activate(sim)
-
-				// newRemainingUsages := int(sim.GetRemainingDuration() / InnervateCD)
-				// AddInnervateAura already accounts for 1 usage, which is why we subtract 1 less.
-				// character.ExpectedBonusMana -= expectedManaPerInnervate * MaxFloat(0, float64(remainingInnervateUsages-newRemainingUsages-1))
-				// remainingInnervateUsages = newRemainingUsages
-
 			},
 		},
 		numInnervates)
 }
 
-const innervateSpiritRegenMultiplier = 5.0
-
+// Innervate multiplies the Spirit-based regen by 5 and pays it at the full rate even while casting; MP5 stays as it
+// is (EV-0034). Its regen above the unit's own goes to its own row, tagged manaRegenBoostTag.
 func InnervateAura(character *Character, actionTag int32) *Aura {
 	actionID := ActionID{SpellID: 29166, Tag: actionTag}
-	manaMetrics := character.NewManaMetrics(actionID)
-	return character.GetOrRegisterAura(Aura{
+	aura := character.GetOrRegisterAura(Aura{
 		Label:    "Innervate-" + actionID.String(),
 		Tag:      InnervateAuraTag,
 		ActionID: actionID,
 		Duration: InnervateDuration,
 		OnGain: func(aura *Aura, sim *Simulation) {
 			character.PseudoStats.ForceFullSpiritRegen = true
-			character.PseudoStats.SpiritRegenMultiplier *= innervateSpiritRegenMultiplier
-			character.innervateManaMetrics = manaMetrics
-			character.UpdateManaRegenRates()
+			character.PseudoStats.SpiritRegenMultiplier *= 5.0
+			character.UpdateManaRegenRates(sim)
 		},
 		OnExpire: func(aura *Aura, sim *Simulation) {
 			character.PseudoStats.ForceFullSpiritRegen = false
-			character.PseudoStats.SpiritRegenMultiplier /= innervateSpiritRegenMultiplier
-			character.innervateManaMetrics = nil
-			character.UpdateManaRegenRates()
+			character.PseudoStats.SpiritRegenMultiplier /= 5.0
+			character.UpdateManaRegenRates(sim)
 		},
 	})
+	boost := character.ManaRegenBoost(aura)
+	boost.SpiritMult = 5
+	boost.ForcesFullSpiritRegen = true
+	return aura
 }
 
 func InspirationAura(unit *Unit, points int32) *Aura {
@@ -1956,7 +1945,7 @@ func BloodlustAura(character *Character, actionTag int32) *Aura {
 	})
 
 	for _, pet := range character.Pets {
-		if !pet.IsGuardian() {
+		if pet.takesBloodlust {
 			BloodlustAura(&pet.Character, actionTag)
 		}
 	}
@@ -1969,7 +1958,7 @@ func BloodlustAura(character *Character, actionTag int32) *Aura {
 		OnGain: func(aura *Aura, sim *Simulation) {
 			aura.Unit.MultiplyAttackSpeed(sim, 1.3)
 			for _, pet := range character.Pets {
-				if pet.IsEnabled() && !pet.IsGuardian() {
+				if pet.IsEnabled() && pet.takesBloodlust {
 					pet.GetAura(aura.Label).Activate(sim)
 				}
 			}

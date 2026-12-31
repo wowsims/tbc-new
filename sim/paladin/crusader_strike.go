@@ -12,7 +12,7 @@ import (
 // An instant strike that causes 110% weapon damage and refreshes all Judgements on the target.
 func (paladin *Paladin) registerCrusaderStrike() {
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 35395},
+		SpellID:        35395,
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

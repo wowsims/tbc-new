@@ -47,9 +47,7 @@ func TestSanctifiedJudgementReturnsTheJudgedSeal(t *testing.T) {
 				return spell
 			}
 			stepTo := func(end time.Duration) {
-				for sim.CurrentTime < end {
-					sim.Step()
-				}
+				core.StepFor(t, sim, end-sim.CurrentTime)
 			}
 
 			judged := cast(c.first)
@@ -64,7 +62,7 @@ func TestSanctifiedJudgementReturnsTheJudgedSeal(t *testing.T) {
 				spent += cast(c.second).CurCast.Cost
 				spent += cast(20271).CurCast.Cost
 			}
-			stepTo(sim.CurrentTime + core.SpellBatchWindow)
+			stepTo(sim.CurrentTime + 2*core.SpellBatchWindow)
 
 			if got, want := ret.CurrentMana()-before+spent, 0.8*judged.CurCast.Cost; !core.WithinToleranceFloat64(want, got, 0.001) {
 				t.Errorf("returned %0.2f mana, want %0.2f, 80%% of the judged seal's %0.0f", got, want, judged.CurCast.Cost)

@@ -17,7 +17,7 @@ func (warlock *Warlock) registerCurseOfDoom() {
 	}
 
 	warlock.CurseOfDoom = warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: doomRank.SpellID},
+		SpellID:        doomRank.SpellID,
 		SpellSchool:    doomRank.SpellSchool,
 		DefenseType:    doomRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -39,14 +39,9 @@ func (warlock *Warlock) registerCurseOfDoom() {
 		DamageMultiplier: 1,
 		BonusCoefficient: doomCoeff,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
-			if result.Landed() {
-				warlock.DeactivateOtherCurses(sim, spell, target)
-				spell.Dot(target).Apply(sim)
-			}
-			spell.DealOutcome(sim, result)
-		},
+		ApplyEffects: warlock.castCurse(func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
+			spell.Dot(target).Apply(sim)
+		}),
 
 		Dot: core.DotConfig{
 			Aura: core.Aura{
@@ -61,9 +56,7 @@ func (warlock *Warlock) registerCurseOfDoom() {
 			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
 				dot.Snapshot(target, calculateBaseDamage())
 			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
+			OnTick: core.DealSnapshotTick,
 		},
 
 		ExpectedTickDamage: func(sim *core.Simulation, target *core.Unit, spell *core.Spell, useSnapshot bool) *core.SpellResult {

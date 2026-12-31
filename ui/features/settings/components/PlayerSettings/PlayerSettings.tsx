@@ -1,15 +1,36 @@
+import { ConnectedChoiceField } from '@features/inputs/components/ConnectedChoiceField';
+import { ConnectedInput } from '@features/inputs/components/ConnectedInput';
+import type { IconInputConfig } from '@features/inputs/icon_inputs';
 import { usePlayer } from '@sim/context/SimHostContext';
 import type { Player } from '@sim/player/player';
 import type { InputConfig } from '@sim/spec_config';
-import { EnumPicker } from '@ui-kit/EnumPicker';
-import type { IconInputConfig } from '@ui-kit/icon_inputs';
-import { IconEnumPicker } from '@ui-kit/IconEnumPicker';
-import { IconPicker } from '@ui-kit/IconPicker';
-import { PickerGroup } from '@ui-kit/PickerGroup';
-import { useMemo } from 'react';
+import { FieldGrid } from '@ui-kit/FieldGrid';
+import { type ReactNode, useMemo } from 'react';
 
-import { InputPicker } from '../InputPicker';
-import { professionInput, raceInput } from './utils';
+import { IconInputRows } from '../OptionRows/IconInputRows';
+import { professionInput, raceInput, shattFactionInput } from './utils';
+
+export interface PlayerSettingsViewProps {
+	/** The spec's own icon inputs, such as a quiver or a stance, as rows. */
+	iconInputs?: ReactNode;
+	race: ReactNode;
+	shattFaction: ReactNode;
+	inputs: ReadonlyArray<ReactNode>;
+	professions: ReadonlyArray<ReactNode>;
+}
+
+// The race beside the Shattrath faction, and the two professions under them.
+export const PlayerSettingsView = ({ iconInputs, race, shattFaction, inputs, professions }: PlayerSettingsViewProps) => (
+	<>
+		{iconInputs}
+		<FieldGrid columns={2}>
+			{race}
+			{shattFaction}
+			{professions}
+		</FieldGrid>
+		{inputs}
+	</>
+);
 
 export interface PlayerSettingsProps {
 	iconInputs: ReadonlyArray<IconInputConfig<Player<any>, any>>;
@@ -20,29 +41,19 @@ export const PlayerSettings = ({ iconInputs, inputs }: PlayerSettingsProps) => {
 	const player = usePlayer() as Player<any>;
 	const race = useMemo(() => raceInput(player), [player]);
 	const professions = useMemo(() => [professionInput(1), professionInput(2)] as const, []);
+	const shattFaction = useMemo(() => shattFactionInput(), []);
 
 	return (
-		<>
-			{iconInputs.length > 0 && (
-				<PickerGroup variant="icons" className="ui-player-icon-group" data-testid="player-icon-group">
-					{iconInputs.map((config, index) =>
-						config.type === 'icon' ? (
-							<IconPicker key={index} modObject={player} config={config} />
-						) : (
-							<IconEnumPicker key={index} modObject={player} config={config} />
-						),
-					)}
-				</PickerGroup>
-			)}
-			<EnumPicker modObject={player} config={race} />
-			{inputs.map(config => (
-				<InputPicker key={config.id} config={config} />
+		<PlayerSettingsView
+			iconInputs={iconInputs.length > 0 && <IconInputRows player={player} inputs={iconInputs} />}
+			race={<ConnectedChoiceField modObject={player} config={race} />}
+			shattFaction={<ConnectedChoiceField modObject={player} config={shattFaction} />}
+			inputs={inputs.map(config => (
+				<ConnectedInput key={config.id} config={config} />
 			))}
-			<PickerGroup>
-				{professions.map(config => (
-					<EnumPicker key={config.id} modObject={player} config={config} />
-				))}
-			</PickerGroup>
-		</>
+			professions={professions.map(config => (
+				<ConnectedChoiceField key={config.id} modObject={player} config={config} />
+			))}
+		/>
 	);
 };

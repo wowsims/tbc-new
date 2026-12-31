@@ -14,9 +14,17 @@ copying a command out of here:
 `vite serve --host` and `vite.build-workers.mts` alongside it, and reloads the Go binary through
 `air`. Use it unless you need something the sections below describe.
 
+Most of its memory is the type checker, which shows its errors over the page. `TYPECHECK=0 npm start` starts none. Use it
+when several dev servers run at once. `make gates` finds the same errors.
+
+Each checkout that runs a dev server at the same time needs its own port for the Go host: `SIM_PORT=3334 npm start`. The
+default is 3333. A second host on a taken port cannot listen, and its page then sims on the first one's Go code with no
+error on the page (`ui/worker/local_worker.ts`).
+
 ## Two things a plain `vite` dev server cannot do
 
-**It cannot run sims.** The worker's backend fetch fails on localhost. Sims need the Go host.
+**It cannot run sims.** Under `vite serve` the page's worker sends every sim to a Go host at `http://localhost:3333`, or
+the port in `SIM_PORT`. Without one, sims fail.
 
 **It half-renders spec pages with ZERO console errors unless the worker bundles exist first.**
 `ui/sim/workers/worker_pool.ts` resolves the worker at `/tbc/sim_worker.js`, and the dev server has
@@ -25,7 +33,7 @@ middleware that serves `/tbc/**` out of `dist/tbc/`. With no bundle there the pr
 looks structurally fine and is empty of settings. Build them first:
 
 ```
-npx tsx vite.build-workers.mts     # → dist/tbc/{local,net,sim}_worker.js (+ highs.wasm)
+node vite.build-workers.mts     # → dist/tbc/{local,net,sim}_worker.js (+ highs.wasm)
 ```
 
 A fresh worktree also needs the gitignored generated files before anything type-checks or builds —
@@ -46,8 +54,8 @@ Simulate, reference swap and timeline tooltips all work.
 ```
 make binary_dist/dist.go          # stub package so ./sim/web compiles — no built checkout needed
 make wasm                         # dist/tbc/lib.wasm.gz (needs Go)
-npx tsx vite.build-workers.mts    # dist/tbc/*_worker.js
-npx vite build                    # dist/tbc bundle + the 17 per-spec index.html
+node vite.build-workers.mts    # dist/tbc/*_worker.js
+npx vite build                    # dist/tbc bundle + the per-spec index.html
 cp -r assets dist/tbc/assets      # `make` does this; a plain `vite build` does not
 make devserver                    # go build -o wowsimtbc ./sim/web
 ./wowsimtbc --usefs=true --launch=false --host=":3333"
@@ -71,10 +79,10 @@ shape by serving a known-good build of the parent branch on a second port and co
 URL, rather than trusting a remembered element count — those numbers rot faster than anything else
 in a document like this.
 
-There is no _committed_ browser or perf harness. `tools/browser-perf/` (timings) is **untracked**:
+There is no _committed_ browser or perf harness. tools/browser-perf/ (timings) is **untracked**:
 it exists wherever its owner made it and nowhere else — not in a fresh clone, not in CI, and not
-necessarily in the worktree you are in. It is not in this clone's `.git/info/exclude` today (only
-`tools/state-snapshots/` is), and that file is never committed anyway: it lives in the shared common
+necessarily in the worktree you are in. It is not in this clone's git exclude file today (only
+tools/state-snapshots/ is), and that file is never committed anyway: it lives in the shared common
 git dir, so a rule in it applies to every worktree of this clone and travels with none of them.
 
 So: check before you rely on it (`/usr/bin/ls tools/browser-perf/`), and do not tell anyone else a

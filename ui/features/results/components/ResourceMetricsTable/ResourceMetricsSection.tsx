@@ -3,22 +3,26 @@ import { ResourceMetrics } from '@sim/proto/sim_result';
 import { useMemo } from 'react';
 
 import { buildMetricRows, type MetricGrouping, type MetricRow } from '../../model/grouping';
-import type { SimResultData } from '../../model/result_data';
+import { shownPlayer, type SimResultData } from '../../model/result_data';
 import { type MetricsColumnDef, MetricsTable } from '../MetricsTable';
 
 const NO_ROWS: Array<MetricRow<ResourceMetrics>> = [];
 
 const resourceGroups = (resultData: SimResultData, resourceType: ResourceType): Array<Array<ResourceMetrics>> => {
-	const players = resultData.result.getRaidIndexedPlayers(resultData.filter);
-	if (!players.length) return [];
+	const player = shownPlayer(resultData);
+	if (!player) return [];
 
-	return ResourceMetrics.groupById(players[0].getResourceMetrics(resourceType));
+	return ResourceMetrics.groupById(player.getResourceMetrics(resourceType));
 };
 
 const grouping: MetricGrouping<ResourceMetrics> = {
 	merge: metrics => ResourceMetrics.merge(metrics, { removeTag: true, actionIdOverride: metrics[0].unit?.petActionId || undefined }),
 	shouldCollapse: () => true,
 };
+
+// Drops sub-rows that all have the merged row's name, as the mana ticks in and out of the five-second rule do.
+const dropSameNameSubRows = (row: MetricRow<ResourceMetrics>): MetricRow<ResourceMetrics> =>
+	row.subRows?.every(({ metric }) => metric.name === row.metric.name) ? { metric: row.metric } : row;
 
 export interface ResourceMetricsSectionProps {
 	resourceType: ResourceType;
@@ -28,12 +32,15 @@ export interface ResourceMetricsSectionProps {
 }
 
 export const ResourceMetricsSection = ({ resourceType, title, columns, resultData }: ResourceMetricsSectionProps) => {
-	const rows = useMemo(() => (resultData ? buildMetricRows(resourceGroups(resultData, resourceType), grouping) : NO_ROWS), [resultData, resourceType]);
+	const rows = useMemo(
+		() => (resultData ? buildMetricRows(resourceGroups(resultData, resourceType), grouping).map(dropSameNameSubRows) : NO_ROWS),
+		[resultData, resourceType],
+	);
 
 	if (!rows.length) return null;
 
 	return (
-		<div data-testid="resource-metrics-table-container" className="mb-5">
+		<div data-testid="resource-metrics-table-container" className="mb-4">
 			<span data-testid="resource-metrics-table-title" className="text-lg font-bold text-white">
 				{title}
 			</span>

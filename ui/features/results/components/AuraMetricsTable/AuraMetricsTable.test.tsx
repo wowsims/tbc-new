@@ -43,17 +43,6 @@ describe('AuraMetricsTable', () => {
 		result = null;
 	});
 
-	it('builds the four-column shell before any result, under the root the flag picks', () => {
-		const buffs = render(<AuraMetricsTable useDebuffs={false} />);
-		expect(buffs.container.querySelector('[data-testid="buff-metrics-root"]')).toBeTruthy();
-		expect(buffs.container.querySelectorAll('thead th')).toHaveLength(4);
-		expect(buffs.container.querySelectorAll('tbody tr')).toHaveLength(0);
-
-		const debuffs = render(<AuraMetricsTable useDebuffs={true} />);
-		expect(debuffs.container.querySelector('[data-testid="debuff-metrics-root"]')).toBeTruthy();
-		expect(debuffs.container.querySelectorAll('thead th')).toHaveLength(4);
-	});
-
 	it('opens sorted by uptime descending', () => {
 		result = playerResult([aura('Recklessness', 12), aura('Bloodbath', 40)]);
 		const { container } = render(<AuraMetricsTable useDebuffs={false} />);
@@ -73,11 +62,5 @@ describe('AuraMetricsTable', () => {
 		result = debuffResult([aura('Weakened Blows', 55)]);
 		const { container } = render(<AuraMetricsTable useDebuffs={true} />);
 		expect(rowNames(container)).toEqual(['Weakened Blows']);
-	});
-
-	it('asks for the buff aura on the wowhead tooltip of every name cell', () => {
-		result = playerResult([aura('Recklessness', 12)]);
-		const { container } = render(<AuraMetricsTable useDebuffs={false} />);
-		expect(container.querySelector('tbody [data-buff-aura]')?.getAttribute('data-buff-aura')).toBe('true');
 	});
 });

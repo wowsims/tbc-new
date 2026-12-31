@@ -55,7 +55,9 @@ type Unit struct {
 
 	Level int32 // Level of Unit, e.g. Bosses are 83.
 
-	MobType proto.MobType
+	MobType      proto.MobType
+	BleedImmune  bool // A bleed misses this unit (SpellFlagBleed), and no bleed Dot lands (SpellFlagBleed, SpellFlagBleedDot).
+	CreatureMana bool // An enemy with mana to drain, a Paladin-class creature. Its pool never runs dry.
 
 	// Amount of time it takes for the human agent to react to in-game events.
 	// Used by certain APL values and actions.
@@ -86,6 +88,10 @@ type Unit struct {
 
 	// Whether this unit is able to perform actions.
 	enabled bool
+
+	executePhase int32 // 35 or 20 for the execute phase a target is in, 0 above them and for players and pets.
+
+	raidDebuffsHeld bool // A target's only: the raid's debuffs stay off it, its reset included, until Target.ApplyRaidDebuffsAt lands them.
 
 	// Stats this Unit will have at the very start of each Sim iteration.
 	// Includes all equipment / buffs / permanent effects but not temporary
@@ -121,6 +127,11 @@ type Unit struct {
 	// The base spell crit of the class, the whole crit chance of OutcomeBaseSpellCrit.
 	baseSpellCritPercent float64
 
+	// The client form the unit is in; the class writes it.
+	ShapeshiftForm ShapeshiftForm
+	// Leaves the current form, for a cast the form refuses but no form allows. Nil: none.
+	AutoUnshift func(sim *Simulation)
+
 	currentPowerBar PowerBarType
 	healthBar
 	manaBar
@@ -131,6 +142,8 @@ type Unit struct {
 	// All spells that can be cast by this unit.
 	Spellbook                 []*Spell
 	spellRegistrationHandlers []SpellRegisteredHandler
+
+	spellMods []*SpellMod
 
 	// Pets owned by this Unit.
 	PetAgents []PetAgent
@@ -152,6 +165,9 @@ type Unit struct {
 	cdTimers []*Timer
 
 	AttackTables                 []*AttackTable
+	mobTypeBonuses               map[proto.MobType]*mobTypeBonus
+	versusSources                []*versusSource
+	versusEffects                []*proto.VersusEffect // The versus effects of the unit's sources, for the stats sheet.
 	DynamicDamageTakenModifiers  []DynamicDamageTakenModifier
 	DynamicHealingTakenModifiers []DynamicHealingTakenModifier
 	Blockhandler                 func(sim *Simulation, spell *Spell, result *SpellResult)
@@ -185,6 +201,10 @@ type Unit struct {
 	rangedAttackSpeed   float64
 	meleeAndRangedHaste float64
 
+	// On an enemy target, the raid unit whose damage last landed on it in its current life, and when (target_death.go).
+	lastDamagedBy *Unit
+	lastDamagedAt time.Duration
+
 	CurrentTarget   *Unit
 	defaultTarget   *Unit
 	SecondaryTarget *Unit // Only used for NPCs in tank swap AIs currently.
@@ -195,6 +215,11 @@ type Unit struct {
 
 	// Data about the most recently queued spell, otherwise nil.
 	QueuedSpell *QueuedSpell
+
+	// The spell the rotation or a major cooldown is casting, until its Cast returns. Procs never set it.
+	rotationCast *Spell
+	// The path of the APL entry the rotation cast runs for, set only while the sim logs and until its Cast returns.
+	rotationCastEntryPath string
 
 	// Used for reacting to mastery stat changes
 	OnMasteryStatChanged []OnMasteryStatChanged
@@ -226,7 +251,7 @@ func (unit *Unit) getSpellDamageValueImpl(spell *Spell, _ *Unit) float64 {
 }
 
 func (unit *Unit) getAttackPowerValueImpl(spell *Spell, target *Unit) float64 {
-	return unit.GetStat(stats.AttackPower) + target.PseudoStats.BonusAttackPower + spell.Unit.AttackTables[target.UnitIndex].MobTypeBonusStats[target.MobType][stats.RangedAttackPower]
+	return unit.GetStat(stats.AttackPower) + target.PseudoStats.BonusAttackPower + spell.VersusStat(target, stats.AttackPower)
 }
 
 // Units can be disabled for several reasons:
@@ -253,11 +278,22 @@ func (unit *Unit) GetAllOpponents() []*Unit {
 	}
 }
 
+// One value for each enemy, or for each ally, by UnitIndex, and nil for the others.
+func newUnitArray[T any](caster *Unit, enemies bool, build func(*Unit) *T) []*T {
+	values := make([]*T, len(caster.Env.AllUnits))
+	for _, target := range caster.Env.AllUnits {
+		if (target.Type == EnemyUnit) == enemies {
+			values[target.UnitIndex] = build(target)
+		}
+	}
+	return values
+}
+
 func (unit *Unit) LogLabel() string {
 	return "[" + unit.Label + "]"
 }
 
-func (unit *Unit) Log(sim *Simulation, message string, vals ...interface{}) {
+func (unit *Unit) Log(sim *Simulation, message string, vals ...any) {
 	sim.Log(unit.LogLabel()+" "+message, vals...)
 }
 
@@ -279,30 +315,30 @@ func (unit *Unit) GetHighestStatType(statTypeOptions []stats.Stat) stats.Stat {
 func (unit *Unit) GetStat(stat stats.Stat) float64 {
 	return unit.stats[stat]
 }
-func (unit *Unit) AddStats(stat stats.Stats) {
+
+// Panics with the message once the environment is finalized.
+func (unit *Unit) refuseOnceFinalized(message string) {
 	if unit.Env != nil && unit.Env.IsFinalized() {
-		panic("Already finalized, use AddStatsDynamic instead!")
+		panic(message)
 	}
+}
+
+func (unit *Unit) AddStats(stat stats.Stats) {
+	unit.refuseOnceFinalized("Already finalized, use AddStatsDynamic instead!")
 	unit.stats = unit.stats.Add(stat)
 }
 func (unit *Unit) AddStat(stat stats.Stat, amount float64) {
-	if unit.Env != nil && unit.Env.IsFinalized() {
-		panic("Already finalized, use AddStatDynamic instead!")
-	}
+	unit.refuseOnceFinalized("Already finalized, use AddStatDynamic instead!")
 	unit.stats[stat] += amount
 }
 
 func (unit *Unit) AddDynamicDamageTakenModifier(ddtm DynamicDamageTakenModifier) {
-	if unit.Env != nil && unit.Env.IsFinalized() {
-		panic("Already finalized, cannot add dynamic damage taken modifier!")
-	}
+	unit.refuseOnceFinalized("Already finalized, cannot add dynamic damage taken modifier!")
 	unit.DynamicDamageTakenModifiers = append(unit.DynamicDamageTakenModifiers, ddtm)
 }
 
 func (unit *Unit) AddDynamicHealingTakenModifier(dhtm DynamicHealingTakenModifier) {
-	if unit.Env != nil && unit.Env.IsFinalized() {
-		panic("Already finalized, cannot add dynamic healing taken modifier!")
-	}
+	unit.refuseOnceFinalized("Already finalized, cannot add dynamic healing taken modifier!")
 	unit.DynamicHealingTakenModifiers = append(unit.DynamicHealingTakenModifiers, dhtm)
 }
 
@@ -314,44 +350,32 @@ func (unit *Unit) AddReducedCritTakenPercent(amount float64) {
 }
 
 func (unit *Unit) AddOnMasteryStatChanged(omsc OnMasteryStatChanged) {
-	if unit.Env != nil && unit.Env.IsFinalized() {
-		panic("Already finalized, cannot add on mastery stat changed callback!")
-	}
+	unit.refuseOnceFinalized("Already finalized, cannot add on mastery stat changed callback!")
 	unit.OnMasteryStatChanged = append(unit.OnMasteryStatChanged, omsc)
 }
 
 func (unit *Unit) AddOnCastSpeedChanged(ocsc OnSpeedChanged) {
-	if unit.Env != nil && unit.Env.IsFinalized() {
-		panic("Already finalized, cannot add on casting speed changed callback!")
-	}
+	unit.refuseOnceFinalized("Already finalized, cannot add on casting speed changed callback!")
 	unit.OnCastSpeedChanged = append(unit.OnCastSpeedChanged, ocsc)
 }
 
 func (unit *Unit) AddOnMeleeAttackSpeedChanged(ocsc OnSpeedChanged) {
-	if unit.Env != nil && unit.Env.IsFinalized() {
-		panic("Already finalized, cannot add on melee attack speed changed callback!")
-	}
+	unit.refuseOnceFinalized("Already finalized, cannot add on melee attack speed changed callback!")
 	unit.OnMeleeAttackSpeedChanged = append(unit.OnMeleeAttackSpeedChanged, ocsc)
 }
 
 func (unit *Unit) AddOnRangedAttackSpeedChanged(ocsc OnSpeedChanged) {
-	if unit.Env != nil && unit.Env.IsFinalized() {
-		panic("Already finalized, cannot add on ranged attack speed changed callback!")
-	}
+	unit.refuseOnceFinalized("Already finalized, cannot add on ranged attack speed changed callback!")
 	unit.OnRangedAttackSpeedChanged = append(unit.OnRangedAttackSpeedChanged, ocsc)
 }
 
 func (unit *Unit) AddOnMeleeAndRangedHasteChanged(ocsc OnSpeedChanged) {
-	if unit.Env != nil && unit.Env.IsFinalized() {
-		panic("Already finalized, cannot add on melee and ranged haste changed callback!")
-	}
+	unit.refuseOnceFinalized("Already finalized, cannot add on melee and ranged haste changed callback!")
 	unit.OnMeleeAndRangedHasteChanged = append(unit.OnMeleeAndRangedHasteChanged, ocsc)
 }
 
 func (unit *Unit) AddOnTemporaryStatsChange(otsc OnTemporaryStatsChange) {
-	if unit.Env != nil && unit.Env.IsFinalized() {
-		panic("Already finalized, cannot add on temporary stats change callback!")
-	}
+	unit.refuseOnceFinalized("Already finalized, cannot add on temporary stats change callback!")
 	unit.OnTemporaryStatsChanges = append(unit.OnTemporaryStatsChanges, otsc)
 }
 
@@ -366,6 +390,8 @@ func (unit *Unit) addStatsDynamic(sim *Simulation, bonus *stats.Stats) {
 		panic("Not finalized, use AddStats instead!")
 	}
 
+	// The regen so far meets the max mana it had.
+	unit.creditManaTicks()
 	unit.statsWithoutDeps.AddInplace(bonus)
 
 	if !unit.Env.MeasuringStats || unit.Env.State == Finalized {
@@ -399,7 +425,7 @@ func (unit *Unit) AddStatDynamic(sim *Simulation, stat stats.Stat, amount float6
 
 func (unit *Unit) processDynamicBonus(sim *Simulation, bonus *stats.Stats) {
 	if bonus[stats.MP5] != 0 || bonus[stats.Intellect] != 0 || bonus[stats.Spirit] != 0 {
-		unit.UpdateManaRegenRates()
+		unit.UpdateManaRegenRates(sim)
 	}
 	// A higher maximum leaves current mana alone; a lower one clamps it (EV-0013).
 	if bonus[stats.Mana] != 0 && unit.HasManaBar() {
@@ -437,6 +463,7 @@ func (unit *Unit) processDynamicBonus(sim *Simulation, bonus *stats.Stats) {
 
 func (unit *Unit) EnableDynamicStatDep(sim *Simulation, dep *stats.StatDependency) {
 	if unit.StatDependencyManager.EnableDynamicStatDep(dep) {
+		unit.creditManaTicks()
 		oldStats := unit.stats
 		unit.stats = unit.ApplyStatDependencies(unit.statsWithoutDeps).FloorGameStats()
 		d := unit.stats.Subtract(oldStats)
@@ -449,6 +476,7 @@ func (unit *Unit) EnableDynamicStatDep(sim *Simulation, dep *stats.StatDependenc
 }
 func (unit *Unit) DisableDynamicStatDep(sim *Simulation, dep *stats.StatDependency) {
 	if unit.StatDependencyManager.DisableDynamicStatDep(dep) {
+		unit.creditManaTicks()
 		oldStats := unit.stats
 		unit.stats = unit.ApplyStatDependencies(unit.statsWithoutDeps).FloorGameStats()
 		d := unit.stats.Subtract(oldStats)
@@ -464,6 +492,7 @@ func (unit *Unit) UpdateDynamicStatDep(sim *Simulation, dep *stats.StatDependenc
 	dep.UpdateValue(newAmount)
 
 	if unit.Env.IsFinalized() {
+		unit.creditManaTicks()
 		oldStats := unit.stats
 		unit.stats = unit.ApplyStatDependencies(unit.statsWithoutDeps).FloorGameStats()
 		statsChange := unit.stats.Subtract(oldStats)
@@ -774,6 +803,7 @@ func (unit *Unit) reset(sim *Simulation, _ Agent) {
 		unit.reactionDrawnAt = NeverExpires
 		unit.eventLookAt = NeverExpires
 	}
+	unit.lastDamagedBy = nil
 	unit.Metrics.reset()
 	unit.ResetStatDeps()
 	unit.statsWithoutDeps = unit.initialStatsWithoutDeps
@@ -788,7 +818,7 @@ func (unit *Unit) reset(sim *Simulation, _ Agent) {
 	unit.manaBar.reset()
 	unit.focusBar.reset(sim)
 	unit.healthBar.reset(sim)
-	unit.UpdateManaRegenRates()
+	unit.UpdateManaRegenRates(sim)
 
 	unit.energyBar.reset(sim)
 	unit.rageBar.reset(sim)
@@ -833,6 +863,7 @@ func (unit *Unit) doneIteration(sim *Simulation) {
 	unit.Hardcast = Hardcast{}
 
 	unit.manaBar.doneIteration(sim)
+	unit.energyBar.doneIteration(sim)
 	unit.rageBar.doneIteration()
 
 	unit.auraTracker.doneIteration(sim)
@@ -865,6 +896,11 @@ func (unit *Unit) GetUnit(ref *proto.UnitReference) *Unit {
 }
 
 func (unit *Unit) GetMetadata() *proto.UnitMetadata {
+	return unit.metadata(unit)
+}
+
+// casters are the units whose spells can cast this unit's auras, which decides an aura's category.
+func (unit *Unit) metadata(casters ...*Unit) *proto.UnitMetadata {
 	metadata := &proto.UnitMetadata{
 		Name: unit.Label,
 	}
@@ -873,33 +909,47 @@ func (unit *Unit) GetMetadata() *proto.UnitMetadata {
 		return &proto.SpellStats{
 			Id: spell.ActionID.ToProto(),
 
-			IsCastable:      spell.Flags.Matches(SpellFlagAPL),
-			IsChanneled:     spell.Flags.Matches(SpellFlagChanneled),
-			IsMajorCooldown: spell.Flags.Matches(SpellFlagMCD),
-			HasDot:          spell.dots != nil || spell.aoeDot != nil || (spell.RelatedDotSpell != nil && (spell.RelatedDotSpell.dots != nil || spell.RelatedDotSpell.aoeDot != nil)),
-			HasShield:       spell.shields != nil || spell.selfShield != nil,
-			PrepullOnly:     spell.Flags.Matches(SpellFlagPrepullOnly),
-			EncounterOnly:   spell.Flags.Matches(SpellFlagEncounterOnly),
-			HasCastTime:     spell.DefaultCast.CastTime > 0,
-			IsFriendly:      spell.Flags.Matches(SpellFlagHelpful),
-			IsPotion:        spell.Flags.Matches(SpellFlagPotion),
-			IsConjured:      spell.Flags.Matches(SpellFlagConjured),
-			HasExpectedTick: spell.expectedTickDamageInternal != nil,
-			HasMissileSpeed: spell.MissileSpeed > 0.0,
-			HasRanks:        spell.Rank > 0,
+			IsCastable:         spell.Flags.Matches(SpellFlagAPL),
+			IsChanneled:        spell.Flags.Matches(SpellFlagChanneled),
+			IsMajorCooldown:    spell.Flags.Matches(SpellFlagMCD),
+			HasDot:             spell.dots != nil || spell.aoeDot != nil || (spell.RelatedDotSpell != nil && (spell.RelatedDotSpell.dots != nil || spell.RelatedDotSpell.aoeDot != nil)),
+			HasShield:          spell.shields != nil || spell.selfShield != nil,
+			PrepullOnly:        spell.Flags.Matches(SpellFlagPrepullOnly),
+			EncounterOnly:      spell.Flags.Matches(SpellFlagEncounterOnly),
+			HasCastTime:        spell.DefaultCast.CastTime > 0,
+			IsFriendly:         spell.Flags.Matches(SpellFlagHelpful),
+			IsPotion:           spell.Flags.Matches(SpellFlagPotion),
+			IsConjured:         spell.Flags.Matches(SpellFlagConjured),
+			HasExpectedTick:    spell.expectedTickDamageInternal != nil,
+			HasExpectedInitial: spell.expectedInitialDamageInternal != nil,
+			HasMissileSpeed:    spell.MissileSpeed > 0.0,
+			HasRanks:           spell.Rank > 0,
+			Category:           spell.category(),
+			MenuGroup:          spell.MenuGroup,
 		}
 	})
 
+	auraStats := func(aura *Aura, id ActionID) *proto.AuraStats {
+		return &proto.AuraStats{
+			Id:                 id.ToProto(),
+			MaxStacks:          aura.MaxStacks,
+			HasIcd:             aura.Icd != nil,
+			HasExclusiveEffect: len(aura.ExclusiveEffects) > 0,
+			Category:           auraCategory(aura, casters),
+			MenuGroup:          aura.MenuGroup,
+		}
+	}
 	aplAuras := FilterSlice(unit.auras, func(aura *Aura) bool {
 		return !aura.ActionID.IsEmptyAction()
 	})
 	metadata.Auras = MapSlice(aplAuras, func(aura *Aura) *proto.AuraStats {
-		return &proto.AuraStats{
-			Id:                 aura.ActionID.ToProto(),
-			MaxStacks:          aura.MaxStacks,
-			HasIcd:             aura.Icd != nil,
-			HasExclusiveEffect: len(aura.ExclusiveEffects) > 0,
-		}
+		return auraStats(aura, aura.ActionID)
+	})
+	icdAuras := FilterSlice(unit.auras, func(aura *Aura) bool {
+		return aura.ActionID.IsEmptyAction() && aura.Icd != nil && !aura.ActionIDForProc.IsEmptyAction()
+	})
+	metadata.IcdAuras = MapSlice(icdAuras, func(aura *Aura) *proto.AuraStats {
+		return auraStats(aura, aura.ActionIDForProc)
 	})
 
 	return metadata
@@ -919,7 +969,11 @@ func (unit *Unit) GetBlockFromRating() float64 {
 	return unit.stats[stats.BlockPercent] + unit.stats[stats.BlockRating]/BlockRatingPerBlockPercent/100
 }
 
+// The defender's chances to dodge, parry and block the spell. A spell flagged No Active Defense meets none.
 func (unit *Unit) GetTotalDodgeChanceAsDefender(spell *Spell, atkTable *AttackTable) float64 {
+	if spell.Flags.Matches(SpellFlagNoActiveDefense) {
+		return 0
+	}
 	chance := unit.PseudoStats.BaseDodgeChance +
 		atkTable.BaseDodgeChance +
 		unit.GetDodgeFromRating() -
@@ -930,6 +984,9 @@ func (unit *Unit) GetTotalDodgeChanceAsDefender(spell *Spell, atkTable *AttackTa
 }
 
 func (unit *Unit) GetTotalParryChanceAsDefender(spell *Spell, atkTable *AttackTable) float64 {
+	if spell.Flags.Matches(SpellFlagNoActiveDefense) {
+		return 0
+	}
 	chance := unit.PseudoStats.BaseParryChance +
 		atkTable.BaseParryChance +
 		unit.GetParryFromRating() -
@@ -946,7 +1003,10 @@ func (unit *Unit) GetTotalChanceToBeMissedAsDefender(atkTable *AttackTable) floa
 	return math.Max(chance, 0.0)
 }
 
-func (unit *Unit) GetTotalBlockChanceAsDefender(atkTable *AttackTable) float64 {
+func (unit *Unit) GetTotalBlockChanceAsDefender(spell *Spell, atkTable *AttackTable) float64 {
+	if spell.Flags.Matches(SpellFlagNoActiveDefense) {
+		return 0
+	}
 	chance := unit.PseudoStats.BaseBlockChance +
 		atkTable.BaseBlockChance +
 		unit.GetBlockFromRating() +
@@ -973,6 +1033,6 @@ func (unit *Unit) GetTotalAvoidanceChance(spell *Spell, atkTable *AttackTable) f
 	miss := unit.GetTotalChanceToBeMissedAsDefender(atkTable)
 	dodge := unit.GetTotalDodgeChanceAsDefender(spell, atkTable)
 	parry := unit.GetTotalParryChanceAsDefender(spell, atkTable)
-	block := unit.GetTotalBlockChanceAsDefender(atkTable)
+	block := unit.GetTotalBlockChanceAsDefender(spell, atkTable)
 	return miss + dodge + parry + block
 }

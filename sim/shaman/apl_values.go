@@ -18,6 +18,7 @@ func (shaman *Shaman) NewAPLValue(rot *core.APLRotation, config *proto.APLValue)
 }
 
 type APLValueTotemRemainingTime struct {
+	core.APLDurationValue
 	core.DefaultAPLValueImpl
 	shaman              *Shaman
 	totemType           proto.ShamanTotems_TotemType
@@ -34,9 +35,6 @@ func (shaman *Shaman) newValueTotemRemainingTime(rot *core.APLRotation, config *
 		totemType:           config.TotemType,
 		includeReactionTime: config.IncludeReactionTime,
 	}
-}
-func (value *APLValueTotemRemainingTime) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeDuration
 }
 func (value *APLValueTotemRemainingTime) GetDuration(sim *core.Simulation) time.Duration {
 	delay := core.TernaryDuration(value.includeReactionTime, value.shaman.ReactionTime, 0)

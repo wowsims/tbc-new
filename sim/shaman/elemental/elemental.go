@@ -13,13 +13,6 @@ func RegisterElementalShaman() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewElementalShaman(character, options)
 		},
-		func(player *proto.Player, spec interface{}) {
-			playerSpec, ok := spec.(*proto.Player_ElementalShaman)
-			if !ok {
-				panic("Invalid spec value for Elemental Shaman!")
-			}
-			player.Spec = playerSpec
-		},
 	)
 }
 
@@ -54,22 +47,6 @@ func (eleShaman *ElementalShaman) Initialize() {
 	// eleShaman.RegisterWindfuryImbue(eleShaman.GetImbueProcMask(proto.ShamanImbue_WindfuryWeapon))
 }
 
-func (ele *ElementalShaman) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
-	ele.Shaman.AddRaidBuffs(raidBuffs)
-}
-
-func (ele *ElementalShaman) ApplyTalents() {
-	ele.Shaman.ApplyTalents()
-}
-
 type ElementalShaman struct {
 	*shaman.Shaman
-}
-
-func (eleShaman *ElementalShaman) GetShaman() *shaman.Shaman {
-	return eleShaman.Shaman
-}
-
-func (eleShaman *ElementalShaman) Reset(sim *core.Simulation) {
-	eleShaman.Shaman.Reset(sim)
 }

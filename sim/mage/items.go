@@ -60,9 +60,7 @@ var ItemSetTirisfalRegalia = core.NewItemSet(core.ItemSet{
 				ProcMask: core.ProcMaskSpellDamage,
 				Outcome:  core.OutcomeCrit,
 
-				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					madnessAura.Activate(sim)
-				},
+				Handler: core.ActivateAura(madnessAura.Aura),
 			})
 		},
 	},
@@ -105,14 +103,10 @@ func init() {
 			ActionID:       core.ActionID{ItemID: 30720},
 			ClassSpellMask: MageSpellManaGem,
 			Callback:       core.CallbackOnCastComplete,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				aura.Activate(sim)
-			},
+			Handler:        core.ActivateAura(aura.Aura),
 		})
 
-		eligibleSlots := mage.ItemSwap.EligibleSlotsForItem(30720)
-		mage.AddStatProcBuff(30720, aura, false, eligibleSlots)
-		mage.ItemSwap.RegisterProc(30720, mage.SerpentCoilBraid)
+		mage.AddItemStatProc(30720, aura, mage.SerpentCoilBraid)
 	})
 
 	// Ashtongue Talisman of Insight
@@ -135,13 +129,9 @@ func init() {
 			ClassSpellsOnly: true,
 			Outcome:         core.OutcomeCrit,
 			Callback:        core.CallbackOnSpellHitDealt,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				aura.Activate(sim)
-			},
+			Handler:         core.ActivateAura(aura.Aura),
 		})
 
-		eligibleSlots := character.ItemSwap.EligibleSlotsForItem(32488)
-		character.AddStatProcBuff(32488, aura, false, eligibleSlots)
-		character.ItemSwap.RegisterProc(32488, procAura)
+		character.AddItemStatProc(32488, aura, procAura)
 	})
 }

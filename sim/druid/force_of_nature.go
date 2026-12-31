@@ -25,7 +25,7 @@ func (druid *Druid) registerForceOfNatureCD() {
 		Duration: time.Second * 30,
 	})
 	druid.ForceOfNature = druid.RegisterSpell(Humanoid|Moonkin, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 33831},
+		SpellID:        33831,
 		ClassSpellMask: DruidSpellForceOfNature,
 		Flags:          core.SpellFlagAPL,
 		ManaCost: core.ManaCostOptions{
@@ -98,14 +98,9 @@ func (druid *Druid) newTreant(idx int) *TreantPet {
 
 		// Treant spawns in front of boss but moves behind after first swing.
 		treant.PseudoStats.InFrontOfTarget = true
-		pa := sim.GetConsumedPendingActionFromPool()
-		pa.NextActionAt = sim.CurrentTime + time.Millisecond*1500
-
-		pa.OnAction = func(_ *core.Simulation) {
+		sim.RunAt(sim.CurrentTime+time.Millisecond*1500, core.ActionPriorityGCD, func(_ *core.Simulation) {
 			treant.PseudoStats.InFrontOfTarget = false
-		}
-
-		sim.AddPendingAction(pa)
+		})
 	}
 	treant.OnPetDisable = treant.disable
 

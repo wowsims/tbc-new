@@ -35,6 +35,20 @@
 									"lhs": { "spellCastTime": { "spellId": { "spellId": 25442, "rank": 6 } } },
 									"rhs": { "const": { "val": "1s" } }
 								}
+							},
+							{
+								"or": {
+									"vals": [
+										{ "cmp": { "op": "OpGe", "lhs": { "numberTargets": {} }, "rhs": { "const": { "val": "2" } } } },
+										{
+											"cmp": {
+												"op": "OpLe",
+												"lhs": { "spellTimeToReady": { "spellId": { "spellId": 25442, "rank": 6 } } },
+												"rhs": { "const": { "val": "0s" } }
+											}
+										}
+									]
+								}
 							}
 						]
 					}

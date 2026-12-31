@@ -1,17 +1,48 @@
-import { GemSocket, ItemCellAnchor } from '@features/gear/components/ItemCell';
+import { EquippedItemIcon, GemSocket } from '@features/gear/components/ItemCell';
+import { useEquippedItemIcon } from '@features/gear/hooks/useEquippedItemIcon';
 import { useOpenSelectorModal } from '@features/gear/hooks/useSelectorModal';
-import { getEmptySlotIconUrl } from '@features/gear/model/empty_slot_icons';
 import { SelectorModalTabs } from '@features/gear/types';
 import type { ItemSlot } from '@generated/proto/common';
 import { translateSlotName } from '@i18n/localization';
 import { useSimHost } from '@sim/context/SimHostContext';
 import { usePlayerStore } from '@sim/hooks/usePlayerStore';
-import { useActionId } from '@ui-kit/hooks/useActionId';
-import { useEquippedItemWowheadDataset } from '@ui-kit/hooks/useEquippedItemWowheadDataset';
-import clsx from 'clsx';
-import { useMemo } from 'react';
+import type { EquippedItem } from '@sim/proto/equipped_item';
+import type { TooltipAttributes } from '@sim/proto/tooltips';
 
 import { createItemSwapGearData } from '../../model/gear_data';
+
+export interface ItemSwapIconViewProps {
+	slot: ItemSlot;
+	/** The swap item in the slot, or `null` to draw the slot's empty art. */
+	item: EquippedItem | null;
+	iconUrl: string;
+	name: string;
+	href: string;
+	/** The swap item's tooltip, on the icon. */
+	tooltip?: TooltipAttributes;
+	onOpen: () => void;
+}
+
+export const ItemSwapIconView = ({ slot, item, iconUrl, name, href, tooltip, onOpen }: ItemSwapIconViewProps) => (
+	<EquippedItemIcon
+		slot={slot}
+		item={item}
+		iconUrl={iconUrl}
+		href={href}
+		tooltip={tooltip}
+		onOpen={onOpen}
+		sockets={item?.allSocketColors().map((socketColor, gemIdx) => (
+			<GemSocket
+				key={gemIdx}
+				socketColor={socketColor}
+				gem={item.gems[gemIdx] ?? null}
+				className="focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-link"
+			/>
+		))}
+		label={name || translateSlotName(slot) || undefined}
+		className="focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-link"
+	/>
+);
 
 export interface ItemSwapIconProps {
 	slot: ItemSlot;
@@ -24,38 +55,17 @@ export const ItemSwapIcon = ({ slot }: ItemSwapIconProps) => {
 
 	const item = usePlayerStore('itemSwapGear').getEquippedItem(slot);
 
-	const actionId = useMemo(() => item?.asActionId(), [item]);
-	const { iconUrl, name, href } = useActionId(actionId);
-
-	const wowheadProps = useEquippedItemWowheadDataset(player, item);
+	const { iconUrl, name, href, tooltip } = useEquippedItemIcon(item);
 
 	return (
-		<div className="relative items-center" data-testid="icon-picker-root">
-			<ItemCellAnchor
-				className={clsx(
-					'ui-icon-picker-swatch size-16 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-link',
-					item ? 'filter-none' : 'grayscale',
-				)}
-				data-testid="icon-picker-button"
-				data-active={item ? '' : undefined}
-				role="button"
-				aria-label={name || translateSlotName(slot) || undefined}
-				href={href || undefined}
-				data-whtticon={item ? 'false' : undefined}
-				onActivate={() => openSelectorModal(slot, SelectorModalTabs.Items, createItemSwapGearData(player, slot))}
-				style={{ backgroundImage: `url('${(item && iconUrl) || getEmptySlotIconUrl(slot)}')` }}
-				{...wowheadProps}
-			/>
-			<div className="ui-item-picker-sockets-container" data-testid="item-picker-sockets-container">
-				{item?.allSocketColors().map((socketColor, gemIdx) => (
-					<GemSocket
-						key={gemIdx}
-						socketColor={socketColor}
-						gem={item.gems[gemIdx] ?? null}
-						className="focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-link"
-					/>
-				))}
-			</div>
-		</div>
+		<ItemSwapIconView
+			slot={slot}
+			item={item}
+			iconUrl={iconUrl}
+			name={name}
+			href={href}
+			tooltip={tooltip}
+			onOpen={() => openSelectorModal(slot, SelectorModalTabs.Items, createItemSwapGearData(player, slot))}
+		/>
 	);
 };

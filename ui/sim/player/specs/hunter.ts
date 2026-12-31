@@ -1,47 +1,15 @@
 import { Class, Spec } from '@generated/proto/common';
 
-import { getSpecSitePath, LaunchStatus, Phase } from '../../constants/other';
-import { IconSize } from '../player_class';
-import { PlayerSpec, SimStatus } from '../player_spec';
+import { getSpecSitePath, LaunchStatus } from '../../constants/other';
+import { definePlayerSpec } from '../player_spec';
 
-export class Hunter extends PlayerSpec<Spec.SpecHunter> {
-	static specIndex = 0;
-	static specID = Spec.SpecHunter as Spec.SpecHunter;
-	static classID = Class.ClassHunter as Class.ClassHunter;
-	static friendlyName = 'Hunter';
-	static simLink = getSpecSitePath('hunter', 'dps');
-
-	static isTankSpec = false;
-	static isHealingSpec = false;
-	static isRangedDpsSpec = true;
-	static isMeleeDpsSpec = false;
-
-	static canDualWield = true;
-
-	static launch: SimStatus = {
-		phase: Phase.Phase3,
-		status: LaunchStatus.Alpha,
-	};
-
-	readonly specIndex = Hunter.specIndex;
-	readonly specID = Hunter.specID;
-	readonly classID = Hunter.classID;
-	readonly friendlyName = Hunter.friendlyName;
-	readonly simLink = Hunter.simLink;
-
-	readonly isTankSpec = Hunter.isTankSpec;
-	readonly isHealingSpec = Hunter.isHealingSpec;
-	readonly isRangedDpsSpec = Hunter.isRangedDpsSpec;
-	readonly isMeleeDpsSpec = Hunter.isMeleeDpsSpec;
-	readonly canDualWield = Hunter.canDualWield;
-
-	readonly launch = Hunter.launch;
-
-	static getIcon = (size: IconSize): string => {
-		return `https://wow.zamimg.com/images/wow/icons/${size}/class_hunter.jpg`;
-	};
-
-	getIcon = (size: IconSize): string => {
-		return Hunter.getIcon(size);
-	};
-}
+export const Hunter = definePlayerSpec<Spec.SpecHunter>({
+	specIndex: 0,
+	specID: Spec.SpecHunter,
+	classID: Class.ClassHunter,
+	friendlyName: 'Hunter',
+	simLink: getSpecSitePath('hunter', 'dps'),
+	status: LaunchStatus.Alpha,
+	icon: 'class_hunter',
+	isRangedDpsSpec: true,
+});

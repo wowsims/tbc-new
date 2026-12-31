@@ -11,7 +11,7 @@ func (druid *Druid) registerFerociousBiteSpell() {
 	var energyMetrics *core.ResourceMetrics
 
 	druid.FerociousBite = druid.RegisterSpell(Cat, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: ferociousBiteRank.SpellID},
+		SpellID:        ferociousBiteRank.SpellID,
 		SpellSchool:    ferociousBiteRank.SpellSchool,
 		DefenseType:    ferociousBiteRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,

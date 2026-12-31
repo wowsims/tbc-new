@@ -46,9 +46,7 @@ func (paladin *Paladin) registerRighteousFury() {
 			},
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			spell.RelatedSelfBuff.Activate(sim)
-		},
+		ApplyEffects: rfAura.ActivateOnCast,
 
 		RelatedSelfBuff: rfAura,
 	})

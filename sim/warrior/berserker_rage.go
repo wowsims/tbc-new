@@ -33,9 +33,7 @@ func (war *Warrior) registerBerserkerRage() {
 				Duration: time.Second * 30,
 			},
 		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BerserkerStance)
-		},
+		ExtraCastCondition: war.inStance(BerserkerStance),
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
 			if war.BerserkerRageRageGain > 0 {
 				war.AddRage(sim, war.BerserkerRageRageGain, rageMetrics)

@@ -1,13 +1,16 @@
-import { isCustomEntry, type SidebarRegistry } from '@ui-kit/sidebar_registry';
+import { isCustomEntry, type SidebarRegistry } from '@app/sidebar_registry';
 import { SidebarActionButton } from '@ui-kit/SidebarActionButton';
 import { Fragment, useSyncExternalStore } from 'react';
 
 export interface SidebarActionsProps {
 	registry: SidebarRegistry;
+	/** Only the power tools, or only the rest. Unset shows every entry. */
+	powerTools?: boolean;
 }
 
-export const SidebarActions = ({ registry }: SidebarActionsProps) => {
-	const entries = useSyncExternalStore(registry.subscribe, registry.getEntries);
+export const SidebarActions = ({ registry, powerTools }: SidebarActionsProps) => {
+	const registered = useSyncExternalStore(registry.subscribe, registry.getEntries);
+	const entries = powerTools === undefined ? registered : registered.filter(entry => !!entry.powerTool === powerTools);
 
 	return (
 		<>

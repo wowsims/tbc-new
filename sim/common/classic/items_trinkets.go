@@ -28,10 +28,7 @@ func init() {
 		})
 
 		procTrigger.ApplyOnInit(func(aura *core.Aura, sim *core.Simulation) {
-			config := *character.AutoAttacks.MHConfig()
-			config.ActionID = config.ActionID.WithTag(11815)
-			config.Flags |= core.SpellFlagPassiveSpell
-			handOfJusticeSpell = character.GetOrRegisterSpell(config)
+			handOfJusticeSpell = character.RegisterExtraSwing(11815)
 		})
 
 		character.ItemSwap.RegisterProc(11815, procTrigger)

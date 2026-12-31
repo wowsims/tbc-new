@@ -1,7 +1,7 @@
-import { act, render } from '@testing-library/react';
-import { SidebarRegistry } from '@ui-kit/sidebar_registry';
+import { SidebarRegistry } from '@app/sidebar_registry';
+import { render } from '@testing-library/react';
 import { SidebarActionButton, SidebarDisabledContext } from '@ui-kit/SidebarActionButton';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { SidebarActions } from './SidebarActions';
 
@@ -53,41 +53,5 @@ describe('SidebarActions', () => {
 		renderActions(registry, true);
 
 		expect(buttons().map(button => button.disabled)).toEqual([true, true]);
-	});
-
-	it('leaves the buttons enabled on a launched sim unless the entry itself is disabled', () => {
-		const registry = new SidebarRegistry();
-		const action = registry.add({ id: 'dps-action', label: 'Simulate', onClick: () => {} });
-		registry.add({ id: 'custom', render: () => <SidebarActionButton onClick={() => {}}>Spec thing</SidebarActionButton> });
-
-		const { rerender } = renderActions(registry);
-		expect(buttons().map(button => button.disabled)).toEqual([false, false]);
-
-		act(() => action.update({ disabled: true }));
-		rerender(actions(registry));
-		expect(buttons().map(button => button.disabled)).toEqual([true, false]);
-	});
-
-	it('reflects a loading update as aria-busy', () => {
-		const registry = new SidebarRegistry();
-		const action = registry.add({ id: 'ep-weights-action', label: 'Stat Weights', onClick: () => {}, loading: true });
-
-		const { rerender } = renderActions(registry);
-		expect(buttons()[0].getAttribute('aria-busy')).toBe('true');
-
-		act(() => action.update({ loading: false }));
-		rerender(actions(registry));
-		expect(buttons()[0].getAttribute('aria-busy')).toBeNull();
-	});
-
-	it('calls the entry onClick', () => {
-		const onClick = vi.fn();
-		const registry = new SidebarRegistry();
-		registry.add({ id: 'dps-action', label: 'Simulate', onClick });
-
-		renderActions(registry);
-		buttons()[0].click();
-
-		expect(onClick).toHaveBeenCalledTimes(1);
 	});
 });

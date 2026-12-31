@@ -39,10 +39,9 @@ func (rogue *Rogue) registerSliceAndDice() {
 		},
 	})
 
-	rogue.SliceAndDice = rogue.RegisterSpell(core.SpellConfig{
+	config := core.SpellConfig{
 		ActionID:       actionID,
 		Flags:          SpellFlagFinisher | core.SpellFlagAPL,
-		MetricSplits:   6,
 		ClassSpellMask: RogueSpellSliceAndDice,
 
 		EnergyCost: core.EnergyCostOptions{
@@ -53,12 +52,6 @@ func (rogue *Rogue) registerSliceAndDice() {
 				GCD: sliceAndDiceRank.GCD,
 			},
 			IgnoreHaste: true,
-			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				spell.SetMetricsSplit(rogue.ComboPoints())
-			},
-		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return rogue.ComboPoints() > 0
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
@@ -70,7 +63,9 @@ func (rogue *Rogue) registerSliceAndDice() {
 		},
 
 		RelatedSelfBuff: rogue.SliceAndDiceAura,
-	})
+	}
+	rogue.finisher(&config)
+	rogue.SliceAndDice = rogue.RegisterSpell(config)
 }
 
 func (rogue *Rogue) getSliceDuration(comboPoints int32) time.Duration {

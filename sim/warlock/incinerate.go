@@ -9,7 +9,7 @@ var incinerateCoeff = incinerateRank.Direct.BonusCoefficient()
 
 func (warlock *Warlock) registerIncinerate() {
 	warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: incinerateRank.SpellID},
+		SpellID:        incinerateRank.SpellID,
 		SpellSchool:    incinerateRank.SpellSchool,
 		ProcMask:       core.ProcMaskSpellDamage,
 		Flags:          core.SpellFlagAPL,
@@ -34,11 +34,7 @@ func (warlock *Warlock) registerIncinerate() {
 			if warlock.Immolate.Dot(target).IsActive() {
 				baseDamage += sim.Roll(111, 128)
 			}
-			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-
-			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
-				spell.DealDamage(sim, result)
-			})
+			spell.DealDamageAfterTravel(sim, spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit))
 		},
 	})
 }

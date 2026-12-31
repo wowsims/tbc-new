@@ -10,7 +10,7 @@ var MindBlastRankMap = spellData.MindBlast
 func (priest *Priest) registerMindBlastSpell(rank shared.SpellData, cdTimer *core.Timer) {
 
 	priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: rank.SpellID},
+		SpellID:        rank.SpellID,
 		SpellSchool:    core.SpellSchoolShadow,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -37,10 +37,6 @@ func (priest *Priest) registerMindBlastSpell(rank shared.SpellData, cdTimer *cor
 		BonusCoefficient:         rank.Direct.BonusCoefficient(),
 		ThreatMultiplier:         1,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := rank.Direct.Damage(sim)
-			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-			spell.DealDamage(sim, result)
-		},
+		ApplyEffects: shared.DealDamage(rank.Direct),
 	})
 }

@@ -18,13 +18,11 @@ var ItemSetJusticarBattlegear = core.NewItemSet(core.ItemSet{
 			agent.(PaladinAgent).GetPaladin().T4Ret2P = setBonusAura
 			setBonusAura.ExposeToAPL(37186)
 		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:       core.SpellMod_DamageDone_Flat,
-				FloatValue: 0.10,
-				ClassMask:  SpellMaskJudgementOfCommand,
-			}).ExposeToAPL(37187)
-		},
+		4: core.SpellModSetBonus(37187, core.SpellModConfig{
+			Kind:       core.SpellMod_DamageDone_Flat,
+			FloatValue: 0.10,
+			ClassMask:  SpellMaskJudgementOfCommand,
+		}),
 	},
 })
 
@@ -35,18 +33,16 @@ var ItemSetCrystalforgeBattlegear = core.NewItemSet(core.ItemSet{
 	ID:   629,
 	Name: "Crystalforge Battlegear",
 	Bonuses: map[int32]core.ApplySetBonus{
-		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:      core.SpellMod_PowerCost_Flat,
-				ClassMask: SpellMaskJudgement,
-				IntValue:  -35,
-			}).ExposeToAPL(37194)
-		},
+		2: core.SpellModSetBonus(37194, core.SpellModConfig{
+			Kind:      core.SpellMod_PowerCost_Flat,
+			ClassMask: SpellMaskJudgement,
+			IntValue:  -35,
+		}),
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
 			paladin := agent.(PaladinAgent).GetPaladin()
 
 			divineLightHeal := paladin.RegisterSpell(core.SpellConfig{
-				ActionID:    core.ActionID{SpellID: 37196},
+				SpellID:     37196,
 				SpellSchool: core.SpellSchoolHoly,
 				DefenseType: core.DefenseTypeMagic,
 				ProcMask:    core.ProcMaskSpellHealing,
@@ -68,9 +64,7 @@ var ItemSetCrystalforgeBattlegear = core.NewItemSet(core.ItemSet{
 				ClassSpellMask: SpellMaskAllJudgements,
 				ProcChance:     0.06,
 
-				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					divineLightHeal.Cast(sim, &paladin.Unit)
-				},
+				Handler: core.CastOnSelf(divineLightHeal),
 			}).ExposeToAPL(37195)
 		},
 	},
@@ -99,13 +93,11 @@ var ItemSetLightbringerBattlegear = core.NewItemSet(core.ItemSet{
 				},
 			}).ExposeToAPL(38427)
 		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:       core.SpellMod_DamageDone_Flat,
-				ClassMask:  SpellMaskHammerOfWrath,
-				FloatValue: 0.10,
-			}).ExposeToAPL(38424)
-		},
+		4: core.SpellModSetBonus(38424, core.SpellModConfig{
+			Kind:       core.SpellMod_DamageDone_Flat,
+			ClassMask:  SpellMaskHammerOfWrath,
+			FloatValue: 0.10,
+		}),
 	},
 })
 
@@ -116,20 +108,16 @@ var ItemSetJusticarArmor = core.NewItemSet(core.ItemSet{
 	ID:   625,
 	Name: "Justicar Armor",
 	Bonuses: map[int32]core.ApplySetBonus{
-		2: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:       core.SpellMod_DamageDone_Flat,
-				FloatValue: 0.10,
-				ClassMask:  SpellMaskSealOfRighteousness | SpellMaskSealOfVengeance | SpellMaskSealOfBlood,
-			}).ExposeToAPL(37184)
-		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:       core.SpellMod_BaseDamage_Flat,
-				FloatValue: 15 / HolyShieldRankMap.HighestRank().Direct.BonusCoefficient(), // A flat 15 (37185), which the spell's coefficient must not cut.
-				ClassMask:  SpellMaskHolyShieldProc,
-			}).ExposeToAPL(37185)
-		},
+		2: core.SpellModSetBonus(37184, core.SpellModConfig{
+			Kind:       core.SpellMod_DamageDone_Flat,
+			FloatValue: 0.10,
+			ClassMask:  SpellMaskSealOfRighteousness | SpellMaskSealOfVengeance | SpellMaskSealOfBlood,
+		}),
+		4: core.SpellModSetBonus(37185, core.SpellModConfig{
+			Kind:       core.SpellMod_BaseDamage_Flat,
+			FloatValue: 15 / HolyShieldRankMap.HighestRank().Direct.BonusCoefficient(), // A flat 15 (37185), which the spell's coefficient must not cut.
+			ClassMask:  SpellMaskHolyShieldProc,
+		}),
 	},
 })
 
@@ -170,9 +158,7 @@ var ItemSetCrystalforgeArmor = core.NewItemSet(core.ItemSet{
 				Name:           "Crystalforge 4pc",
 				Callback:       core.CallbackOnCastComplete,
 				ClassSpellMask: SpellMaskHolyShield,
-				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					blockValueAura.Activate(sim)
-				},
+				Handler:        core.ActivateAura(blockValueAura),
 			}).ExposeToAPL(37191)
 		},
 	},
@@ -190,12 +176,10 @@ var ItemSetLightbringerArmor = core.NewItemSet(core.ItemSet{
 			// Spiritual Attunement mana bonus handled via the set bonus aura check
 			paladin.T6_4pcAura = setBonusAura.ExposeToAPL(38421)
 		},
-		4: func(agent core.Agent, setBonusAura *core.Aura) {
-			setBonusAura.AttachSpellMod(core.SpellModConfig{
-				Kind:       core.SpellMod_DamageDone_Flat,
-				FloatValue: 0.10,
-				ClassMask:  SpellMaskConsecration,
-			}).ExposeToAPL(38422)
-		},
+		4: core.SpellModSetBonus(38422, core.SpellModConfig{
+			Kind:       core.SpellMod_DamageDone_Flat,
+			FloatValue: 0.10,
+			ClassMask:  SpellMaskConsecration,
+		}),
 	},
 })

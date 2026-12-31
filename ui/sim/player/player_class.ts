@@ -1,6 +1,8 @@
 import { ArmorType, Class, Race, RangedWeaponType, WeaponType } from '@generated/proto/common';
 
-import { PlayerSpec } from './player_spec';
+import { wowheadIconUrl } from '../proto/wowhead';
+import { getClassArmorTypes, getClassRaces, getClassRangedWeaponTypes, getClassWeaponTypes } from './classes/capabilities';
+import type { PlayerSpec } from './player_spec';
 export type IconSize = 'small' | 'medium' | 'large';
 
 export interface EligibleWeaponType {
@@ -8,24 +10,38 @@ export interface EligibleWeaponType {
 	canUseTwoHand?: boolean;
 }
 
-export abstract class PlayerClass<ClassType extends Class> {
-	static classID: Class;
-	static friendlyName: string;
-	static hexColor: string;
-	static specs: Record<string, PlayerSpec<any>>;
-	static races: Race[];
-	static armorTypes: ArmorType[];
-	static weaponTypes: EligibleWeaponType[];
-	static rangedWeaponTypes: RangedWeaponType[];
+export interface PlayerClass<ClassType extends Class> {
+	readonly classID: ClassType;
+	readonly friendlyName: string;
+	readonly hexColor: string;
+	readonly specs: Record<string, PlayerSpec<any>>;
+	readonly races: Race[];
+	readonly armorTypes: ArmorType[];
+	readonly weaponTypes: EligibleWeaponType[];
+	readonly rangedWeaponTypes: RangedWeaponType[];
 
-	abstract readonly classID: ClassType;
-	abstract readonly friendlyName: string;
-	abstract readonly hexColor: string;
-	abstract readonly specs: Record<string, PlayerSpec<any>>;
-	abstract readonly races: Race[];
-	abstract readonly armorTypes: ArmorType[];
-	abstract readonly weaponTypes: EligibleWeaponType[];
-	abstract readonly rangedWeaponTypes: RangedWeaponType[];
-
-	abstract getIcon(size: IconSize): string;
+	getIcon(size: IconSize): string;
 }
+
+type PlayerClassDefinition<ClassType extends Class> = Pick<PlayerClass<ClassType>, 'classID' | 'friendlyName' | 'hexColor'> & {
+	icon: string;
+	specs: PlayerSpec<any>[];
+};
+
+export const definePlayerClass = <ClassType extends Class>({
+	classID,
+	friendlyName,
+	hexColor,
+	icon,
+	specs,
+}: PlayerClassDefinition<ClassType>): PlayerClass<ClassType> => ({
+	classID,
+	friendlyName,
+	hexColor,
+	specs: Object.fromEntries(specs.map(spec => [spec.friendlyName, spec])),
+	races: getClassRaces(classID),
+	armorTypes: getClassArmorTypes(classID),
+	weaponTypes: getClassWeaponTypes(classID),
+	rangedWeaponTypes: getClassRangedWeaponTypes(classID),
+	getIcon: size => wowheadIconUrl(icon, size),
+});

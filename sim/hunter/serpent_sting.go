@@ -11,7 +11,7 @@ func (hunter *Hunter) registerSerpentStingSpell() {
 	serpentStingTick := serpentStingRank.Periodic.(shared.SpellDataPeriodic)
 
 	hunter.SerpentSting = hunter.RegisterRangedSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: serpentStingRank.SpellID},
+		SpellID:     serpentStingRank.SpellID,
 		SpellSchool: serpentStingRank.SpellSchool,
 		DefenseType: serpentStingRank.DefenseType,
 		// A cast, not a proc, but one that must not read as a ranged hit to on-hit listeners; what
@@ -37,9 +37,7 @@ func (hunter *Hunter) registerSerpentStingSpell() {
 				baseDmg := dot.Spell.RangedAttackPower(target)*0.02 + serpentStingTick.Damage(sim)
 				dot.Snapshot(target, baseDmg)
 			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
+			OnTick: core.DealSnapshotTick,
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {

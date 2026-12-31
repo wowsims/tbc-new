@@ -77,7 +77,7 @@ export const protoStatNameI18nKeys: Record<string, string> = {
 	['MeleeHitRating']: 'melee_hit_rating',
 	['MeleeCritRating']: 'melee_crit_rating',
 	['MeleeHasteRating']: 'melee_haste_rating',
-	['ExpertiseRating']: 'expertise_rating',
+	['ExpertiseRating']: 'expertise',
 	['HitRating']: 'hit_rating',
 	['CritRating']: 'crit_rating',
 	['HasteRating']: 'haste_rating',
@@ -102,11 +102,11 @@ export const protoStatNameI18nKeys: Record<string, string> = {
 	['Health']: 'health',
 	['Mana']: 'mana',
 	['MP5']: 'mp5',
-	['PhysicalHitPercent']: 'physical_hit_percent',
-	['SpellHitPercent']: 'spell_hit_percent',
-	['PhysicalCritPercent']: 'physical_crit_percent',
-	['SpellCritPercent']: 'spell_crit_percent',
-	['BlockPercent']: 'block_percent',
+	['PhysicalHitPercent']: 'melee_hit',
+	['SpellHitPercent']: 'spell_hit',
+	['PhysicalCritPercent']: 'melee_crit',
+	['SpellCritPercent']: 'spell_crit',
+	['BlockPercent']: 'block',
 	['DefenseRating']: 'defense_rating',
 	['BlockRating']: 'block_rating',
 	['BlockValue']: 'block_value',
@@ -115,6 +115,7 @@ export const protoStatNameI18nKeys: Record<string, string> = {
 	['FrostResistance']: 'frost_resistance',
 	['NatureResistance']: 'nature_resistance',
 	['ShadowResistance']: 'shadow_resistance',
+	['PhysicalDamage']: 'physical_damage',
 };
 
 export const pseudoStatI18nKeys: Record<PseudoStat, string> = {
@@ -145,6 +146,24 @@ export const pseudoStatI18nKeys: Record<PseudoStat, string> = {
 	[PseudoStat.PseudoStatBlockValuePerStrength]: 'block_per_strength',
 	[PseudoStat.PseudoStatRangedHitPercent]: 'ranged_hit',
 	[PseudoStat.PseudoStatRangedCritPercent]: 'ranged_crit',
+	[PseudoStat.PseudoStatExpertisePercent]: 'expertise',
+	[PseudoStat.PseudoStatOffHandHitPercent]: 'off_hand_hit',
+	[PseudoStat.PseudoStatOffHandCritPercent]: 'off_hand_crit',
+	[PseudoStat.PseudoStatMainHandHitRating]: 'main_hand_hit_rating',
+	[PseudoStat.PseudoStatMainHandCritRating]: 'main_hand_crit_rating',
+	[PseudoStat.PseudoStatOffHandHitRating]: 'off_hand_hit_rating',
+	[PseudoStat.PseudoStatOffHandCritRating]: 'off_hand_crit_rating',
+	[PseudoStat.PseudoStatRangedHitRating]: 'ranged_hit_rating',
+	[PseudoStat.PseudoStatRangedCritRating]: 'ranged_crit_rating',
+	[PseudoStat.PseudoStatOffHandExpertisePercent]: 'off_hand_expertise',
+	[PseudoStat.PseudoStatMainHandExpertiseRating]: 'main_hand_expertise_rating',
+	[PseudoStat.PseudoStatOffHandExpertiseRating]: 'off_hand_expertise_rating',
+	[PseudoStat.PseudoStatMainHandAverageHit]: 'main_hand_average_hit',
+	[PseudoStat.PseudoStatOffHandAverageHit]: 'off_hand_average_hit',
+	[PseudoStat.PseudoStatRangedAverageHit]: 'ranged_average_hit',
+	[PseudoStat.PseudoStatMainHandWeaponSpeed]: 'main_hand_weapon_speed',
+	[PseudoStat.PseudoStatOffHandWeaponSpeed]: 'off_hand_weapon_speed',
+	[PseudoStat.PseudoStatRangedAttacksPerSecond]: 'ranged_attacks_per_second',
 };
 
 export const spellSchoolI18nKeys: Record<SpellSchool, string> = {
@@ -289,7 +308,7 @@ export const professionI18nKeys: Record<Profession, string> = {
 	[Profession.Tailoring]: 'tailoring',
 };
 
-export const sourceFilterI18nKeys: Record<SourceFilterOption, string> = {
+export const sourceFilterI18nKeys: Partial<Record<SourceFilterOption, string>> = {
 	[SourceFilterOption.SourceUnknown]: 'unknown',
 	[SourceFilterOption.SourceCrafting]: 'crafting',
 	[SourceFilterOption.SourceQuest]: 'quest',
@@ -299,9 +318,6 @@ export const sourceFilterI18nKeys: Record<SourceFilterOption, string> = {
 	[SourceFilterOption.SourceDungeon]: 'dungeon',
 	[SourceFilterOption.SourceDungeonH]: 'dungeon_h',
 	[SourceFilterOption.SourceRaid]: 'raid',
-	[SourceFilterOption.SourceRaidH]: 'raid_h',
-	[SourceFilterOption.SourceRaidRF]: 'raid_rf',
-	[SourceFilterOption.SourceRaidFlex]: 'raid_flex',
 };
 
 export const raidFilterI18nKeys: Record<RaidFilterOption, string> = {

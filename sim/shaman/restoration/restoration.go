@@ -13,13 +13,6 @@ func RegisterRestorationShaman() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewRestorationShaman(character, options)
 		},
-		func(player *proto.Player, spec interface{}) {
-			playerSpec, ok := spec.(*proto.Player_RestorationShaman)
-			if !ok {
-				panic("Invalid spec value for Restoration Shaman!")
-			}
-			player.Spec = playerSpec
-		},
 	)
 }
 
@@ -41,13 +34,6 @@ type RestorationShaman struct {
 	*shaman.Shaman
 }
 
-func (resto *RestorationShaman) GetShaman() *shaman.Shaman {
-	return resto.Shaman
-}
-
-func (resto *RestorationShaman) Reset(sim *core.Simulation) {
-	resto.Shaman.Reset(sim)
-}
 func (resto *RestorationShaman) GetMainTarget() *core.Unit {
 	// TODO: make this just grab first player that isn't self.
 	target := resto.Env.Raid.GetFirstTargetDummy()
@@ -72,8 +58,4 @@ func (resto *RestorationShaman) Initialize() {
 	// resto.RegisterEarthlivingImbue(procMask)
 
 	resto.Shaman.Initialize()
-}
-
-func (resto *RestorationShaman) ApplyTalents() {
-	resto.Shaman.ApplyTalents()
 }

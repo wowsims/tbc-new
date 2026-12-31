@@ -3,6 +3,7 @@
 
 	--animate-shimmer: loading-shimmer 6s linear infinite;
 	--animate-skeleton: character-stats-skeleton-shimmer 1.2s ease-in-out infinite;
+	--animate-spin: spin 0.75s linear infinite;
 
 	--shadow-focus-primary: 0 0 0 0.25rem rgb(49 132 253 / 0.5);
 	--shadow-focus-secondary: 0 0 0 0.25rem rgb(130 138 144 / 0.5);
@@ -14,15 +15,23 @@
 	--shadow-focus-outline-light: 0 0 0 0.25rem rgb(248 249 250 / 0.5);
 	--shadow-focus-outline-cancel: 0 0 0 0.25rem rgb(230 128 102 / 0.5);
 
-	--radius-xs: 3px;
-	--radius-sm: 4px;
-	--radius-md: 0.375rem;
+	--radius-xs: --spacing(1);
+	--radius-sm: --spacing(2);
+	--radius-md: --spacing(4);
+	--radius-lg: --spacing(6);
+	--radius-landing-card: 0.75rem;
 
 	--shadow-focus-ring: 0 0 0 0.25rem rgb(13 110 253 / 0.25);
 	--shadow-popup: 0 0.5rem 1rem rgb(0 0 0 / 0.15);
 	--shadow-talent-tree: inset 0 0 3.5rem 1rem var(--color-black);
+	--shadow-discovered-dot: 0 0 4px 1px --alpha(var(--color-success) / 30%);
 
-	--background-image-skeleton: linear-gradient(90deg, --alpha(var(--color-white) / 8%) 25%, rgb(255 255 255 / 18%) 50%, --alpha(var(--color-white) / 8%) 75%);
+	--background-image-skeleton: linear-gradient(
+		90deg,
+		--alpha(var(--color-white) / 8%) 25%,
+		--alpha(var(--color-white) / 18%) 50%,
+		--alpha(var(--color-white) / 8%) 75%
+	);
 	--background-image-select-chevron: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
 	--background-image-landing: url('/tbc/assets/img/tbc.jpg');
 
@@ -35,10 +44,16 @@
 }
 
 @theme static inline {
+	--animate-landing-rise-in: landing-rise-in 0.5s ease-out var(--ui-landing-rise-in-delay, 0ms) backwards;
+	--animate-landing-rise-in-slow: landing-rise-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) var(--ui-landing-rise-in-delay, 0ms) backwards;
+	--drop-shadow-glow-danger: 0 0 0.5rem var(--color-danger), 0 0 0.5rem var(--color-danger);
+	--drop-shadow-glow-link: 0 0 0.5rem var(--color-link);
+	--drop-shadow-icon-outline: 0 0 1px var(--color-black), 0 0 1px var(--color-black);
 	--shadow-focus-theme: 0 0 0 0.25rem color-mix(in srgb, var(--color-primary) 50%, transparent);
 	--shadow-glow-8: 0 0 8px;
 	--shadow-glow-10: 0 0 10px;
 	--shadow-glow-white-30: 0 0 10px --alpha(var(--color-white) / 30%);
+	--background-image-landing-sheen: linear-gradient(105deg, transparent 30%, var(--color-landing-sheen-tint) 50%, transparent 70%);
 	--background-image-sim: linear-gradient(var(--color-sim-backdrop), var(--color-sim-backdrop)), var(--theme-background-image);
 	--background-image-progress: linear-gradient(
 		90deg,
@@ -72,5 +87,12 @@
 
 	to {
 		background-position: -200% 0;
+	}
+}
+
+@keyframes landing-rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
 	}
 }

@@ -10,7 +10,7 @@ var insectSwarmTick = insectSwarmRank.Periodic.(shared.SpellDataPeriodic)
 
 func (druid *Druid) registerInsectSwarmSpell() {
 	druid.InsectSwarm = druid.RegisterSpell(Humanoid|Moonkin, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: insectSwarmRank.SpellID},
+		SpellID:        insectSwarmRank.SpellID,
 		SpellSchool:    insectSwarmRank.SpellSchool,
 		DefenseType:    insectSwarmRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -30,32 +30,10 @@ func (druid *Druid) registerInsectSwarmSpell() {
 			},
 		},
 
-		Dot: core.DotConfig{
-			Aura: core.Aura{
-				Label: "Insect Swarm",
-			},
-
-			NumberOfTicks:       insectSwarmTick.NumberOfTicks,
-			TickLength:          insectSwarmTick.TickLength,
-			AffectedByCastSpeed: false,
-			BonusCoefficient:    insectSwarmTick.Coef,
-
-			OnSnapshot: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.Snapshot(target, insectSwarmTick.Tick)
-			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
-		},
+		Dot: insectSwarmTick.DotConfig(core.Aura{Label: "Insect Swarm"}),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
-
-			if result.Landed() {
-				spell.Dot(target).Apply(sim)
-			}
-
-			spell.DealOutcome(sim, result)
+			spell.CalcAndApplyDot(sim, target, spell.OutcomeMagicHit)
 		},
 	})
 }

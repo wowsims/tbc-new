@@ -9,7 +9,7 @@ var SmiteRankMap = spellData.Smite
 
 func (priest *Priest) registerSmiteSpell(rank shared.SpellData) {
 	priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: rank.SpellID},
+		SpellID:        rank.SpellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -31,9 +31,6 @@ func (priest *Priest) registerSmiteSpell(rank shared.SpellData) {
 		BonusCoefficient: rank.Direct.BonusCoefficient(),
 		ThreatMultiplier: 1,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := rank.Direct.Damage(sim)
-			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-		},
+		ApplyEffects: shared.DealDamage(rank.Direct),
 	})
 }

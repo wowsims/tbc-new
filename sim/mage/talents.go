@@ -160,13 +160,9 @@ func (mage *Mage) registerArcaneConcentration() {
 	})
 
 	icd := core.Cooldown{Timer: mage.NewTimer(), Duration: time.Second}
-	mage.RegisterAura(core.Aura{
-		Label:    "Arcane Concentration",
-		Duration: core.NeverExpires,
-		Icd:      &icd,
-		OnReset: func(aura *core.Aura, sim *core.Simulation) {
-			aura.Activate(sim)
-		},
+	core.MakePermanent(mage.RegisterAura(core.Aura{
+		Label: "Arcane Concentration",
+		Icd:   &icd,
 		OnSpellHitDealt: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
 			// In logs the start of an Arcane Missiles channel rolls, and its missiles do not.
 			if spell.ClassSpellMask&MageSpellsAllDamaging == 0 {
@@ -185,7 +181,7 @@ func (mage *Mage) registerArcaneConcentration() {
 				mage.ClearCasting.Activate(sim)
 			}
 		},
-	})
+	}))
 }
 
 func (mage *Mage) registerArcaneImpact() {
@@ -206,7 +202,7 @@ func (mage *Mage) registerArcaneMeditation() {
 	}
 
 	mage.PseudoStats.SpiritRegenRateCasting += float64(mage.Talents.ArcaneMeditation) * 0.1
-	mage.UpdateManaRegenRates()
+	mage.UpdateManaRegenRates(nil)
 }
 
 func (mage *Mage) registerArcaneMind() {
@@ -222,11 +218,18 @@ func (mage *Mage) registerArcaneInstability() {
 		return
 	}
 
+	critPercent := spellData.ArcaneInstability.Effect(shared.A_MOD_SPELL_CRIT_CHANCE_SCHOOL, 126).ValueAt(mage.Talents.ArcaneInstability)
 	mage.AddStaticMod(core.SpellModConfig{
 		ClassMask:  MageSpellsAll,
-		FloatValue: spellData.ArcaneInstability.Effect(shared.A_MOD_SPELL_CRIT_CHANCE_SCHOOL, 126).ValueAt(mage.Talents.ArcaneInstability),
+		FloatValue: critPercent,
 		Kind:       core.SpellMod_BonusCrit_Percent,
 	})
+	// The sheet's share, which is up only while the stats are measured: the mod gives it to the spells.
+	mage.RegisterAura(core.Aura{
+		Label:      "Arcane Instability",
+		BuildPhase: core.CharacterBuildPhaseTalents,
+		Duration:   core.NeverExpires,
+	}).AttachStatBuff(stats.SpellCritPercent, critPercent)
 
 	mage.AddStaticMod(core.SpellModConfig{
 		ClassMask:  MageSpellsAll,
@@ -295,7 +298,7 @@ func (mage *Mage) registerIgnite() {
 	igniteDamageMultiplier := float64(mage.Talents.Ignite) * .08
 
 	igniteSpell := mage.RegisterSpell(core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 12846},
+		SpellID:          12846,
 		SpellSchool:      core.SpellSchoolFire,
 		ProcMask:         core.ProcMaskSpellDamage,
 		ClassSpellMask:   MageSpellIgnite,
@@ -496,14 +499,24 @@ func (mage *Mage) registerMoltenFury() {
 		ClassMask:  MageSpellsAll,
 	})
 
-	mage.RegisterResetEffect(func(sim *core.Simulation) {
+	mage.RegisterResetEffect(func(_ *core.Simulation) {
 		moltenFury.Deactivate()
-		sim.RegisterExecutePhaseCallback(func(sim *core.Simulation, isExecute int32) {
-			if isExecute == 20 {
-				moltenFury.Activate()
-			}
-		})
 	})
+
+	// The threshold is the target's health, so the bonus follows the target of each mage spell.
+	core.MakePermanent(mage.RegisterAura(core.Aura{
+		Label: "Molten Fury",
+		OnApplyEffects: func(_ *core.Aura, _ *core.Simulation, target *core.Unit, spell *core.Spell) {
+			if !spell.Matches(MageSpellsAll) {
+				return
+			}
+			if target.IsExecutePhase20() {
+				moltenFury.Activate()
+			} else {
+				moltenFury.Deactivate()
+			}
+		},
+	}))
 }
 
 func (mage *Mage) registerEmpoweredFireball() {

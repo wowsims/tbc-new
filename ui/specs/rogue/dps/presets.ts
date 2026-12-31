@@ -1,7 +1,7 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { ConsumesSpec, PseudoStat, Stat } from '@generated/proto/common';
 import { Rogue_Options as RogueOptions } from '@generated/proto/rogue';
-import { SavedTalents } from '@generated/proto/ui';
 import { Stats } from '@sim/proto/stats';
 
 import SinisterAPL from './apls/swords.apl.json';
@@ -47,24 +47,19 @@ export const P1_EP_PRESET = PresetUtils.makePresetEpWeights(
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/wotlk/talent-calc and copy the numbers in the url.
 
-export const Talents = {
-	name: 'Combat Swords',
-	data: SavedTalents.create({
-		talentsString: '0053201252-023305200005015002321151',
-	}),
-};
+export const Talents = PresetUtils.makePresetTalents('Combat Swords', '0053201252-023305200005015002321151');
 
 export const DefaultOptions = RogueOptions.create({
 	classOptions: {},
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	battleElixirId: 22831,
-	guardianElixirId: 32062,
-	foodId: 33872,
-	potId: 22838,
-	conjuredId: 7676,
-	ohImbueId: 27186,
+	battleElixirId: Consumables.ElixirOfMajorAgility.id,
+	guardianElixirId: Consumables.ElixirOfMajorFortitude.id,
+	foodId: Consumables.SpicyHotTalbuk.id,
+	offensivePotId: Consumables.HastePotion.id,
+	conjuredId: Consumables.ThistleTea.id,
+	ohImbueId: Consumables.DeadlyPoisonVII.id,
 });
 
 export const OtherDefaults = {

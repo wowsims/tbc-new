@@ -34,7 +34,7 @@ func (priest *Priest) applyPowerInfusion() {
 	piAura := core.PowerInfusionAura(priest.GetCharacter(), 0)
 
 	piSpell := priest.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 10060},
+		SpellID:     10060,
 		SpellSchool: core.SpellSchoolHoly,
 		Flags:       core.SpellFlagHelpful,
 		ManaCost: core.ManaCostOptions{
@@ -49,9 +49,7 @@ func (priest *Priest) applyPowerInfusion() {
 				NonEmpty: true,
 			},
 		},
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
-			piAura.Activate(sim)
-		},
+		ApplyEffects: piAura.ActivateOnCast,
 	})
 
 	priest.AddMajorCooldown(core.MajorCooldown{
@@ -138,43 +136,24 @@ func (priest *Priest) applySurgeOfLight() {
 		return
 	}
 
-	// Dynamic mods activated by the aura
-	castTimeMod := priest.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_CastTime_Pct,
-		FloatValue: -1.0, // -100% = instant cast
-		ClassMask:  PriestSpellSmite,
-	})
-	manaCostMod := priest.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_PowerCost_Pct_Add,
-		FloatValue: -1.0, // -100% = free
-		ClassMask:  PriestSpellSmite,
-	})
-	critMod := priest.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_BonusCrit_Percent,
-		FloatValue: -100.0, // unable to crit
-		ClassMask:  PriestSpellSmite,
-	})
-
 	solAura := priest.RegisterAura(core.Aura{
 		Label:    "Surge of Light",
 		ActionID: core.ActionID{SpellID: 33151},
 		Duration: 10 * time.Second,
-		OnGain: func(aura *core.Aura, sim *core.Simulation) {
-			castTimeMod.Activate()
-			manaCostMod.Activate()
-			critMod.Activate()
-		},
-		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
-			castTimeMod.Deactivate()
-			manaCostMod.Deactivate()
-			critMod.Deactivate()
-		},
 		// Consumed on next Smite cast
-		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if spell.Matches(PriestSpellSmite) {
-				aura.Deactivate(sim)
-			}
-		},
+		OnCastComplete: core.ConsumedByCast(PriestSpellSmite),
+	}).AttachSpellMod(core.SpellModConfig{
+		Kind:       core.SpellMod_CastTime_Pct,
+		FloatValue: -1.0, // -100% = instant cast
+		ClassMask:  PriestSpellSmite,
+	}).AttachSpellMod(core.SpellModConfig{
+		Kind:       core.SpellMod_PowerCost_Pct_Add,
+		FloatValue: -1.0, // -100% = free
+		ClassMask:  PriestSpellSmite,
+	}).AttachSpellMod(core.SpellModConfig{
+		Kind:       core.SpellMod_BonusCrit_Percent,
+		FloatValue: -100.0, // unable to crit
+		ClassMask:  PriestSpellSmite,
 	})
 
 	// 25% proc chance at rank 1, 50% at rank 2
@@ -186,9 +165,7 @@ func (priest *Priest) applySurgeOfLight() {
 		Outcome:         core.OutcomeCrit,
 		ProcChance:      procChance,
 		Callback:        core.CallbackOnSpellHitDealt,
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			solAura.Activate(sim)
-		},
+		Handler:         core.ActivateAura(solAura),
 	})
 }
 
@@ -243,38 +220,27 @@ func (priest *Priest) applyInnerFocus() {
 		return
 	}
 
-	critMod := priest.AddDynamicMod(core.SpellModConfig{
-		Kind:       core.SpellMod_BonusCrit_Percent,
-		FloatValue: 25.0,
-		ClassMask:  PriestSpellsAll,
-	})
-
-	var innerFocusSpell *core.Spell
 	priest.InnerFocusAura = priest.RegisterAura(core.Aura{
 		Label:    "Inner Focus",
 		ActionID: core.ActionID{SpellID: 14751},
 		Duration: time.Hour,
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
 			aura.Unit.PseudoStats.SpellCostPercentModifier -= 100
-			critMod.Activate()
 		},
 		OnExpire: func(aura *core.Aura, sim *core.Simulation) {
 			aura.Unit.PseudoStats.SpellCostPercentModifier += 100
-			critMod.Deactivate()
-			innerFocusSpell.CD.Use(sim)
 		},
-		OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-			if !spell.Matches(PriestSpellsAll) {
-				return
-			}
-			aura.Deactivate(sim)
-		},
+		OnCastComplete: core.ConsumedByCast(PriestSpellsAll),
+	}).AttachSpellMod(core.SpellModConfig{
+		Kind:       core.SpellMod_BonusCrit_Percent,
+		FloatValue: 25.0,
+		ClassMask:  PriestSpellsAll,
 	})
 
-	innerFocusSpell = priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 14751},
+	innerFocusSpell := priest.RegisterSpell(core.SpellConfig{
+		SpellID:        14751,
 		DefenseType:    core.DefenseTypeMagic,
-		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
+		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL | core.SpellFlagCooldownOnEvent,
 		ClassSpellMask: PriestSpellFlagNone,
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
@@ -285,12 +251,7 @@ func (priest *Priest) applyInnerFocus() {
 				Duration: time.Second * 180,
 			},
 		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return !priest.InnerFocusAura.IsActive()
-		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			priest.InnerFocusAura.Activate(sim)
-		},
+		ApplyEffects:    priest.InnerFocusAura.ActivateOnCast,
 		RelatedSelfBuff: priest.InnerFocusAura,
 	})
 
@@ -306,7 +267,39 @@ func (priest *Priest) applyMeditation() {
 	}
 
 	priest.PseudoStats.SpiritRegenRateCasting += spellData.Meditation.FractionAt(priest.Talents.Meditation)
-	priest.UpdateManaRegenRates()
+	priest.UpdateManaRegenRates(nil)
+}
+
+// After killing a target that yields experience or honor, a 20/40/60/80/100% chance (the talent rank's) at 15271
+// for 15 s: +100% Spirit, and 50% of the mana regeneration goes on while casting. The talent rows' proc flag is
+// the kill, which the sim gives with each death that is the priest's kill (Target.Die). TBC Anniversary logs: the
+// buff comes on trash and add kills, never on the kill that ends an encounter, which ends the sim anyway.
+func (priest *Priest) applySpiritTap() {
+	if priest.Talents.SpiritTap == 0 {
+		return
+	}
+
+	buff := priest.RegisterAura(core.Aura{
+		Label:    "Spirit Tap",
+		ActionID: core.ActionID{SpellID: 15271},
+		Duration: time.Second * 15,
+		OnGain: func(_ *core.Aura, sim *core.Simulation) {
+			priest.PseudoStats.SpiritRegenRateCasting += 0.5
+			priest.UpdateManaRegenRates(sim)
+		},
+		OnExpire: func(_ *core.Aura, sim *core.Simulation) {
+			priest.PseudoStats.SpiritRegenRateCasting -= 0.5
+			priest.UpdateManaRegenRates(sim)
+		},
+	}).AttachStatDependency(priest.NewDynamicMultiplyStat(stats.Spirit, 2))
+
+	priest.MakeProcTriggerAura(core.ProcTrigger{
+		Name:               "Spirit Tap - Trigger",
+		Callback:           core.CallbackOnKill,
+		ProcChance:         float64(spellData.SpiritTap.ByRank(priest.Talents.SpiritTap).ProcChance) / 100,
+		TriggerImmediately: true,
+		Handler:            core.ActivateAura(buff),
+	})
 }
 
 func (priest *Priest) applyMentalAgility() {
@@ -437,11 +430,7 @@ func (priest *Priest) applyMisery() {
 			dotDuration := dot.RemainingDuration(sim)
 			currentRemaining := aura.RemainingDuration(sim)
 
-			if dotDuration > currentRemaining {
-				aura.Duration = dotDuration
-			} else {
-				aura.Duration = currentRemaining
-			}
+			aura.Duration = max(dotDuration, currentRemaining)
 
 			aura.Activate(sim)
 
@@ -476,7 +465,7 @@ func (priest *Priest) applyShadowform() {
 	)
 
 	priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 15473},
+		SpellID:        15473,
 		SpellSchool:    core.SpellSchoolShadow,
 		ProcMask:       core.ProcMaskEmpty,
 		Flags:          core.SpellFlagAPL,
@@ -489,9 +478,7 @@ func (priest *Priest) applyShadowform() {
 				GCD: core.GCDDefault,
 			},
 		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			shadowformAura.Activate(sim)
-		},
+		ApplyEffects: shadowformAura.ActivateOnCast,
 	})
 }
 
@@ -501,7 +488,8 @@ func (priest *Priest) applyVampiricEmbrace() {
 	}
 
 	healPct := 0.15 + spellData.ImprovedVampiricEmbrace.FractionAt(priest.Talents.ImprovedVampiricEmbrace)
-	healthMetrics := priest.NewHealthMetrics(core.ActionID{SpellID: 15286})
+	// Heals the priest's whole party, pets included (15290 targets the caster's party).
+	heal := priest.RegisterPartyLeechHeal(core.SpellConfig{SpellID: 15286, SpellSchool: core.SpellSchoolShadow})
 
 	veDebuffAuras := priest.NewEnemyAuraArray(func(target *core.Unit) *core.Aura {
 		aura := target.RegisterAura(core.Aura{
@@ -518,15 +506,14 @@ func (priest *Priest) applyVampiricEmbrace() {
 				return spell.Unit == &priest.Unit
 			},
 			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				// TODO: Scale the heal by the priest's healing-taken modifiers, as the game does (EV-0012).
-				priest.GainHealth(sim, result.Damage*healPct, healthMetrics)
+				heal(sim, result.Damage*healPct)
 			},
 		})
 		return aura
 	})
 
 	priest.VampiricEmbrace = priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 15286},
+		SpellID:        15286,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskEmpty,
 		Flags:          core.SpellFlagAPL,

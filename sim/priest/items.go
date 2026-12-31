@@ -58,15 +58,10 @@ var ItemSetAvatarRegalia = core.NewItemSet(core.ItemSet{
 			character := agent.GetCharacter()
 
 			discountAura := character.RegisterAura(core.Aura{
-				Label:    "Avatar Regalia 2pc Discount",
-				ActionID: core.ActionID{SpellID: 37601},
-				Duration: time.Second * 15,
-				OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-					if spell.ClassSpellMask == 0 {
-						return
-					}
-					aura.Deactivate(sim)
-				},
+				Label:          "Avatar Regalia 2pc Discount",
+				ActionID:       core.ActionID{SpellID: 37601},
+				Duration:       time.Second * 15,
+				OnCastComplete: core.ConsumedByCast(-1),
 			}).AttachSpellMod(core.SpellModConfig{
 				Kind:     core.SpellMod_PowerCost_Flat,
 				IntValue: -150,
@@ -77,9 +72,7 @@ var ItemSetAvatarRegalia = core.NewItemSet(core.ItemSet{
 				ProcChance: 0.06,
 				ProcMask:   core.ProcMaskSpellDamage,
 				Callback:   core.CallbackOnCastComplete,
-				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					discountAura.Activate(sim)
-				},
+				Handler:    core.ActivateAura(discountAura),
 			})
 		},
 		4: func(agent core.Agent, setBonusAura *core.Aura) {
@@ -89,15 +82,10 @@ var ItemSetAvatarRegalia = core.NewItemSet(core.ItemSet{
 			character := agent.GetCharacter()
 
 			buffAura := character.RegisterAura(core.Aura{
-				Label:    "Avatar Regalia 4pc",
-				ActionID: core.ActionID{SpellID: 37604},
-				Duration: time.Second * 15,
-				OnCastComplete: func(aura *core.Aura, sim *core.Simulation, spell *core.Spell) {
-					if spell.ClassSpellMask == 0 {
-						return
-					}
-					aura.Deactivate(sim)
-				},
+				Label:          "Avatar Regalia 4pc",
+				ActionID:       core.ActionID{SpellID: 37604},
+				Duration:       time.Second * 15,
+				OnCastComplete: core.ConsumedByCast(-1),
 			}).AttachStatsBuff(stats.Stats{stats.SpellDamage: 100, stats.HealingPower: 100})
 
 			// Trigger the buff from SWP periodic ticks
@@ -106,9 +94,7 @@ var ItemSetAvatarRegalia = core.NewItemSet(core.ItemSet{
 				ProcChance:     0.40,
 				ClassSpellMask: PriestSpellShadowWordPain,
 				Callback:       core.CallbackOnPeriodicDamageDealt,
-				Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-					buffAura.Activate(sim)
-				},
+				Handler:        core.ActivateAura(buffAura),
 			})
 		},
 	},
@@ -160,14 +146,10 @@ func init() {
 			ClassSpellMask: PriestSpellShadowWordPain,
 			Outcome:        core.OutcomeLanded,
 			Callback:       core.CallbackOnPeriodicDamageDealt,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				aura.Activate(sim)
-			},
+			Handler:        core.ActivateAura(aura.Aura),
 		})
 
-		eligibleSlots := character.ItemSwap.EligibleSlotsForItem(32490)
-		character.AddStatProcBuff(32490, aura, false, eligibleSlots)
-		character.ItemSwap.RegisterProc(32490, procAura)
+		character.AddItemStatProc(32490, aura, procAura)
 	})
 
 }

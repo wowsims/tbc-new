@@ -17,28 +17,7 @@ func (mage *Mage) registerIcyVeinsSpell() {
 		Duration: time.Second * 20,
 	}).AttachMultiplyCastSpeed(1.2)
 
-	mage.IcyVeins = mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 12472},
-		DefenseType:    core.DefenseTypeMagic,
-		Flags:          core.SpellFlagNoOnCastComplete,
-		ClassSpellMask: MageSpellIcyVeins,
-		ManaCost: core.ManaCostOptions{
-			BaseCostPercent: 3,
-		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				NonEmpty: true,
-			},
-			CD: core.Cooldown{
-				Timer:    mage.NewTimer(),
-				Duration: time.Second * 180,
-			},
-		},
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			mage.IcyVeinsAura.Activate(sim)
-		},
-		RelatedSelfBuff: mage.IcyVeinsAura,
-	})
+	mage.IcyVeins = mage.registerSelfBuffCooldown(mage.IcyVeinsAura, MageSpellIcyVeins, core.SpellFlagNone, 3)
 
 	mage.AddMajorCooldown(core.MajorCooldown{
 		Spell: mage.IcyVeins,

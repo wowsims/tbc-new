@@ -1,0 +1,8 @@
+@layer components {
+	.ui-settings-summary {
+		@apply -my-4 flex w-full items-center gap-2 text-xs text-muted;
+
+		/* Scrolled to, it stays clear of the header and the tabs, which stick over the page. */
+		scroll-margin-top: calc(var(--spacing-sim-header) + --spacing(14));
+	}
+}

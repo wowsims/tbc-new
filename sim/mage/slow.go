@@ -8,7 +8,7 @@ func (mage *Mage) registerSlowSpell() {
 	}
 
 	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 31589},
+		SpellID:        31589,
 		ClassSpellMask: MageSpellSlow,
 		SpellSchool:    core.SpellSchoolArcane,
 		DefenseType:    core.DefenseTypeMagic,
@@ -24,12 +24,6 @@ func (mage *Mage) registerSlowSpell() {
 			},
 		},
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcAndDealOutcome(sim, target, spell.OutcomeMagicHit)
-			if result.Landed() {
-				aura := mage.SlowAuras.Get(target)
-				aura.Activate(sim)
-			}
-		},
+		ApplyEffects: mage.SlowAuras.ActivateOnMagicHit,
 	})
 }

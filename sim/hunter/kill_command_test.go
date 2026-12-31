@@ -28,9 +28,7 @@ func TestKillCommandCritGivesFrenzy(t *testing.T) {
 	sim.Reset()
 	pet := sim.Raid.Parties[0].Players[0].(*Hunter).Pet
 	pet.OnSpellHitDealt(sim, pet.KillCommand, &core.SpellResult{Target: pet.CurrentTarget, Outcome: core.OutcomeCrit, Damage: 100})
-	for sim.CurrentTime < 100*time.Millisecond {
-		sim.Step()
-	}
+	core.StepFor(t, sim, 100*time.Millisecond-sim.CurrentTime)
 	if !pet.KillCommand.Flags.Matches(core.SpellFlagProc) || !pet.GetAura("Frenzy Effect").IsActive() {
 		t.Error("the pet has no Frenzy after a crit of its Kill Command, or that is no proc")
 	}

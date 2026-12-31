@@ -28,11 +28,13 @@ export interface CastItem {
 	travelStart: number | null;
 	travelDuration: number | null;
 	log: CastLog;
+	// This cast and the earlier ones it hides: every cast of the row since the last gap of at least
+	// `STACK_WINDOW`, in order, ending with `log`. Only the last cast of a run shows the whole run.
+	stack: Array<CastLog>;
 }
 
-// The stretch an auto attack waited before it actually went out. It starts left of the cast it
-// belongs to, so it is its own item rather than a wider CastItem: the windower brackets items by
-// their own start/end, and widening the cast would move the cast bar with it.
+// The stretch an auto attack waited before it actually went out. It is its own item rather than a
+// wider CastItem: widening the cast would move the cast bar with it.
 export interface DelayItem {
 	kind: 'delay';
 	start: number;

@@ -30,7 +30,7 @@ func buildDebuffUnitStats(raid *proto.Raid, baseStats core.UnitStats) core.UnitS
 	if parties := raid.GetParties(); len(parties) > 0 && len(parties[0].GetPlayers()) > 0 {
 		player = parties[0].GetPlayers()[0]
 	}
-	return core.CharacterSheetDebuffStats(debuffs, core.CharacterSheetExposeWeaknessAgility(debuffs, player, baseStats.Stats[stats.Agility]))
+	return core.CharacterSheetDebuffStats(debuffs, core.CharacterSheetExposeWeaknessAgility(debuffs, player, baseStats.Stats[stats.Agility]), core.SheetIsDualWielding(baseStats.PseudoStats))
 }
 
 // ---------------------------------------------------------------------------

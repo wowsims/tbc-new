@@ -1,8 +1,6 @@
 package hunter
 
 import (
-	"time"
-
 	"github.com/wowsims/tbc/sim/core"
 )
 
@@ -10,7 +8,7 @@ var raptorStrikeRank = spellData.RaptorStrike.BySpellID(27014)
 
 func (hunter *Hunter) registerRaptorStrikeSpell() {
 	hunter.RaptorStrike = hunter.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: raptorStrikeRank.SpellID},
+		SpellID:        raptorStrikeRank.SpellID,
 		SpellSchool:    raptorStrikeRank.SpellSchool,
 		DefenseType:    raptorStrikeRank.DefenseType,
 		ClassSpellMask: HunterSpellRaptorStrike,
@@ -37,15 +35,6 @@ func (hunter *Hunter) registerRaptorStrikeSpell() {
 		ThreatMultiplier: 1,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			// Emit an "auto delayed" log line whenever the mh auto fired
-			// later than it would have in an uncontested rotation. Below 1ms
-			// is treated as rounding noise so the common case stays silent.
-			delay := hunter.AutoAttacks.MainHandPendingSwingDelay()
-			readyAt := sim.CurrentTime - delay
-			if sim.Log != nil && delay > time.Millisecond && readyAt > 0 {
-				hunter.Log(sim, "%s delayed by %s, was ready at %s", spell.ActionID, delay, readyAt)
-			}
-
 			baseDamage := hunter.MHWeaponDamage(sim, spell.MeleeAttackPower(target)) + raptorStrikeRank.Direct.Damage(sim)
 			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 		},
@@ -64,5 +53,7 @@ func (hunter *Hunter) TryRaptorStrike(sim *core.Simulation, mhSwingSpell *core.S
 		return mhSwingSpell
 	}
 
+	// The hunter keeps it queued by hand for every swing it is ready at, so each one is a press.
+	hunter.RaptorStrike.CountManualCast(hunter.CurrentTarget)
 	return hunter.RaptorStrike
 }

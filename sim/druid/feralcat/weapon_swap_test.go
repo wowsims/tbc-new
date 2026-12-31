@@ -12,11 +12,7 @@ import (
 func TestWeaponSwapOutOfForm(t *testing.T) {
 	const dagger, stormherald = 28768, 28442
 
-	gear := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-	swap := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-	for i := range gear {
-		gear[i], swap[i] = &proto.ItemSpec{}, &proto.ItemSpec{}
-	}
+	gear, swap := core.EmptyItemSpecs(), core.EmptyItemSpecs()
 	gear[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: dagger}
 	swap[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: stormherald}
 

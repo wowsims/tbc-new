@@ -1,65 +1,74 @@
 import i18n from '@i18n/config';
-import { ActionMetrics } from '@sim/proto/sim_result';
+import { ActionMetrics, type UnitMetrics } from '@sim/proto/sim_result';
 import { useMemo } from 'react';
 
-import { useSimResult } from '../../hooks/useSimResult';
-import { buildMetricRows, type MetricGrouping, type MetricRow } from '../../model/grouping';
-import type { SimResultData } from '../../model/result_data';
-import { createMetricsColumnHelper, MetricsActionCell, MetricsTable } from '../MetricsTable';
+import { useShowApmBreakdown } from '../../context/ShowApmBreakdownContext';
+import { useActionRows } from '../../hooks/useActionRows';
+import { shownPlayer, type SimResultData } from '../../model/result_data';
+import { createMetricsColumnHelper, MetricsTable, nameColumn } from '../MetricsTable';
 
 const helper = createMetricsColumnHelper<ActionMetrics>();
 
-const NO_ROWS: Array<MetricRow<ActionMetrics>> = [];
+const castsOf = (unit: UnitMetrics, resultData: SimResultData) =>
+	unit.actions.map(action => action.forTarget(resultData.filter)).filter(action => action.casts != 0);
 
-const castGroups = (resultData: SimResultData): Array<Array<ActionMetrics>> => {
-	const players = resultData.result.getRaidIndexedPlayers(resultData.filter);
-	if (!players.length) return [];
-
-	const player = players[0];
-	const actions = player.actions.filter(action => action.casts != 0).map(action => action.forTarget(resultData.filter));
-	const petGroups = player.pets.map(pet => pet.actions.filter(action => action.casts != 0).map(action => action.forTarget(resultData.filter)));
-
-	return ActionMetrics.groupById(actions).concat(petGroups);
+// One mode per toggle state, built once, so `useActionRows` sees stable functions.
+const ALL_CASTS = {
+	count: (metric: ActionMetrics) => metric.casts,
+	perMinute: (metric: ActionMetrics) => metric.castsPerMinute,
+	player: (resultData: SimResultData): Array<Array<ActionMetrics>> => {
+		const player = shownPlayer(resultData);
+		return player ? ActionMetrics.groupById(castsOf(player, resultData)) : [];
+	},
+	pets: (resultData: SimResultData): Array<Array<ActionMetrics>> =>
+		(shownPlayer(resultData)?.pets ?? []).map(pet => castsOf(pet, resultData)).filter(group => group.length),
 };
 
-const grouping: MetricGrouping<ActionMetrics> = {
-	merge: metrics => ActionMetrics.merge(metrics, { removeTag: true, actionIdOverride: metrics[0].unit?.petActionId || undefined }),
-	shouldCollapse: metric => !metric.unit?.isPet,
+const APM_BREAKDOWN: typeof ALL_CASTS = {
+	count: metric => metric.manualCasts,
+	perMinute: metric => metric.manualCastsPerMinute,
+	player: resultData => {
+		const player = shownPlayer(resultData);
+		return player ? ActionMetrics.groupById(player.apmActions(resultData.filter)) : [];
+	},
+	// APM counts only the player's presses, so the breakdown has no pet table.
+	pets: () => [],
 };
 
 export const CastMetricsTable = () => {
-	const resultData = useSimResult();
-	const rows = useMemo(() => (resultData ? buildMetricRows(castGroups(resultData), grouping) : NO_ROWS), [resultData]);
+	const mode = useShowApmBreakdown() ? APM_BREAKDOWN : ALL_CASTS;
+	const { resultData, rows } = useActionRows(mode.player);
+	const { rows: petRows } = useActionRows(mode.pets);
 
 	const columns = useMemo(
 		() =>
 			helper.columns([
-				helper.accessor(row => row.metric.name, {
-					id: 'name',
-					header: i18n.t('results_tab.details.columns.name'),
-					cell: info => (
-						<MetricsActionCell
-							name={info.row.original.metric.name}
-							actionId={info.row.original.metric.actionId}
-							expandable={info.row.getCanExpand()}
-							expanded={info.row.getIsExpanded()}
-							onToggle={info.row.getToggleExpandedHandler()}
-						/>
-					),
-				}),
-				helper.accessor(row => row.metric.casts, {
+				nameColumn<ActionMetrics>(),
+				helper.accessor(row => mode.count(row.metric), {
 					id: 'casts',
 					header: i18n.t('results_tab.details.columns.casts'),
 					cell: info => info.getValue().toFixed(1),
 				}),
-				helper.accessor(row => row.metric.castsPerMinute, {
+				helper.accessor(row => mode.perMinute(row.metric), {
 					id: 'cpm',
 					header: i18n.t('results_tab.details.columns.cpm'),
 					cell: info => info.getValue().toFixed(1),
 				}),
 			]),
-		[],
+		[mode],
 	);
 
-	return <MetricsTable rootTestId="cast-metrics-root" columns={columns} rows={rows} sortColumnId="casts" hasResult={!!resultData} />;
+	return (
+		<>
+			<MetricsTable rootTestId="cast-metrics-root" columns={columns} rows={rows} sortColumnId="casts" hasResult={!!resultData} />
+			{petRows.length > 0 && (
+				<div data-testid="pet-cast-metrics-container" className="mt-4">
+					<span data-testid="pet-cast-metrics-title" className="text-lg font-bold text-white">
+						{i18n.t('results_tab.details.pets')}
+					</span>
+					<MetricsTable rootTestId="pet-cast-metrics-root" columns={columns} rows={petRows} sortColumnId="casts" hasResult={!!resultData} />
+				</div>
+			)}
+		</>
+	);
 };

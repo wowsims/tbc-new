@@ -12,7 +12,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		drainLifeActionID := core.ActionID{SpellID: 18817}
-		healthMetrics := character.NewHealthMetrics(drainLifeActionID)
+		heal := character.RegisterLeechHeal(core.SpellConfig{ActionID: drainLifeActionID, SpellSchool: core.SpellSchoolShadow})
 		drainLifeSpell := character.RegisterSpell(core.SpellConfig{
 			ActionID:    drainLifeActionID,
 			SpellSchool: core.SpellSchoolShadow,
@@ -26,7 +26,7 @@ func init() {
 
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 				result := spell.CalcAndDealDamage(sim, target, 35, spell.OutcomeAlwaysHit)
-				character.GainHealth(sim, result.Damage, healthMetrics)
+				heal(sim, result.Damage)
 			},
 		})
 
@@ -35,7 +35,7 @@ func init() {
 		}
 
 		flamestrikeSpell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 18818},
+			SpellID:     18818,
 			SpellSchool: core.SpellSchoolFire,
 			DefenseType: core.DefenseTypeMagic,
 			ProcMask:    core.ProcMaskEmpty,
@@ -55,9 +55,7 @@ func init() {
 			ProcChance: 0.03,
 			Outcome:    core.OutcomeLanded,
 			Callback:   core.CallbackOnSpellHitTaken,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				drainLifeSpell.Cast(sim, spell.Unit)
-			},
+			Handler:    core.CastAtAttacker(drainLifeSpell),
 		})
 
 		flameStrikeTriggerAura := character.MakeProcTriggerAura(core.ProcTrigger{
@@ -66,9 +64,7 @@ func init() {
 			ProcChance: 0.01,
 			Outcome:    core.OutcomeLanded,
 			Callback:   core.CallbackOnSpellHitTaken,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				flamestrikeSpell.Cast(sim, result.Target)
-			},
+			Handler:    core.CastAtTarget(flamestrikeSpell),
 		})
 
 		character.ItemSwap.RegisterProc(1168, drainLifeTriggerAura)
@@ -80,7 +76,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 18168},
+			ItemID:      18168,
 			SpellSchool: core.SpellSchoolNature,
 			DefenseType: core.DefenseTypeMagic, // Force Reactive Disk (22618)
 			ProcMask:    core.ProcMaskEmpty,
@@ -102,9 +98,7 @@ func init() {
 			ICD:      time.Second,
 			Outcome:  core.OutcomeBlock,
 			Callback: core.CallbackOnSpellHitTaken,
-			Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
-				spell.Cast(sim, result.Target)
-			},
+			Handler:  core.CastAtTarget(spell),
 		})
 
 		character.ItemSwap.RegisterProc(18168, aura)

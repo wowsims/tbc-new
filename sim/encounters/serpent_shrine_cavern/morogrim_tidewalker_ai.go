@@ -103,7 +103,7 @@ func (ai *MorogrimAI) registerTidalWave(disableSlow bool) {
 	duration := time.Second * 15
 	if ai.MainTank != nil {
 		ai.TidalWaveAura = ai.MainTank.RegisterAura(core.Aura{
-			Label:    "Tidal Wave",
+			Label:    "Tidal Wave" + ai.BossUnit.Label,
 			ActionID: core.ActionID{SpellID: 37730},
 			Duration: duration,
 		})
@@ -119,7 +119,7 @@ func (ai *MorogrimAI) registerTidalWave(disableSlow bool) {
 	}
 
 	ai.TidalWave = ai.BossUnit.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 37730},
+		SpellID:     37730,
 		SpellSchool: core.SpellSchoolFrost,
 		DefenseType: core.DefenseTypeMagic,
 		ProcMask:    core.ProcMaskEmpty,
@@ -163,7 +163,7 @@ func (ai *MorogrimAI) registerEarthquake() {
 	}
 
 	ai.Earthquake = ai.BossUnit.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 37764},
+		SpellID:     37764,
 		SpellSchool: core.SpellSchoolPhysical,
 		DefenseType: core.DefenseTypeRanged,
 		ProcMask:    core.ProcMaskSpellDamage,
@@ -211,10 +211,7 @@ func (ai *MorogrimAI) registerThrash() {
 	})
 
 	procTrigger.ApplyOnInit(func(aura *core.Aura, sim *core.Simulation) {
-		config := *ai.Target.AutoAttacks.MHConfig()
-		config.ActionID = config.ActionID.WithTag(morogrimTidewalkerID + 18943)
-		config.Flags |= core.SpellFlagPassiveSpell
-		thrashSpell = ai.Target.GetOrRegisterSpell(config)
+		thrashSpell = ai.Target.RegisterExtraSwing(morogrimTidewalkerID + 18943)
 	})
 }
 

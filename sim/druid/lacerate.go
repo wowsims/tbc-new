@@ -14,12 +14,12 @@ func (druid *Druid) registerLacerateSpell() {
 	tickDamageBase := lacerateTick.Tick
 
 	druid.Lacerate = druid.RegisterSpell(Bear, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: lacerateRank.SpellID},
+		SpellID:        lacerateRank.SpellID,
 		SpellSchool:    lacerateRank.SpellSchool,
 		DefenseType:    lacerateRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
 		ClassSpellMask: DruidSpellLacerate,
-		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
+		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL | core.SpellFlagBleedDot,
 
 		RageCost: core.RageCostOptions{
 			Cost:   lacerateRank.Cost,
@@ -50,16 +50,12 @@ func (druid *Druid) registerLacerateSpell() {
 				perStack := tickDamageBase + druid.IdolLacerateBonus + druid.LacerateTickBonus + 0.01*dot.Spell.MeleeAttackPower(target)
 				dot.SnapshotPhysical(target, perStack*float64(dot.Aura.GetStacks()))
 			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
+			OnTick: core.DealSnapshotTick,
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := tickDamageBase + druid.IdolLacerateBonus + druid.LacerateTickBonus + 0.01*spell.MeleeAttackPower(target)
-			if druid.MangleAuras != nil && druid.MangleAuras.Get(target).IsActive() {
-				baseDamage *= 1.3
-			}
+			baseDamage *= druid.mangleMultiplier(target)
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
 
 			if result.Landed() {
@@ -70,8 +66,11 @@ func (druid *Druid) registerLacerateSpell() {
 					dot.TakeSnapshot(sim)
 				} else {
 					dot.Apply(sim)
-					dot.SetStacks(sim, 1)
-					dot.TakeSnapshot(sim)
+					// A bleed-immune target takes the hit, but the Dot does not land.
+					if dot.IsActive() {
+						dot.SetStacks(sim, 1)
+						dot.TakeSnapshot(sim)
+					}
 				}
 			} else {
 				spell.IssueRefund(sim)

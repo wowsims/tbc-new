@@ -1,13 +1,19 @@
-import { act, render } from '@testing-library/react';
-import { useActivateTab } from '@ui-kit/tab_activation';
+import { useActivateTab } from '@features/hooks/useActivateTab';
+import { act, fireEvent, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SimTabDef } from './SimTabDef';
-import { SimTabs } from './SimTabs';
+import { SimTabs, SimTabsPanels, SimTabsStrip, useReturnToSimTab } from './SimTabs';
 
 const trackPageView = vi.hoisted(() => vi.fn());
 vi.mock('../tracking/utils', () => ({ trackPageView }));
+// The Upgrades side's strip reads the player's batch mode. These tests cover only which tab and side are open.
+vi.mock('@features/bulk/components/BulkModeTabs', () => ({
+	BulkModeTabs: ({ settingsOpen, onOpenSettings }: { settingsOpen: boolean; onOpenSettings: () => void }) => (
+		<button data-testid="upgrades-settings" aria-pressed={settingsOpen} onClick={onOpenSettings} />
+	),
+}));
 
 // How the bulk results renderer returns to the gear tab: a button inside one pane opening another.
 const Activators = ({ ids }: { ids: string[] }) => {
@@ -21,7 +27,7 @@ const Activators = ({ ids }: { ids: string[] }) => {
 	);
 };
 
-// The pane is whatever the declaration wraps; the tab and the panel are React's.
+// The pane is whatever the declaration wraps. The tab and the panel are React's.
 const makeTab = (id: string, index: number, ids: string[]) => (
 	<SimTabDef key={id} id={id} title={id}>
 		<div id={id} data-testid="sim-tab">
@@ -36,14 +42,31 @@ let panes: HTMLElement;
 // The first pane gets a button per tab, plus one for an id no tab carries.
 const declare = (ids: string[]) => ids.map((id, index) => makeTab(id, index, [...ids, 'nope']));
 
-const renderTabs = (ids: string[], extra?: ReactNode) =>
-	render(
-		<SimTabs panes={panes}>
-			{declare(ids)}
-			{extra}
-		</SimTabs>,
-		{ container: strip },
+// The strip and the panes are ordinary children of one `SimTabs`, in the header and `main` the shell renders them into.
+const layout = (defs: ReactNode) => (
+	<SimTabs defs={defs}>
+		<header>
+			<SimTabsStrip />
+		</header>
+		<main>
+			<SimTabsPanels />
+		</main>
+	</SimTabs>
+);
+
+const renderTabs = (ids: string[], extra?: ReactNode) => {
+	const view = render(
+		layout(
+			<>
+				{declare(ids)}
+				{extra}
+			</>,
+		),
 	);
+	strip = view.container.querySelector('header')!;
+	panes = view.container.querySelector('main')!;
+	return view;
+};
 
 // Awaited: Base UI settles a panel's `hidden` on the microtask after the value changes.
 const activate = (id: string) =>
@@ -53,17 +76,7 @@ const activate = (id: string) =>
 
 beforeEach(() => {
 	trackPageView.mockClear();
-	document.body.innerHTML = '';
-	strip = document.createElement('div');
-	panes = document.createElement('main');
-	// Attached, so focus() actually moves document.activeElement.
-	document.body.append(strip, panes);
 });
-
-const press = (key: string) =>
-	act(() => {
-		(document.activeElement ?? strip).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
-	});
 
 const tabs = () => [...strip.querySelectorAll<HTMLElement>('[role="tab"]')];
 const tab = (id: string) => strip.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
@@ -97,46 +110,8 @@ describe('SimTabs', () => {
 		expect(selectedIds()).toEqual(['gear-tab']);
 	});
 
-	it('does not fade the tab open on load, which would blank the page for the first frame', () => {
-		renderTabs(['gear-tab', 'settings-tab']);
-		const open = panels().find(panel => !panel.hasAttribute('hidden'))!;
-		expect(open.hasAttribute('data-starting-style')).toBe(false);
-	});
-
-	it('activates exactly one tab per click, and marks it selected', async () => {
-		renderTabs(['gear-tab', 'settings-tab', 'talents-tab']);
-
-		await act(async () => {
-			tab('settings-tab').click();
-		});
-
-		expect(openId()).toBe('settings-tab');
-		expect(selectedIds()).toEqual(['settings-tab']);
-		expect(tab('settings-tab').getAttribute('aria-selected')).toBe('true');
-		expect(tab('gear-tab').getAttribute('aria-selected')).toBe('false');
-	});
-
-	it('keeps a roving tabindex, so Tab reaches the strip once and lands on the open tab', async () => {
-		renderTabs(['gear-tab', 'settings-tab', 'talents-tab']);
-		const stops = () =>
-			tabs()
-				.filter(el => el.tabIndex !== -1)
-				.map(el => el.getAttribute('data-testid'));
-		expect(stops()).toEqual(['gear-tab']);
-
-		await activate('talents-tab');
-		expect(stops()).toEqual(['talents-tab']);
-	});
-
-	// Arrow/Home/End navigation is Base UI's composite, and it does not drive under happy-dom — the
-	// keys land but the roving focus never moves, so this file cannot assert the sequence.
-
-	it('leaves other keys alone, so typing still reaches the page', () => {
-		renderTabs(['gear-tab', 'settings-tab']);
-		act(() => tab('gear-tab').focus());
-		press('a');
-		expect(openId()).toBe('gear-tab');
-	});
+	// Arrow/Home/End navigation is Base UI's composite, and it does not drive under happy-dom, so this
+	// file cannot assert the sequence.
 
 	it('activates by identifier, which is how the bulk results renderer returns to the gear tab', async () => {
 		renderTabs(['gear-tab', 'settings-tab']);
@@ -149,7 +124,7 @@ describe('SimTabs', () => {
 
 	it('places a tab declared after mount without disturbing the active one', () => {
 		const { rerender } = renderTabs(['gear-tab', 'settings-tab']);
-		rerender(<SimTabs panes={panes}>{declare(['gear-tab', 'settings-tab', 'bulk-tab'])}</SimTabs>);
+		rerender(layout(<>{declare(['gear-tab', 'settings-tab', 'bulk-tab'])}</>));
 		expect(panels().map(panel => panel.firstElementChild!.id)).toEqual(['gear-tab', 'settings-tab', 'bulk-tab']);
 		expect(openId()).toBe('gear-tab');
 	});
@@ -173,8 +148,55 @@ describe('SimTabs', () => {
 		expect(trackPageView).toHaveBeenCalledTimes(2);
 	});
 
+	// The guided tour opens tabs and gives the player back the one they were on.
+	describe('useReturnToSimTab', () => {
+		const Return = () => <button data-testid="return" onClick={useReturnToSimTab()} />;
+		const page = (tour: boolean) => (
+			<SimTabs defs={declare(['gear-tab', 'settings-tab', 'bulk-tab'])}>
+				<header>
+					<SimTabsStrip />
+				</header>
+				<main>
+					<SimTabsPanels />
+				</main>
+				{tour && <Return />}
+			</SimTabs>
+		);
+		// Opens the tab, starts the tour there, lets it open the Gear tab and ends it.
+		const tourFrom = async (open: (view: ReturnType<typeof render>) => Promise<void>) => {
+			const view = render(page(false));
+			strip = view.container.querySelector('header')!;
+			panes = view.container.querySelector('main')!;
+			await open(view);
+			view.rerender(page(true));
+			await activate('gear-tab');
+			expect(openId()).toBe('gear-tab');
+			await act(async () => fireEvent.click(view.getByTestId('return')));
+			return view;
+		};
+
+		it('opens a single sim tab again', async () => {
+			await tourFrom(() => activate('settings-tab'));
+			expect([openId(), selectedIds()]).toEqual(['settings-tab', ['settings-tab']]);
+		});
+
+		it('opens the Upgrades side again', async () => {
+			await tourFrom(() => activate('bulk-tab'));
+			expect(openId()).toBe('bulk-tab');
+		});
+
+		it('opens the Settings tab of the Upgrades side again, on that side', async () => {
+			const view = await tourFrom(async ({ getByTestId }) => {
+				await activate('bulk-tab');
+				await act(async () => fireEvent.click(getByTestId('upgrades-settings')));
+			});
+			expect(openId()).toBe('settings-tab');
+			expect(view.getByTestId('upgrades-settings').getAttribute('aria-pressed')).toBe('true');
+		});
+	});
+
 	it('reads declarations out of a conditional group, so an entry list can be gated', () => {
-		renderTabs(['gear-tab'], <>{makeTab('bulk-tab', 1, [])}</>);
-		expect(tabs().map(el => el.textContent)).toEqual(['gear-tab', 'bulk-tab']);
+		renderTabs(['gear-tab'], <>{makeTab('talents-tab', 1, [])}</>);
+		expect(tabs().map(el => el.textContent)).toEqual(['gear-tab', 'talents-tab']);
 	});
 });

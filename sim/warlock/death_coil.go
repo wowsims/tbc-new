@@ -7,9 +7,11 @@ import (
 var deathCoilRank = spellData.DeathCoil.BySpellID(27223)
 
 func (warlock *Warlock) registerDeathCoil() {
+	// The damage effect is a health leech of amplitude 1: the warlock heals for all the damage dealt.
+	heal := warlock.RegisterLeechHeal(core.SpellConfig{SpellID: deathCoilRank.SpellID, SpellSchool: deathCoilRank.SpellSchool})
 
 	warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: deathCoilRank.SpellID},
+		SpellID:        deathCoilRank.SpellID,
 		SpellSchool:    deathCoilRank.SpellSchool,
 		DefenseType:    deathCoilRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -34,7 +36,8 @@ func (warlock *Warlock) registerDeathCoil() {
 		BonusCoefficient: 0.214,
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.CalcAndDealDamage(sim, target, 526, spell.OutcomeMagicHit)
+			result := spell.CalcAndDealDamage(sim, target, 526, spell.OutcomeMagicHit)
+			heal(sim, result.Damage*warlock.PseudoStats.SelfHealingMultiplier)
 		},
 	})
 }

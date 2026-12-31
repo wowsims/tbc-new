@@ -19,7 +19,6 @@ func applyRaceEffects(agent Agent) {
 		character.stats[stats.NatureResistance] += 5
 		character.stats[stats.ShadowResistance] += 5
 
-		// The sim does not know which enemies have mana, so Mana Tap works on every target.
 		manaTapAura := character.RegisterAura(Aura{
 			Label:     "Mana Tap",
 			ActionID:  ActionID{SpellID: 28734},
@@ -28,7 +27,7 @@ func applyRaceEffects(agent Agent) {
 		})
 
 		character.RegisterSpell(SpellConfig{
-			ActionID:    ActionID{SpellID: 28734},
+			SpellID:     28734,
 			SpellSchool: SpellSchoolArcane,
 			DefenseType: DefenseTypeMagic,
 			ProcMask:    ProcMaskEmpty,
@@ -45,6 +44,10 @@ func applyRaceEffects(agent Agent) {
 					Timer:    character.NewTimer(),
 					Duration: time.Second * 30,
 				},
+			},
+
+			ExtraCastCondition: func(_ *Simulation, target *Unit) bool {
+				return target.CreatureMana
 			},
 
 			ApplyEffects: func(sim *Simulation, target *Unit, spell *Spell) {
@@ -128,7 +131,7 @@ func applyRaceEffects(agent Agent) {
 		}
 
 		character.RegisterSpell(SpellConfig{
-			ActionID:    ActionID{SpellID: 28880},
+			SpellID:     28880,
 			Flags:       SpellFlagAPL | SpellFlagHelpful | SpellFlagIgnoreModifiers,
 			ProcMask:    ProcMaskSpellHealing,
 			SpellSchool: SpellSchoolHoly,
@@ -195,14 +198,8 @@ func applyRaceEffects(agent Agent) {
 
 		actionID := ActionID{SpellID: 20594}
 
-		stoneFormAura := character.NewTemporaryStatsAuraWrapped("Stoneform", actionID, stats.Stats{}, time.Second*8, func(aura *Aura) {
-			aura.ApplyOnGain(func(aura *Aura, sim *Simulation) {
-				character.PseudoStats.ArmorMultiplier *= 1.1
-			})
-			aura.ApplyOnExpire(func(aura *Aura, sim *Simulation) {
-				character.PseudoStats.ArmorMultiplier /= 1.1
-			})
-		})
+		stoneFormAura := character.NewTemporaryStatsAura("Stoneform", actionID, stats.Stats{}, time.Second*8)
+		stoneFormAura.AttachMultiplicativePseudoStatBuff(&character.PseudoStats.ArmorMultiplier, 1.1)
 
 		spell := character.RegisterSpell(SpellConfig{
 			ActionID: actionID,
@@ -216,10 +213,7 @@ func applyRaceEffects(agent Agent) {
 					Duration: time.Minute * 3,
 				},
 			},
-			ApplyEffects: func(sim *Simulation, _ *Unit, _ *Spell) {
-				stoneFormAura.Activate(sim)
-			},
-
+			ApplyEffects:    stoneFormAura.ActivateOnCast,
 			RelatedSelfBuff: stoneFormAura.Aura,
 		})
 
@@ -243,14 +237,7 @@ func applyRaceEffects(agent Agent) {
 		character.PseudoStats.BaseDodgeChance += 0.01
 
 	case proto.Race_RaceOrc:
-		// Command (Pet damage +5%)
-		for _, pet := range character.Pets {
-			MakePermanent(pet.GetOrRegisterAura(Aura{
-				Label:    "Command",
-				ActionID: ActionID{SpellID: TernaryInt32(character.Class == proto.Class_ClassWarlock, 20575, 20576)},
-				Duration: NeverExpires,
-			})).AttachMultiplicativePseudoStatBuff(&pet.PseudoStats.DamageDealtMultiplier, 1.05)
-		}
+		applyCommand(character)
 
 		// Blood Fury
 		actionID := ActionID{SpellID: 33697}
@@ -343,12 +330,8 @@ func applyRaceEffects(agent Agent) {
 
 		// Beast Slaying: +5% damage to beasts, and the crit multiplier scales by 1.05 before talents (EV-0010).
 		character.Env.RegisterPostFinalizeEffect(func() {
-			for _, at := range character.AttackTables {
-				if at.Defender.MobType == proto.MobType_MobTypeBeast {
-					at.DamageDealtMultiplier *= 1.05
-					at.CritMultiplier *= 1.05
-				}
-			}
+			character.MultiplyDamageVersus(ActionID{SpellID: 20557}, 1.05, proto.MobType_MobTypeBeast)
+			character.MultiplyCritDamageVersus(ActionID{SpellID: 20557}, 1.05, proto.MobType_MobTypeBeast)
 		})
 
 		// Berserking
@@ -398,9 +381,7 @@ func applyRaceEffects(agent Agent) {
 			berserkingSpellConfig := baseSpellConfig
 			berserkingSpellConfig.ActionID.Tag = tag
 			berserkingSpellConfig.RelatedSelfBuff = berserkingAura
-			berserkingSpellConfig.ApplyEffects = func(sim *Simulation, _ *Unit, _ *Spell) {
-				berserkingAura.Activate(sim)
-			}
+			berserkingSpellConfig.ApplyEffects = berserkingAura.ActivateOnCast
 			berserkingSpell := character.RegisterSpell(berserkingSpellConfig)
 
 			character.AddMajorCooldown(MajorCooldown{
@@ -423,34 +404,45 @@ func applyRaceEffects(agent Agent) {
 	}
 }
 
+// Command raises the damage of hunter and warlock pets by 5%. A guardian is no such pet: an orc's Infernal hits no harder (EV-0051).
+func applyCommand(character *Character) {
+	if character.Class != proto.Class_ClassHunter && character.Class != proto.Class_ClassWarlock {
+		return
+	}
+	for _, pet := range character.Pets {
+		if pet.IsGuardian() {
+			continue
+		}
+		MakePermanent(pet.GetOrRegisterAura(Aura{
+			Label:    "Command",
+			ActionID: ActionID{SpellID: TernaryInt32(character.Class == proto.Class_ClassWarlock, 20575, 20576)},
+			Duration: NeverExpires,
+		})).AttachMultiplicativePseudoStatBuff(&pet.PseudoStats.DamageDealtMultiplier, 1.05)
+	}
+}
+
 func applyWeaponSpecialization(character *Character, label string, spellID int32, oneHand bool, weaponTypes ...proto.WeaponType) {
 	mask := Ternary(oneHand, character.GetDynamicProcMaskForTypesAndHand(false, weaponTypes...), character.GetDynamicProcMaskForTypes(weaponTypes...))
 	expertiseBonus := 5 * ExpertisePerQuarterPercentReduction
 
+	// It also reaches the hits that carry both hands' masks, such as Sweeping Strikes'. None of those rolls dodge or parry.
 	expSpellMod := character.AddDynamicMod(SpellModConfig{
-		Kind: SpellMod_Custom,
-		ApplyCustom: func(mod *SpellMod, spell *Spell) {
-			if spell.ProcMask.Matches(ProcMaskMeleeOH) && !spell.ProcMask.Matches(ProcMaskMeleeMH) {
-				spell.BonusExpertiseRating += mod.GetFloatValue()
-			}
-		},
-		RemoveCustom: func(mod *SpellMod, spell *Spell) {
-			if spell.ProcMask.Matches(ProcMaskMeleeOH) && !spell.ProcMask.Matches(ProcMaskMeleeMH) {
-				spell.BonusExpertiseRating -= mod.GetFloatValue()
-			}
-		},
+		Kind:       SpellMod_BonusExpertise_Rating,
+		ProcMask:   ProcMaskMeleeOH,
 		FloatValue: expertiseBonus,
 	})
 
 	expStatAura := character.RegisterAura(Aura{
 		Label:    fmt.Sprintf("ExpertiseStatAura (%s)", label),
 		Duration: NeverExpires,
-	}).AttachStatBuff(stats.ExpertiseRating, expertiseBonus)
+	}).AttachStatBuff(stats.ExpertiseRating, expertiseBonus).
+		ApplyOnGain(func(_ *Aura, _ *Simulation) { character.racialExpertiseRating += expertiseBonus }).
+		ApplyOnExpire(func(_ *Aura, _ *Simulation) { character.racialExpertiseRating -= expertiseBonus })
 
 	aura := character.RegisterAura(Aura{
 		Label:      label,
 		ActionID:   ActionID{SpellID: spellID},
-		BuildPhase: Ternary(mask.Matches(ProcMaskMeleeMH), CharacterBuildPhaseBase, CharacterBuildPhaseNone),
+		BuildPhase: Ternary(*mask != ProcMaskUnknown, CharacterBuildPhaseBase, CharacterBuildPhaseNone),
 		Duration:   NeverExpires,
 
 		OnReset: func(aura *Aura, sim *Simulation) {

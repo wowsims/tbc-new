@@ -10,6 +10,7 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 	"google.golang.org/protobuf/encoding/protowire"
+	googleProto "google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
@@ -65,10 +66,15 @@ type Character struct {
 	bonusOHDps     float64
 	bonusRangedDps float64
 
-	// Flat damage that weapon stones add to every weapon.
-	weaponDamageBonus float64
+	// The flat damage the weapon stones worn add to every weapon.
+	weaponStoneDamage float64
+
+	// The expertise points the Human and Orc weapon racials put in the ExpertiseRating stat, which no rating gives.
+	racialExpertiseRating float64
 
 	professions [2]proto.Profession
+
+	ShattFaction proto.ShattrathFaction // Exalted with the Aldor or the Scryers.
 
 	// Used for effects like "Increased Armor Value from Items"
 	*EquipScalingManager
@@ -97,23 +103,21 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 	}
 
 	character := Character{
-		Unit: Unit{
-			Type:        PlayerUnit,
-			Index:       int32(party.Index*5 + partyIndex),
-			Level:       CharacterLevel,
-			auraTracker: newAuraTracker(),
-			PseudoStats: stats.NewPseudoStats(),
-			Metrics:     NewUnitMetrics(),
+		Type:        PlayerUnit,
+		Index:       int32(party.Index*5 + partyIndex),
+		Level:       CharacterLevel,
+		auraTracker: newAuraTracker(),
+		PseudoStats: stats.NewPseudoStats(),
+		Metrics:     NewUnitMetrics(),
 
-			StatDependencyManager: stats.NewStatDependencyManager(),
+		StatDependencyManager: stats.NewStatDependencyManager(),
 
-			ReactionTime:            time.Duration(max(player.ReactionTimeMs, 10)) * time.Millisecond,
-			reactionTimeMax:         time.Duration(player.ReactionTimeMaxMs) * time.Millisecond,
-			ChannelClipDelay:        max(0, time.Duration(player.ChannelClipDelayMs)*time.Millisecond),
-			channelClipDelayMax:     time.Duration(player.ChannelClipDelayMaxMs) * time.Millisecond,
-			StartDistanceFromTarget: player.DistanceFromTarget,
-			DistanceFromTarget:      player.DistanceFromTarget,
-		},
+		ReactionTime:            time.Duration(max(player.ReactionTimeMs, 10)) * time.Millisecond,
+		reactionTimeMax:         time.Duration(player.ReactionTimeMaxMs) * time.Millisecond,
+		ChannelClipDelay:        max(0, time.Duration(player.ChannelClipDelayMs)*time.Millisecond),
+		channelClipDelayMax:     time.Duration(player.ChannelClipDelayMaxMs) * time.Millisecond,
+		StartDistanceFromTarget: player.DistanceFromTarget,
+		DistanceFromTarget:      player.DistanceFromTarget,
 
 		Name:  player.Name,
 		Race:  player.Race,
@@ -126,6 +130,7 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 			player.Profession1,
 			player.Profession2,
 		},
+		ShattFaction: player.ShattFaction,
 
 		Party:      party,
 		PartyIndex: partyIndex,
@@ -139,7 +144,7 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 
 	character.Consumables = &proto.ConsumesSpec{}
 	if player.Consumables != nil {
-		character.Consumables = player.Consumables
+		character.Consumables = MigrateConsumes(player)
 	}
 
 	character.baseStats = BaseStats[BaseStatsKey{Race: character.Race, Class: character.Class}]
@@ -165,6 +170,9 @@ func NewCharacter(party *Party, partyIndex int, player *proto.Player) Character 
 			character.PseudoStats.BonusMHDps += character.bonusMHDps
 			character.PseudoStats.BonusOHDps += character.bonusOHDps
 			character.PseudoStats.BonusRangedDps += character.bonusRangedDps
+			for _, hand := range weaponHands {
+				hand.changeSpeed(hand.weapon(&character), stats.PseudoStatValue(ps, proto.PseudoStat(hand.speed.PseudoStatIdx())))
+			}
 		}
 	}
 
@@ -306,33 +314,37 @@ func (character *Character) applyAllEffects(agent Agent, raidBuffs *proto.RaidBu
 		return measuredStatsProto
 	}
 
-	applyRaceEffects(agent)
-	character.applyProfessionEffects()
+	character.WithSource(SourceRacial, func() { applyRaceEffects(agent) })
+	character.WithSource(SourceProfession, character.applyProfessionEffects)
 	character.applyBuildPhaseAuras(CharacterBuildPhaseBase)
 	playerStats.BaseStats = measureStats()
 
 	character.applyEquipment()
-	character.applyItemEffects(agent)
-	character.applyItemSetBonusEffects(agent)
+	character.WithSource(SourceItem, func() {
+		character.applyItemEffects(agent)
+		character.applyItemSetBonusEffects(agent)
+	})
 	character.applyBuildPhaseAuras(CharacterBuildPhaseGear)
 	playerStats.GearStats = measureStats()
 
-	agent.ApplyTalents()
+	character.WithSource(SourceTalent, agent.ApplyTalents)
 	character.applyBuildPhaseAuras(CharacterBuildPhaseTalents)
 	playerStats.TalentsStats = measureStats()
 
-	applyBuffEffects(agent, raidBuffs, partyBuffs, individualBuffs)
+	character.WithSource(SourceExternalBuff, func() { applyBuffEffects(agent, raidBuffs, partyBuffs, individualBuffs) })
 	character.applyBuildPhaseAuras(CharacterBuildPhaseBuffs)
 	playerStats.BuffsStats = measureStats()
 
-	applyConsumeEffects(agent, partyBuffs)
+	character.WithSource(SourceConsumable, func() { applyConsumeEffects(agent, partyBuffs) })
 	character.applyBuildPhaseAuras(CharacterBuildPhaseConsumes)
 	playerStats.ConsumesStats = measureStats()
 	character.clearBuildPhaseAuras(CharacterBuildPhaseAll)
 
-	for _, petAgent := range character.PetAgents {
-		applyPetBuffEffects(petAgent, raidBuffs, partyBuffs, individualBuffs)
-	}
+	character.WithSource(SourceExternalBuff, func() {
+		for _, petAgent := range character.PetAgents {
+			applyPetBuffEffects(petAgent, raidBuffs, partyBuffs, individualBuffs)
+		}
+	})
 
 	return playerStats
 }
@@ -365,7 +377,9 @@ func (character *Character) applyItemEffects(agent Agent) {
 	character.Equipment.applyItemEffects(agent, registeredItemEffects, registeredItemEnchantEffects, true)
 
 	if character.ItemSwap.IsEnabled() {
-		character.ItemSwap.unEquippedItems.applyItemEffects(agent, registeredItemEffects, registeredItemEnchantEffects, false)
+		character.registerSwapOnly(func() {
+			character.ItemSwap.unEquippedItems.applyItemEffects(agent, registeredItemEffects, registeredItemEnchantEffects, false)
+		})
 	}
 }
 
@@ -390,6 +404,11 @@ func (character *Character) AddPartyBuffs(partyBuffs *proto.PartyBuffs) {
 func (character *Character) initialize(agent Agent) {
 	character.majorCooldownManager.initialize(character)
 	character.ItemSwap.initialize(character)
+	character.Env.RegisterPostFinalizeEffect(func() {
+		for slot := range character.Equipment {
+			character.addItemMobTypeStats(&character.Equipment[slot], 1)
+		}
+	})
 
 	character.rotationAction = &PendingAction{
 		Priority: ActionPriorityGCD,
@@ -486,7 +505,7 @@ func (character *Character) Finalize() {
 	character.majorCooldownManager.finalize()
 }
 
-func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats) {
+func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats, debuffs *proto.Debuffs) {
 	if playerStats == nil {
 		return
 	}
@@ -496,6 +515,12 @@ func (character *Character) FillPlayerStats(playerStats *proto.PlayerStats) {
 		Stats:       character.GetStats().ToProtoArray(),
 		PseudoStats: character.GetPseudoStatsProto(),
 		ApiVersion:  GetCurrentProtoVersion(),
+	}
+	playerStats.MobTypeBonuses = character.mobTypeBonusesProto()
+	playerStats.VersusEffects = character.versusEffectsProto()
+	playerStats.MeleeCritCap = character.meleeCritCapProto(character.AutoAttacks.MHAuto(), debuffs)
+	if character.AutoAttacks.IsDualWielding {
+		playerStats.OffHandMeleeCritCap = character.meleeCritCapProto(character.AutoAttacks.OHAuto(), debuffs)
 	}
 
 	character.clearBuildPhaseAuras(CharacterBuildPhaseAll)
@@ -549,6 +574,43 @@ func (character *Character) HasMetaGemEquipped(gemID int32) bool {
 	return false
 }
 
+// A weapon hand and the pseudo stats EP weighs its weapon by: DPS, average hit and speed. The ranged hand's speed
+// counts in attacks per second, the melee hands' in seconds.
+type weaponHand struct {
+	slot       proto.ItemSlot
+	weapon     func(*Character) *Item
+	dps        stats.UnitStat
+	averageHit stats.UnitStat
+	speed      stats.UnitStat
+	perAttack  bool
+}
+
+var weaponHands = []weaponHand{
+	{proto.ItemSlot_ItemSlotMainHand, (*Character).GetMHWeapon, stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatMainHandDps), stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatMainHandAverageHit), stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatMainHandWeaponSpeed), false},
+	{proto.ItemSlot_ItemSlotOffHand, (*Character).GetOHWeapon, stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatOffHandDps), stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatOffHandAverageHit), stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatOffHandWeaponSpeed), false},
+	{proto.ItemSlot_ItemSlotRanged, (*Character).GetRangedWeapon, stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatRangedDps), stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatRangedAverageHit), stats.UnitStatFromPseudoStat(proto.PseudoStat_PseudoStatRangedAttacksPerSecond), true},
+}
+
+// The hand's speed pseudo stat for a weapon of this speed, and the speed for a value of it.
+func (hand weaponHand) speedValue(speed float64) float64 {
+	if hand.perAttack {
+		return 1 / speed
+	}
+	return speed
+}
+
+// Changes the weapon's speed by the hand's speed pseudo stat at the same DPS, so each hit grows with the speed.
+func (hand weaponHand) changeSpeed(weapon *Item, bonus float64) {
+	if weapon == nil || bonus == 0 || weapon.SwingSpeed == 0 {
+		return
+	}
+	speed := hand.speedValue(hand.speedValue(weapon.SwingSpeed) + bonus)
+	scale := speed / weapon.SwingSpeed
+	weapon.SwingSpeed = speed
+	weapon.WeaponDamageMin *= scale
+	weapon.WeaponDamageMax *= scale
+}
+
 // Returns the MH weapon if one is equipped, and null otherwise.
 func (character *Character) GetMHWeapon() *Item {
 	weapon := character.MainHand()
@@ -557,6 +619,15 @@ func (character *Character) GetMHWeapon() *Item {
 	}
 	return weapon
 }
+
+// The hand type of the main hand: two-handed, or one-handed for anything else.
+func (character *Character) GetMainHandType() proto.HandType {
+	if mh := character.GetMHWeapon(); mh != nil && mh.HandType == proto.HandType_HandTypeTwoHand {
+		return proto.HandType_HandTypeTwoHand
+	}
+	return proto.HandType_HandTypeOneHand
+}
+
 func (character *Character) HasMHWeapon() bool {
 	return character.GetMHWeapon() != nil
 }
@@ -583,11 +654,7 @@ func (character *Character) HasOH() bool {
 // Returns the ranged weapon if one is equipped, and null otherwise.
 func (character *Character) GetRangedWeapon() *Item {
 	weapon := character.Ranged()
-	if weapon.ID == 0 ||
-		weapon.RangedWeaponType == proto.RangedWeaponType_RangedWeaponTypeIdol ||
-		weapon.RangedWeaponType == proto.RangedWeaponType_RangedWeaponTypeLibram ||
-		weapon.RangedWeaponType == proto.RangedWeaponType_RangedWeaponTypeTotem ||
-		weapon.RangedWeaponType == proto.RangedWeaponType_RangedWeaponTypeSigil {
+	if weapon.ID == 0 || weapon.isRelic() {
 		return nil
 	} else {
 		return weapon
@@ -596,7 +663,7 @@ func (character *Character) GetRangedWeapon() *Item {
 
 // The flat damage that weapon stones add to each of the character's weapons.
 func (character *Character) WeaponStoneDamage() float64 {
-	return character.weaponDamageBonus
+	return character.weaponStoneDamage
 }
 
 func (character *Character) HasRangedWeapon() bool {
@@ -627,7 +694,7 @@ func (character *Character) getCurrentProcMaskForWeaponEnchant(effectID int32) P
 
 func (character *Character) getCurrentProcMaskForWeaponTempEnchant(effectID int32) ProcMask {
 	return character.getCurrentProcMaskFor(func(weapon *Item) bool {
-		return weapon.TempEnchant == effectID
+		return weapon.HasTempEnchant(effectID)
 	})
 }
 
@@ -741,9 +808,6 @@ func (character *Character) GetOffensiveTrinketCD() *Timer {
 func (character *Character) GetConjuredCD() *Timer {
 	return character.GetOrInitSpellCategoryTimer(30)
 }
-func (character *Character) GetPotionCD() *Timer {
-	return character.GetOrInitSpellCategoryTimer(4)
-}
 
 func (character *Character) AddStatProcBuff(effectID int32, procAura *StatBuffAura, isEnchant bool, eligibleSlots []proto.ItemSlot) {
 	hasEquippedCheck := Ternary(isEnchant, character.Equipment.containsEnchantInSlots, character.Equipment.containsItemInSlots)
@@ -759,6 +823,12 @@ func (character *Character) AddStatProcBuff(effectID int32, procAura *StatBuffAu
 	})
 }
 
+// Registers an item's stat proc: the buff for the APL's proc lists, the trigger to follow the item through swaps.
+func (character *Character) AddItemStatProc(itemID int32, buff *StatBuffAura, trigger *Aura) {
+	character.AddStatProcBuff(itemID, buff, false, character.ItemSwap.EligibleSlotsForItem(itemID))
+	character.ItemSwap.RegisterProc(itemID, trigger)
+}
+
 func (character *Character) GetMatchingItemProcAuras(statTypesToMatch []stats.Stat, minIcd time.Duration) []*StatBuffAura {
 	includeIcdFilter := (minIcd > 0)
 	return FilterSlice(character.ItemProcBuffs, func(aura *StatBuffAura) bool {
@@ -768,6 +838,9 @@ func (character *Character) GetMatchingItemProcAuras(statTypesToMatch []stats.St
 
 // Uses proto reflection to set fields in a talents proto (e.g. MageTalents,
 // WarriorTalents) based on a talentsStr.
+//
+// A digit above the talent's talent_max_rank is capped there, and any digit above 0 takes a
+// one-point talent.
 func FillTalentsProto(data protoreflect.Message, talentsStr string, treeSizes [3]int) {
 	treeStrs := strings.Split(talentsStr, "-")
 	fieldDescriptors := data.Descriptor().Fields()
@@ -782,9 +855,13 @@ func FillTalentsProto(data protoreflect.Message, talentsStr string, treeSizes [3
 				panic(fmt.Sprintf("Couldn't find proto field for talent #%d, full string: %s", talentOffset, talentsStr))
 			}
 			if fd.Kind() == protoreflect.BoolKind {
-				data.Set(fd, protoreflect.ValueOfBool(talentVal == 1))
+				data.Set(fd, protoreflect.ValueOfBool(talentVal >= 1))
 			} else { // Int32Kind
-				data.Set(fd, protoreflect.ValueOfInt32(int32(talentVal)))
+				rank := int32(talentVal)
+				if maxRank := googleProto.GetExtension(fd.Options(), proto.E_TalentMaxRank).(int32); maxRank > 0 {
+					rank = min(rank, maxRank)
+				}
+				data.Set(fd, protoreflect.ValueOfInt32(rank))
 			}
 		}
 		offset += treeSizes[treeIdx]

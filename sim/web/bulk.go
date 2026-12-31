@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"fmt"
 	"log"
@@ -62,8 +63,8 @@ func BulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.ProgressMe
 }
 
 // Terminal outcome: publishes the result and closes the progress channel.
-func finishBulkSim(progress chan *proto.ProgressMetrics, stage proto.BulkSimStage, result *proto.BulkSimResult) {
-	progress <- &proto.ProgressMetrics{BulkStage: stage, FinalBulkSimResult: result}
+func finishBulkSim(progress chan *proto.ProgressMetrics, step proto.BulkRankingStep, result *proto.BulkSimResult) {
+	progress <- &proto.ProgressMetrics{RankingStep: step, FinalBulkSimResult: result}
 	close(progress)
 }
 
@@ -72,7 +73,7 @@ func runBulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.Progres
 		if err := recover(); err != nil {
 			errStr := fmt.Sprint(err) + "\nStack Trace:\n" + string(debug.Stack())
 			log.Printf("[ERROR] Bulk sim panicked: %s", errStr)
-			finishBulkSim(progress, proto.BulkSimStage_BulkSimStageError, &proto.BulkSimResult{
+			finishBulkSim(progress, proto.BulkRankingStep_BulkRankingStepError, &proto.BulkSimResult{
 				Error: &proto.ErrorOutcome{Message: errStr},
 			})
 		}
@@ -84,7 +85,7 @@ func runBulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.Progres
 	// handed back before delegating to it.
 	signals, err := simsignals.RegisterWithId(requestId)
 	if err != nil {
-		finishBulkSim(progress, proto.BulkSimStage_BulkSimStageError, &proto.BulkSimResult{
+		finishBulkSim(progress, proto.BulkRankingStep_BulkRankingStepError, &proto.BulkSimResult{
 			Error: &proto.ErrorOutcome{Message: "Couldn't register for signal API: " + err.Error()},
 		})
 		return
@@ -113,7 +114,7 @@ func runBulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.Progres
 			log.Printf("[Bulk Sim] Candidate generation started")
 		}
 		if err := bulk.EnsureBulkSimCandidatesGenerated(request); err != nil {
-			finishBulkSim(progress, proto.BulkSimStage_BulkSimStageError, &proto.BulkSimResult{
+			finishBulkSim(progress, proto.BulkRankingStep_BulkRankingStepError, &proto.BulkSimResult{
 				Error: &proto.ErrorOutcome{Message: err.Error()},
 			})
 			return
@@ -126,14 +127,14 @@ func runBulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.Progres
 	}
 	if signals.Abort.IsTriggered() {
 		log.Printf("[Bulk Sim] Cancelled during candidate generation")
-		finishBulkSim(progress, proto.BulkSimStage_BulkSimStageError, &proto.BulkSimResult{
+		finishBulkSim(progress, proto.BulkRankingStep_BulkRankingStepError, &proto.BulkSimResult{
 			Error: &proto.ErrorOutcome{Type: proto.ErrorOutcomeType_ErrorOutcomeAborted},
 		})
 		return
 	}
 	if request.GetReforgeRequest() == nil {
 		// As after the gem pre-pass: no duplicates, and the equipped gear is simmed as the baseline.
-		request.Candidates = dedupeBulkSimReforgeCandidates(bulk.GetBulkSimBaselineGear(request), request.GetCandidates())
+		request.Candidates = dedupeBulkSimCandidates(request, request.GetCandidates())
 		unregister()
 		bulk.BulkSimAsync(request, progress, requestId)
 		return
@@ -143,7 +144,7 @@ func runBulkSimAsync(request *proto.BulkSimRequest, progress chan *proto.Progres
 	if signals.Abort.IsTriggered() {
 		unregister()
 		log.Printf("[Bulk Sim] Cancelled during reforge optimization")
-		finishBulkSim(progress, proto.BulkSimStage_BulkSimStageReforge, &proto.BulkSimResult{
+		finishBulkSim(progress, proto.BulkRankingStep_BulkRankingStepReforge, &proto.BulkSimResult{
 			OptimizedCandidates: request.GetOptimizedCandidates(),
 			Error:               &proto.ErrorOutcome{Type: proto.ErrorOutcomeType_ErrorOutcomeAborted},
 		})
@@ -162,11 +163,11 @@ func optimizeBulkSimReforgeCandidates(request *proto.BulkSimRequest, progress ch
 
 	totalCandidates := countBulkSimReforgeCandidates(request.GetCandidates())
 	if totalCandidates == 0 {
-		request.Candidates = dedupeBulkSimReforgeCandidates(bulk.GetBulkSimBaselineGear(request), request.GetOptimizedCandidates())
+		request.Candidates = dedupeBulkSimCandidates(request, request.GetOptimizedCandidates())
 		request.OptimizedCandidates = nil
 		return
 	}
-	concurrency := bulk.GetBulkSimStageConcurrency(request, bulk.BulkSimStageConfig{Stage: proto.BulkSimStage_BulkSimStageReforge})
+	concurrency := core.SimWorkers(request.GetBaseRequest().GetSimOptions())
 	concurrency = max(1, min(concurrency, int(totalCandidates)))
 	stageStartedAt := time.Now()
 	log.Printf("[Bulk Sim] Reforge optimization started candidates=%d concurrency=%d", totalCandidates, concurrency)
@@ -212,7 +213,6 @@ func optimizeBulkSimReforgeCandidates(request *proto.BulkSimRequest, progress ch
 	completedCandidates, minCandidateDuration, avgCandidateDuration, maxCandidateDuration := accumulator.timings()
 	log.Printf("[Bulk Sim] Reforge optimization completed candidates=%d total=%s minCandidate=%s avgCandidate=%s maxCandidate=%s", completedCandidates, time.Since(stageStartedAt), minCandidateDuration, avgCandidateDuration, maxCandidateDuration)
 
-	baselineGear := bulk.GetBulkSimBaselineGear(request)
 	restoredCandidates := request.GetOptimizedCandidates()
 	// Only the solves that succeeded are reported as optimized, because that list is what
 	// the frontend writes into its reforge cache.
@@ -227,7 +227,7 @@ func optimizeBulkSimReforgeCandidates(request *proto.BulkSimRequest, progress ch
 	// the same reforged gear twice and exclude gear identical to the baseline (it is
 	// already simmed separately).
 	simCandidates := slices.Concat(restoredCandidates, compactBulkGearCandidates(accumulator.completedByPosition()))
-	request.Candidates = dedupeBulkSimReforgeCandidates(baselineGear, simCandidates)
+	request.Candidates = dedupeBulkSimCandidates(request, simCandidates)
 	// Include ALL optimized candidates (before dedup) so the frontend can write a cache entry
 	// for every input gear set, including those whose optimal reforge matched another candidate
 	// or the baseline. Without this, filtered runs would always miss the cache because the
@@ -449,7 +449,7 @@ func emitBulkSimReforgeProgress(progress chan *proto.ProgressMetrics, completed 
 	}
 
 	progress <- &proto.ProgressMetrics{
-		BulkStage:           proto.BulkSimStage_BulkSimStageReforge,
+		RankingStep:         proto.BulkRankingStep_BulkRankingStepReforge,
 		CompletedSims:       completed,
 		TotalSims:           total,
 		CompletedIterations: completed,
@@ -558,6 +558,18 @@ func cloneEquipmentSpecOrNil(gear *proto.EquipmentSpec) *proto.EquipmentSpec {
 		return nil
 	}
 	return googleProto.Clone(gear).(*proto.EquipmentSpec)
+}
+
+// Drops each candidate whose gear the baseline or an earlier candidate wears. A Builds request's baseline is one of its
+// candidates, so none is dropped as its copy, and of two bundles' gear sets the gem pre-pass regems alike the lowest
+// index stays, whatever order the gem cache and the solves left them in.
+func dedupeBulkSimCandidates(request *proto.BulkSimRequest, candidates []*proto.BulkGearCandidate) []*proto.BulkGearCandidate {
+	if !request.GetBaselineFromCandidates() {
+		return dedupeBulkSimReforgeCandidates(bulk.GetBulkSimBaselineGear(request), candidates)
+	}
+	byIndex := slices.Clone(candidates)
+	slices.SortStableFunc(byIndex, func(a, b *proto.BulkGearCandidate) int { return cmp.Compare(a.GetIndex(), b.GetIndex()) })
+	return dedupeBulkSimReforgeCandidates(nil, byIndex)
 }
 
 func dedupeBulkSimReforgeCandidates(baselineGear *proto.EquipmentSpec, candidates []*proto.BulkGearCandidate) []*proto.BulkGearCandidate {

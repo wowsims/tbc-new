@@ -52,23 +52,22 @@ export interface DeltaText {
 export const formatSignificance = ({ z, isDiff }: { z: number; isDiff: boolean }): string =>
 	`Difference is ${isDiff ? '' : 'not '}significantly different (Z = ${z.toFixed(3)}).`;
 
+/** `value` against `reference`, the percentage of the reference's value either way: 1000 → 800 and 1000 → 1200 are both 20%. A 0 reference gets no percentage. */
 export function formatDeltaText(
-	before: number,
-	after: number,
+	reference: number,
+	value: number,
 	precision: number,
 	lowerIsBetter?: boolean,
 	noColor?: boolean,
 	showPercentage?: boolean,
 ): DeltaText {
-	const delta = after - before;
-	const denom = Math.min(before, after);
-	const deltaPct = Math.abs((delta / (denom === 0 ? 1 : denom)) * 100).toFixed(precision);
+	const delta = value - reference;
 	let text = delta.toFixed(precision);
 	if (delta >= 0) {
 		text = `+${text}`;
 	}
-	if (showPercentage) {
-		text = `${text} (${deltaPct}%)`;
+	if (showPercentage && reference !== 0) {
+		text = `${text} (${Math.abs((delta / reference) * 100).toFixed(precision)}%)`;
 	}
 
 	if (noColor || delta == 0) return { text, tone: null };

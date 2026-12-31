@@ -1,7 +1,8 @@
-import { APLAction, APLPrepullAction, APLRotation, APLRotation_Type } from '@generated/proto/apl';
+import { APLAction, APLListItem, APLPrepullAction, APLRotation, APLRotation_Type, APLValueVariable } from '@generated/proto/apl';
 import { ActionID as ActionIdProto, Cooldowns, Spec } from '@generated/proto/common';
 
 import { Player } from '../player/player';
+import { simpleSpecRotationFromJson } from './spec_functions';
 
 type APLRenameTarget =
 	| { type: 'variable'; oldName: string; newName: string }
@@ -82,17 +83,35 @@ export function renameAPLReference(obj: unknown, target: APLRenameTarget): void 
 const matchableRotation = (rotation?: APLRotation): APLRotation | undefined =>
 	rotation?.type === APLRotation_Type.TypeAuto ? { ...rotation, type: APLRotation_Type.TypeAPL } : rotation;
 
+// An `APLValue` or an `ActionID` with no kind picked.
+const isEmpty = (node: any): boolean => {
+	const kind = node?.value ?? node?.rawId;
+	return typeof kind === 'object' && 'oneofKind' in kind && !kind.oneofKind;
+};
+
+// The rotation editor writes an empty value or id into a field the rotation leaves unset as it draws, so a comparison
+// reads the two as the same.
+export const withoutEmpty = <T>(node: T): T => {
+	if (Array.isArray(node)) return node.map(withoutEmpty) as T;
+	if (!node || typeof node !== 'object') return node;
+	const kept = {} as T & object;
+	for (const key of Object.keys(node) as Array<keyof T & string>) {
+		if (!isEmpty(node[key])) kept[key] = withoutEmpty(node[key]);
+	}
+	return kept;
+};
+
 export const isEqualAPLRotation = (player: Player<Spec>, rotation?: APLRotation, otherRotation?: APLRotation): boolean => {
 	if (!!rotation != !!otherRotation) return false;
 
 	const matchable = matchableRotation(rotation);
 	const otherMatchable = matchableRotation(otherRotation);
-	if (otherMatchable?.type === APLRotation_Type.TypeSimple && otherMatchable?.simple?.specRotationJson) {
+	if (otherMatchable?.type === APLRotation_Type.TypeSimple && otherMatchable.simple) {
 		return (
 			!!matchable?.simple &&
 			player.specTypeFunctions.rotationEquals(
-				player.specTypeFunctions.rotationFromJson(JSON.parse(otherMatchable.simple.specRotationJson)),
-				player.specTypeFunctions.rotationFromJson(JSON.parse(matchable.simple.specRotationJson)),
+				simpleSpecRotationFromJson(player.specTypeFunctions, otherMatchable.simple.specRotationJson),
+				simpleSpecRotationFromJson(player.specTypeFunctions, matchable.simple.specRotationJson),
 			) &&
 			// Cooldown timings are part of a Simple rotation, so two that differ only there are not
 			// the same rotation. Without this the mage mana-gem and Serpent-Coil builds report as
@@ -100,7 +119,7 @@ export const isEqualAPLRotation = (player: Player<Spec>, rotation?: APLRotation,
 			Cooldowns.equals(otherMatchable.simple.cooldowns, matchable.simple.cooldowns)
 		);
 	} else {
-		return APLRotation.equals(otherMatchable, matchable);
+		return APLRotation.equals(withoutEmpty(otherMatchable), withoutEmpty(matchable));
 	}
 };
 
@@ -173,6 +192,25 @@ function rawIdKey(id: ActionIdProto | undefined): string | null {
 			return null;
 	}
 }
+
+// Sets each variable `values` names to that constant.
+export const withConstVariables = (variables: APLValueVariable[], values: Record<string, string>): APLValueVariable[] =>
+	variables.map(variable =>
+		variable.name in values ? APLValueVariable.fromJson({ name: variable.name, value: { const: { val: values[variable.name] } } }) : variable,
+	);
+
+// Shows or hides the first priority line that references the group.
+export const setGroupShown = (rotation: APLRotation, groupName: string, shown: boolean): void => {
+	const item = rotation.priorityList.find(
+		({ action }) => action?.action.oneofKind === 'groupReference' && action.action.groupReference.groupName === groupName,
+	);
+	if (item) item.hide = !shown;
+};
+
+export const withActionsFirst = (actions: APLAction[], rotation: APLRotation): APLListItem[] => [
+	...actions.map(action => APLListItem.create({ action })),
+	...rotation.priorityList,
+];
 
 export function standardCooldownDefaults(cooldowns: Cooldowns, prepotAt?: string, startAutocastCDsAt?: string): [Array<APLPrepullAction>, Array<APLAction>] {
 	return [[prepullPotionAction(prepotAt)], [autocastCooldownsAction(startAutocastCDsAt), simpleCooldownActions(cooldowns)].flat()];

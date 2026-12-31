@@ -31,6 +31,7 @@ type PetConfig struct {
 	StatInheritance                 PetStatInheritance
 	EnabledOnStart                  bool
 	IsGuardian                      bool
+	TakesBloodlust                  bool // A guardian the owner's Bloodlust reaches too: the warlock's Infernal (EV-0051).
 	IsDynamic                       bool
 	HasDynamicMeleeSpeedInheritance bool
 	HasDynamicCastSpeedInheritance  bool
@@ -46,6 +47,7 @@ type Pet struct {
 	Owner *Character
 
 	isGuardian     bool
+	takesBloodlust bool
 	enabledOnStart bool
 
 	OnPetEnable  OnPetEnable
@@ -90,31 +92,27 @@ func NewPet(config PetConfig) Pet {
 	distanceFromTarget := TernaryFloat64(config.StartsAtOwnerDistance, config.Owner.StartDistanceFromTarget, MaxMeleeRange)
 
 	pet := Pet{
-		Character: Character{
-			Unit: Unit{
-				Type:        PetUnit,
-				Index:       config.Owner.Party.Raid.getNextPetIndex(),
-				Label:       fmt.Sprintf("%s - %s", config.Owner.Label, config.Name),
-				Level:       CharacterLevel,
-				PseudoStats: stats.NewPseudoStats(),
-				auraTracker: newAuraTracker(),
-				Metrics:     NewUnitMetrics(),
+		Type:        PetUnit,
+		Index:       config.Owner.Party.Raid.getNextPetIndex(),
+		Label:       fmt.Sprintf("%s - %s", config.Owner.Label, config.Name),
+		Level:       CharacterLevel,
+		PseudoStats: stats.NewPseudoStats(),
+		auraTracker: newAuraTracker(),
+		Metrics:     NewUnitMetrics(),
 
-				StatDependencyManager: stats.NewStatDependencyManager(),
+		StatDependencyManager: stats.NewStatDependencyManager(),
 
-				ReactionTime:        config.Owner.ReactionTime,
-				reactionTimeMax:     config.Owner.reactionTimeMax,
-				ChannelClipDelay:    config.Owner.ChannelClipDelay,
-				channelClipDelayMax: config.Owner.channelClipDelayMax,
+		ReactionTime:        config.Owner.ReactionTime,
+		reactionTimeMax:     config.Owner.reactionTimeMax,
+		ChannelClipDelay:    config.Owner.ChannelClipDelay,
+		channelClipDelayMax: config.Owner.channelClipDelayMax,
 
-				StartDistanceFromTarget: distanceFromTarget,
-				DistanceFromTarget:      distanceFromTarget,
-			},
-			Name:       config.Name,
-			Party:      config.Owner.Party,
-			PartyIndex: config.Owner.PartyIndex,
-			baseStats:  config.BaseStats,
-		},
+		StartDistanceFromTarget:         distanceFromTarget,
+		DistanceFromTarget:              distanceFromTarget,
+		Name:                            config.Name,
+		Party:                           config.Owner.Party,
+		PartyIndex:                      config.Owner.PartyIndex,
+		baseStats:                       config.BaseStats,
 		Owner:                           config.Owner,
 		statInheritance:                 makeStatInheritanceFunc(config.StatInheritance),
 		isDynamic:                       config.IsDynamic,
@@ -125,6 +123,7 @@ func NewPet(config PetConfig) Pet {
 		hasResourceRegenInheritance:     config.HasResourceRegenInheritance,
 		enabledOnStart:                  config.EnabledOnStart,
 		isGuardian:                      config.IsGuardian,
+		takesBloodlust:                  config.TakesBloodlust || !config.IsGuardian,
 	}
 
 	pet.GCD = pet.NewTimer()
@@ -165,12 +164,9 @@ func (pet *Pet) enableDynamicStats(sim *Simulation) {
 	if !pet.isDynamic {
 		return
 	}
-	if slices.Contains(pet.Owner.DynamicStatsPets, pet) {
-		panic("Pet already present in dynamic stats pet list!")
-	}
 
 	pet.inheritOwnerStats(sim)
-	pet.Owner.DynamicStatsPets = append(pet.Owner.DynamicStatsPets, pet)
+	joinPetList(&pet.Owner.DynamicStatsPets, pet, "stats")
 	pet.dynamicStatInheritance = pet.statInheritance
 	pet.pendingStatInheritance = stats.Stats{}
 	pet.statInheritanceAction = &PendingAction{
@@ -206,11 +202,7 @@ func (pet *Pet) resetDynamicStats(sim *Simulation) {
 		return
 	}
 
-	if idx := slices.Index(pet.Owner.DynamicStatsPets, pet); idx != -1 {
-		pet.Owner.DynamicStatsPets = removeBySwappingToBack(pet.Owner.DynamicStatsPets, idx)
-	} else {
-		panic("Pet not present in dynamic stats pet list!")
-	}
+	leavePetList(&pet.Owner.DynamicStatsPets, pet, "stats")
 
 	pet.dynamicStatInheritance = nil
 	pet.resetInheritedOwnerStats(sim)
@@ -265,6 +257,7 @@ func (pet *Pet) Enable(sim *Simulation, petAgent PetAgent) {
 	}
 	//reset current mana after applying stats
 	pet.manaBar.reset()
+	pet.manaBar.restartRegen()
 
 	//reset current health after applying stats
 	pet.healthBar.reset(sim)
@@ -342,71 +335,60 @@ func (pet *Pet) SetStartAttackDelay(startAttackDelay time.Duration) {
 	pet.startAttackDelay = startAttackDelay
 }
 
+func joinPetList(pets *[]*Pet, pet *Pet, name string) {
+	if slices.Contains(*pets, pet) {
+		panic("Pet already present in dynamic " + name + " pet list!")
+	}
+	*pets = append(*pets, pet)
+}
+
+func leavePetList(pets *[]*Pet, pet *Pet, name string) {
+	idx := slices.Index(*pets, pet)
+	if idx == -1 {
+		panic("Pet not present in dynamic " + name + " pet list!")
+	}
+	*pets = removeBySwappingToBack(*pets, idx)
+}
+
+// Hands a change of the owner's speed on to the pet, and keeps in inherited what the pet has from it.
+func (pet *Pet) newSpeedInheritance(name string, inherited *float64, multiply func(*Unit, *Simulation, float64)) PetSpeedInheritance {
+	if math.Abs(*inherited-1) > 1e-14 {
+		panic(fmt.Sprintf("Pet %s multiplier was not reset properly! Current inherited value = %.17f", name, *inherited))
+	}
+	return func(sim *Simulation, ownerSpeedMultiplier float64) {
+		*inherited *= ownerSpeedMultiplier
+		multiply(&pet.Unit, sim, ownerSpeedMultiplier)
+	}
+}
+
+func (pet *Pet) endSpeedInheritance(sim *Simulation, pets *[]*Pet, name string, inheritance *PetSpeedInheritance, inherited float64) {
+	if *inheritance == nil {
+		return
+	}
+	leavePetList(pets, pet, name)
+	(*inheritance)(sim, 1/inherited)
+	*inheritance = nil
+}
+
 func (pet *Pet) enableDynamicMeleeSpeed(sim *Simulation) {
-	if slices.Contains(pet.Owner.DynamicMeleeSpeedPets, pet) {
-		panic("Pet already present in dynamic melee speed pet list!")
-	}
-
-	if math.Abs(pet.inheritedMeleeSpeedMultiplier-1) > 1e-14 {
-		panic(fmt.Sprintf("Pet melee speed multiplier was not reset properly! Current inherited value = %.17f", pet.inheritedMeleeSpeedMultiplier))
-	}
-
-	pet.dynamicMeleeSpeedInheritance = func(sim *Simulation, ownerSpeedMultiplier float64) {
-		pet.inheritedMeleeSpeedMultiplier *= ownerSpeedMultiplier
-		pet.MultiplyMeleeSpeed(sim, ownerSpeedMultiplier)
-	}
-
+	pet.dynamicMeleeSpeedInheritance = pet.newSpeedInheritance("melee speed", &pet.inheritedMeleeSpeedMultiplier, (*Unit).MultiplyMeleeSpeed)
 	pet.dynamicMeleeSpeedInheritance(sim, pet.Owner.PseudoStats.MeleeSpeedMultiplier)
 	pet.dynamicMeleeSpeedInheritance(sim, pet.Owner.PseudoStats.AttackSpeedMultiplier)
-	pet.Owner.DynamicMeleeSpeedPets = append(pet.Owner.DynamicMeleeSpeedPets, pet)
+	joinPetList(&pet.Owner.DynamicMeleeSpeedPets, pet, "melee speed")
 }
 
 func (pet *Pet) resetDynamicMeleeSpeed(sim *Simulation) {
-	if pet.dynamicMeleeSpeedInheritance == nil {
-		return
-	}
-
-	if idx := slices.Index(pet.Owner.DynamicMeleeSpeedPets, pet); idx != -1 {
-		pet.Owner.DynamicMeleeSpeedPets = removeBySwappingToBack(pet.Owner.DynamicMeleeSpeedPets, idx)
-	} else {
-		panic("Pet not present in dynamic melee speed pet list!")
-	}
-
-	pet.dynamicMeleeSpeedInheritance(sim, 1/pet.inheritedMeleeSpeedMultiplier)
-	pet.dynamicMeleeSpeedInheritance = nil
+	pet.endSpeedInheritance(sim, &pet.Owner.DynamicMeleeSpeedPets, "melee speed", &pet.dynamicMeleeSpeedInheritance, pet.inheritedMeleeSpeedMultiplier)
 }
 
 func (pet *Pet) enableDynamicCastSpeed(sim *Simulation) {
-	if slices.Contains(pet.Owner.DynamicCastSpeedPets, pet) {
-		panic("Pet already present in dynamic cast speed pet list!")
-	}
-
-	if math.Abs(pet.inheritedCastSpeedMultiplier-1) > 1e-14 {
-		panic(fmt.Sprintf("Pet cast speed multiplier was not reset properly! Current inherited value = %.17f", pet.inheritedCastSpeedMultiplier))
-	}
-
-	pet.dynamicCastSpeedInheritance = func(sim *Simulation, ownerSpeedMultiplier float64) {
-		pet.inheritedCastSpeedMultiplier *= ownerSpeedMultiplier
-		pet.MultiplyCastSpeed(sim, ownerSpeedMultiplier)
-	}
-
+	pet.dynamicCastSpeedInheritance = pet.newSpeedInheritance("cast speed", &pet.inheritedCastSpeedMultiplier, (*Unit).MultiplyCastSpeed)
 	pet.dynamicCastSpeedInheritance(sim, pet.Owner.PseudoStats.CastSpeedMultiplier)
-	pet.Owner.DynamicCastSpeedPets = append(pet.Owner.DynamicCastSpeedPets, pet)
+	joinPetList(&pet.Owner.DynamicCastSpeedPets, pet, "cast speed")
 }
 
 func (pet *Pet) resetDynamicCastSpeed(sim *Simulation) {
-	if pet.dynamicCastSpeedInheritance == nil {
-		return
-	}
-
-	if idx := slices.Index(pet.Owner.DynamicCastSpeedPets, pet); idx != -1 {
-		pet.Owner.DynamicCastSpeedPets = removeBySwappingToBack(pet.Owner.DynamicCastSpeedPets, idx)
-	} else {
-		panic("Pet not present in dynamic cast speed pet list!")
-	}
-
-	pet.dynamicCastSpeedInheritance(sim, 1/pet.inheritedCastSpeedMultiplier)
-	pet.dynamicCastSpeedInheritance = nil
+	pet.endSpeedInheritance(sim, &pet.Owner.DynamicCastSpeedPets, "cast speed", &pet.dynamicCastSpeedInheritance, pet.inheritedCastSpeedMultiplier)
 }
 
 func (pet *Pet) enableResourceRegenInheritance() {
@@ -423,6 +405,7 @@ func (pet *Pet) Disable(sim *Simulation) {
 		return
 	}
 
+	pet.manaBar.creditManaTicks()
 	if pet.isDynamic {
 		pet.resetDynamicStats(sim)
 	} else {
@@ -486,16 +469,10 @@ func (env *Environment) TriggerDelayedPetInheritance(sim *Simulation, dynamicPet
 		numHeartbeats := (sim.CurrentTime - env.heartbeatOffset) / PetUpdateInterval
 		nextHeartbeat := PetUpdateInterval*(numHeartbeats+1) + env.heartbeatOffset
 
-		pa := sim.GetConsumedPendingActionFromPool()
-		pa.NextActionAt = nextHeartbeat
-		pa.Priority = ActionPriorityDOT
-
-		pa.OnAction = func(sim *Simulation) {
+		sim.RunAt(nextHeartbeat, ActionPriorityDOT, func(sim *Simulation) {
 			if pet.enabled {
 				inheritanceFunc(sim, pet)
 			}
-		}
-
-		sim.AddPendingAction(pa)
+		})
 	}
 }

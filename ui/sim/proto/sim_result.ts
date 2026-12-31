@@ -3,6 +3,7 @@ import {
 	AuraMetrics as AuraMetricsProto,
 	DistributionMetrics as DistributionMetricsProto,
 	EncounterMetrics as EncounterMetricsProto,
+	HitKind,
 	Party as PartyProto,
 	PartyMetrics as PartyMetricsProto,
 	Player as PlayerProto,
@@ -22,8 +23,8 @@ import { CacheHandler } from '../cache/cache_handler';
 import { PlayerClasses } from '../player/classes';
 import { PlayerSpec } from '../player/player_spec';
 import { PlayerSpecs } from '../player/specs';
-import { bucket } from '../utils/collections';
-import { sum } from '../utils/math';
+import { bucket, pushTo } from '../utils/collections';
+import { percentOf, sum } from '../utils/math';
 import { ActionId, defaultTargetIcon } from './action_id';
 import {
 	AuraUptimeLog,
@@ -70,19 +71,10 @@ class UnitLogIndex {
 					byName = new Map();
 					this.pets.set(source.index, byName);
 				}
-				UnitLogIndex.push(byName, source.name, log);
+				pushTo(byName, source.name, log);
 			} else {
-				UnitLogIndex.push(source.isTarget ? this.targets : this.players, source.index, log);
+				pushTo(source.isTarget ? this.targets : this.players, source.index, log);
 			}
-		}
-	}
-
-	private static push<K>(bucket: Map<K, Array<CombatLog>>, key: K, log: CombatLog) {
-		const existing = bucket.get(key);
-		if (existing) {
-			existing.push(log);
-		} else {
-			bucket.set(key, [log]);
 		}
 	}
 
@@ -103,6 +95,9 @@ const simResultsCache = new CacheHandler<SimResult>({
 	keysToKeep: 2,
 });
 
+// The iterations the run did, which a Target ± request's iterations only cap. A result saved without a count reads its request's.
+const iterationsOf = (request: RaidSimRequest, result: RaidSimResult) => result.iterationsDone || request.simOptions?.iterations || 1;
+
 export interface SimResultFilter {
 	// Raid index of the player to display, or null for all players.
 	player?: number | null;
@@ -121,7 +116,7 @@ class SimResultData {
 	}
 
 	get iterations() {
-		return this.request.simOptions?.iterations || 1;
+		return iterationsOf(this.request, this.result);
 	}
 
 	get duration() {
@@ -160,7 +155,7 @@ export class SimResult {
 	}
 
 	get iterations() {
-		return this.request.simOptions?.iterations || 1;
+		return iterationsOf(this.request, this.result);
 	}
 
 	get duration() {
@@ -223,6 +218,13 @@ export class SimResult {
 		}
 
 		return this.raidMetrics.dps;
+	}
+
+	// The damage a unit's own side deals it, such as a sapper's hit on its thrower or a hit on a pet: every
+	// action of that side, pets included, cut down to its damage on the unit. It counts as damage taken.
+	getOwnSideDamageOn(unit: UnitMetrics): Array<ActionMetrics> {
+		const side = unit.isTarget ? this.encounterMetrics.targets : this.players.flatMap(player => [player, ...player.pets]);
+		return side.flatMap(source => source.getDamageActionsOn(unit.unitIndex));
 	}
 
 	getRaidIndexedActionMetrics(filter?: SimResultFilter): Array<ActionMetrics> {
@@ -363,7 +365,7 @@ export class UnitMetrics {
 	private memoMajorCooldownAuraUptimeLogs?: Array<AuraUptimeLog>;
 
 	get damageDealtLogs(): Array<DamageLog> {
-		return (this.memoDamageDealtLogs ??= this.logs.filter(isDamage));
+		return (this.memoDamageDealtLogs ??= this.logs.filter(isDamage).filter(log => log.target?.isTarget !== this.isTarget));
 	}
 
 	get dpsLogs(): Array<DpsLog> {
@@ -379,7 +381,7 @@ export class UnitMetrics {
 	}
 
 	get threatLogs(): Array<ThreatLogGroup> {
-		return (this.memoThreatLogs ??= buildThreatGroups(this.logs));
+		return (this.memoThreatLogs ??= buildThreatGroups(this.logs.filter(log => !isDamage(log) || log.target?.isTarget !== this.isTarget)));
 	}
 
 	get auraUptimeLogs(): Array<AuraUptimeLog> {
@@ -460,6 +462,10 @@ export class UnitMetrics {
 		}
 	}
 
+	get targetName(): string | undefined {
+		return this.target?.name;
+	}
+
 	get isPlayer() {
 		return this.player != null;
 	}
@@ -470,6 +476,16 @@ export class UnitMetrics {
 
 	get isPet() {
 		return this.petActionId != null;
+	}
+
+	// The actions with button presses by the rotation on the filtered target, the ones APM counts.
+	apmActions(filter?: SimResultFilter): Array<ActionMetrics> {
+		return this.actions.map(action => action.forTarget(filter)).filter(action => action.manualCasts != 0);
+	}
+
+	// Actions per minute: the rotation's button presses on the filtered target, pets left out.
+	actionsPerMinute(filter?: SimResultFilter): number {
+		return sum(this.apmActions(filter).map(action => action.manualCastsPerMinute));
 	}
 
 	// Returns the unit index of the target of this unit, as selected by the filter.
@@ -547,11 +563,24 @@ export class UnitMetrics {
 	}
 
 	getDamageActions(): Array<ActionMetrics> {
-		return this.getActionsForDisplay().filter(e => e.dps !== 0 && e.hps === 0);
+		return this.getActionsForDisplay()
+			.filter(e => e.hps === 0)
+			.map(e => e.againstOpponents())
+			.filter(e => e.dps !== 0);
+	}
+
+	getDamageActionsOn(unitIndex: number): Array<ActionMetrics> {
+		return this.getActionsForDisplay()
+			.filter(e => e.hps === 0 && e.targets.some(target => target.data.unitIndex === unitIndex))
+			.map(e => e.forUnit(unitIndex))
+			.filter(e => e.damage > 0);
 	}
 
 	getThreatActions(): Array<ActionMetrics> {
-		return this.getActionsForDisplay().filter(e => e.tps !== 0 && e.hps === 0);
+		return this.getActionsForDisplay()
+			.filter(e => e.hps === 0)
+			.map(e => e.againstOpponents())
+			.filter(e => e.tps !== 0);
 	}
 
 	getHealingActions(): Array<ActionMetrics> {
@@ -651,6 +680,16 @@ export class EncounterMetrics {
 	}
 }
 
+type MergeOptions = { removeTag?: boolean; actionIdOverride?: ActionId };
+
+const mergedActionId = (first: { actionId: ActionId }, { removeTag, actionIdOverride }: MergeOptions): ActionId => {
+	const actionId = actionIdOverride || first.actionId;
+	return removeTag ? actionId.withoutTag() : actionId;
+};
+
+const groupByActionId = <T extends { actionId: ActionId }>(metrics: Array<T>, useTag?: boolean): Array<Array<T>> =>
+	Object.values(bucket(metrics, ({ actionId }) => (useTag ? actionId.toString() : actionId.toStringIgnoringTag())));
+
 export class AuraMetrics {
 	unit: UnitMetrics | null;
 	readonly actionId: ActionId;
@@ -690,16 +729,12 @@ export class AuraMetrics {
 	}
 
 	// Merges an array of metrics into a single metrics.
-	static merge(auras: Array<AuraMetrics>, { removeTag, actionIdOverride }: { removeTag?: boolean; actionIdOverride?: ActionId } = {}): AuraMetrics {
+	static merge(auras: Array<AuraMetrics>, options: MergeOptions = {}): AuraMetrics {
 		const firstAura = auras[0];
 		const unit = auras.every(aura => aura.unit == firstAura.unit) ? firstAura.unit : null;
-		let actionId = actionIdOverride || firstAura.actionId;
-		if (removeTag) {
-			actionId = actionId.withoutTag();
-		}
 		return new AuraMetrics(
 			unit,
-			actionId,
+			mergedActionId(firstAura, options),
 			AuraMetricsProto.create({
 				uptimeSecondsAvg: Math.max(...auras.map(a => a.data.uptimeSecondsAvg)),
 			}),
@@ -710,11 +745,7 @@ export class AuraMetrics {
 	// Groups similar metrics, i.e. metrics with the same item/spell/other ID but
 	// different tags, and returns them as separate arrays.
 	static groupById(auras: Array<AuraMetrics>, useTag?: boolean): Array<Array<AuraMetrics>> {
-		if (useTag) {
-			return Object.values(bucket(auras, aura => aura.actionId.toString()));
-		} else {
-			return Object.values(bucket(auras, aura => aura.actionId.toStringIgnoringTag()));
-		}
+		return groupByActionId(auras, useTag);
 	}
 
 	// Merges aura metrics that have the same name/ID, adding their stats together.
@@ -776,19 +807,12 @@ export class ResourceMetrics {
 	}
 
 	// Merges an array of metrics into a single metrics.
-	static merge(
-		resources: Array<ResourceMetrics>,
-		{ removeTag, actionIdOverride }: { removeTag?: boolean; actionIdOverride?: ActionId } = {},
-	): ResourceMetrics {
+	static merge(resources: Array<ResourceMetrics>, options: MergeOptions = {}): ResourceMetrics {
 		const firstResource = resources[0];
 		const unit = resources.every(resource => resource.unit == firstResource.unit) ? firstResource.unit : null;
-		let actionId = actionIdOverride || firstResource.actionId;
-		if (removeTag) {
-			actionId = actionId.withoutTag();
-		}
 		return new ResourceMetrics(
 			unit,
-			actionId,
+			mergedActionId(firstResource, options),
 			ResourceMetricsProto.create({
 				events: sum(resources.map(a => a.data.events)),
 				gain: sum(resources.map(a => a.data.gain)),
@@ -801,11 +825,7 @@ export class ResourceMetrics {
 	// Groups similar metrics, i.e. metrics with the same item/spell/other ID but
 	// different tags, and returns them as separate arrays.
 	static groupById(resources: Array<ResourceMetrics>, useTag?: boolean): Array<Array<ResourceMetrics>> {
-		if (useTag) {
-			return Object.values(bucket(resources, resource => resource.actionId.toString()));
-		} else {
-			return Object.values(bucket(resources, resource => resource.actionId.toStringIgnoringTag()));
-		}
+		return groupByActionId(resources, useTag);
 	}
 }
 
@@ -851,16 +871,6 @@ export class ActionMetrics {
 
 	get isPassiveAction() {
 		return this.data.isPassive;
-	}
-
-	get totalDamageTakenPercent() {
-		// Self-damage rows carry the player as their unit, whose unitIndex is not
-		// an index into the encounter's targets, so this lookup can come back
-		// undefined rather than merely lacking a dps field.
-		const totalAvgDtps = this.resultData.result.encounterMetrics?.targets?.[this.unit?.unitIndex || 0]?.dps?.avg;
-		if (!totalAvgDtps) return undefined;
-
-		return (this.avgDamage / (totalAvgDtps * this.duration)) * 100;
 	}
 
 	get totalDamagePercent() {
@@ -1038,6 +1048,15 @@ export class ActionMetrics {
 		return this.combinedMetrics.castsPerMinute;
 	}
 
+	// Presses by the rotation, which a passive action can have too (Judgement is cast by hand and flagged passive).
+	get manualCasts() {
+		return this.combinedMetrics.manualCasts;
+	}
+
+	get manualCastsPerMinute() {
+		return this.combinedMetrics.manualCastsPerMinute;
+	}
+
 	get avgCastTimeMs() {
 		if (this.isPassiveAction) return 0;
 		return this.combinedMetrics.avgCastTimeMs;
@@ -1101,6 +1120,10 @@ export class ActionMetrics {
 
 	get landedTicks() {
 		return this.combinedMetrics.landedTicks;
+	}
+
+	get landedRolls() {
+		return this.combinedMetrics.landedRolls;
 	}
 
 	get hitAttempts() {
@@ -1255,6 +1278,46 @@ export class ActionMetrics {
 		return this.combinedMetrics.healingCritPercent;
 	}
 
+	range(kind: HitKind) {
+		return this.combinedMetrics.range(kind);
+	}
+
+	private perIteration(range: DistributionMetricsProto) {
+		return (range.avg * rangeCount(range)) / this.iterations;
+	}
+
+	// Each value against the action's own amount: its damage, or its healing when it deals none. An action with neither
+	// gives no percentage.
+	get customMetrics() {
+		const actionTotal = this.avgDamage || this.avgHealing;
+		return this.combinedMetrics.customMetrics.flatMap(({ key, range }) => {
+			if (!range) return [];
+			const value = this.perIteration(range);
+			const percentage = actionTotal ? (value / actionTotal) * 100 : undefined;
+			return [{ key, value, percentage, average: range.avg, min: range.min, max: range.max }];
+		});
+	}
+
+	private bounds(kind: HitKind) {
+		const range = this.range(kind);
+		return range ? { min: range.min, max: range.max } : {};
+	}
+
+	get healingDone() {
+		const entry = (kind: HitKind) => {
+			const range = this.range(kind);
+			const value = range ? this.perIteration(range) : 0;
+			return { value, percentage: (value / this.avgHealing) * 100, average: range?.avg ?? 0, ...this.bounds(kind) };
+		};
+		return {
+			heal: entry(HitKind.HitKindHeal),
+			critHeal: entry(HitKind.HitKindCritHeal),
+			tick: entry(HitKind.HitKindHealTick),
+			critTick: entry(HitKind.HitKindCritHealTick),
+			shield: entry(HitKind.HitKindShield),
+		};
+	}
+
 	get damageDone() {
 		const normalHitAvgDamage = Number(
 			(
@@ -1284,84 +1347,57 @@ export class ActionMetrics {
 		const normalResistedTickAvgDamage = Number((this.avgResistedTickDamage - this.avgResistedCritTickDamage).toFixed(8));
 		const normalCritTickAvgDamage = Number((this.avgCritTickDamage - this.avgResistedCritTickDamage).toFixed(8));
 
+		const entry = (value: number, count: number, kind: HitKind) => ({
+			value,
+			percentage: percentOf(value, this.avgDamage),
+			average: value / count,
+			...this.bounds(kind),
+		});
+
 		return {
-			hit: {
-				value: normalHitAvgDamage,
-				percentage: (normalHitAvgDamage / this.avgDamage) * 100,
-				average: normalHitAvgDamage / (this.hits - this.resistedHits),
-			},
-			resistedHit: {
-				value: normalResistedHitAvgDamage,
-				percentage: (normalResistedHitAvgDamage / this.avgDamage) * 100,
-				average: normalResistedHitAvgDamage / this.resistedHits,
-			},
-			critHit: {
-				value: critHitAvgDamage,
-				percentage: (critHitAvgDamage / this.avgDamage) * 100,
-				average: critHitAvgDamage / (this.crits - this.resistedCrits),
-			},
-			resistedCritHit: {
-				value: resistedCritHitAvgDamage,
-				percentage: (resistedCritHitAvgDamage / this.avgDamage) * 100,
-				average: resistedCritHitAvgDamage / this.resistedCrits,
-			},
-			tick: {
-				value: normalTickAvgDamage,
-				percentage: (normalTickAvgDamage / this.avgDamage) * 100,
-				average: normalTickAvgDamage / (this.ticks - this.resistedTicks),
-			},
-			resistedTick: {
-				value: normalResistedTickAvgDamage,
-				percentage: (normalResistedTickAvgDamage / this.avgDamage) * 100,
-				average: normalResistedTickAvgDamage / this.resistedTicks,
-			},
-			critTick: {
-				value: normalCritTickAvgDamage,
-				percentage: (normalCritTickAvgDamage / this.avgDamage) * 100,
-				average: normalCritTickAvgDamage / (this.critTicks - this.resistedCritTicks),
-			},
-			resistedCritTick: {
-				value: this.avgResistedCritTickDamage,
-				percentage: (this.avgResistedCritTickDamage / this.avgDamage) * 100,
-				average: this.avgResistedCritTickDamage / this.resistedCritTicks,
-			},
-			glance: {
-				value: this.avgGlanceDamage,
-				percentage: (this.avgGlanceDamage / this.avgDamage) * 100,
-				average: this.avgGlanceDamage / this.glances,
-			},
-			block: {
-				value: this.avgBlockDamage,
-				percentage: (this.avgBlockDamage / this.avgDamage) * 100,
-				average: this.avgBlockDamage / this.blocks,
-			},
-			blockedCrit: {
-				value: this.avgBlockedCritDamage,
-				percentage: (this.avgBlockedCritDamage / this.avgDamage) * 100,
-				average: this.avgBlockedCritDamage / this.blockedCrits,
-			},
-			crush: {
-				value: this.avgCrushDamage,
-				percentage: (this.avgCrushDamage / this.avgDamage) * 100,
-				average: this.avgCrushDamage / this.crushes,
-			},
+			hit: entry(normalHitAvgDamage, this.hits - this.resistedHits, HitKind.HitKindHit),
+			resistedHit: entry(normalResistedHitAvgDamage, this.resistedHits, HitKind.HitKindResistedHit),
+			critHit: entry(critHitAvgDamage, this.crits - this.resistedCrits, HitKind.HitKindCrit),
+			resistedCritHit: entry(resistedCritHitAvgDamage, this.resistedCrits, HitKind.HitKindResistedCrit),
+			tick: entry(normalTickAvgDamage, this.ticks - this.resistedTicks, HitKind.HitKindTick),
+			resistedTick: entry(normalResistedTickAvgDamage, this.resistedTicks, HitKind.HitKindResistedTick),
+			critTick: entry(normalCritTickAvgDamage, this.critTicks - this.resistedCritTicks, HitKind.HitKindCritTick),
+			resistedCritTick: entry(this.avgResistedCritTickDamage, this.resistedCritTicks, HitKind.HitKindResistedCritTick),
+			glance: entry(this.avgGlanceDamage, this.glances, HitKind.HitKindGlance),
+			block: entry(this.avgBlockDamage, this.blocks, HitKind.HitKindBlock),
+			blockedCrit: entry(this.avgBlockedCritDamage, this.blockedCrits, HitKind.HitKindBlockedCrit),
+			crush: entry(this.avgCrushDamage, this.crushes, HitKind.HitKindCrush),
 		};
+	}
+
+	// The action without the units on its own side when it damages or threatens any of them. Damage and
+	// threat it puts on its own side, such as a sapper's hit on its thrower, are taken, not done.
+	againstOpponents(): ActionMetrics {
+		const enemyIndices = new Set(this.resultData.result.encounterMetrics!.targets.map(target => target.unitIndex));
+		const onEnemySide = this.unit?.isTarget ?? false;
+		const isOpponent = (target: TargetedActionMetricsProto) => enemyIndices.has(target.unitIndex) !== onEnemySide;
+		if (this.data.targets.every(target => isOpponent(target) || (target.damage === 0 && target.threat === 0))) {
+			return this;
+		}
+
+		return this.withTargets(this.data.targets.filter(isOpponent));
 	}
 
 	forTarget(filter?: SimResultFilter): ActionMetrics {
 		const unitIndex = this.unit!.getTargetIndex(filter);
-		if (unitIndex == null) {
-			return this;
-		} else {
-			const target = this.targets.find(target => target.data.unitIndex == unitIndex);
-			if (target) {
-				const targetData = ActionMetricsProto.clone(this.data);
-				targetData.targets = [target.data];
-				return new ActionMetrics(this.unit, this.actionId, targetData, this.resultData);
-			} else {
-				throw new Error('Could not find target with unitIndex ' + unitIndex);
-			}
+		return unitIndex == null ? this : this.forUnit(unitIndex);
+	}
+
+	forUnit(unitIndex: number): ActionMetrics {
+		const target = this.data.targets.find(target => target.unitIndex == unitIndex);
+		if (!target) {
+			throw new Error('Could not find target with unitIndex ' + unitIndex);
 		}
+		return this.withTargets([target]);
+	}
+
+	private withTargets(targets: Array<TargetedActionMetricsProto>): ActionMetrics {
+		return new ActionMetrics(this.unit, this.actionId, ActionMetricsProto.create({ ...this.data, targets }), this.resultData);
 	}
 
 	static async makeNew(unit: UnitMetrics | null, resultData: SimResultData, actionMetrics: ActionMetricsProto, playerIndex?: number): Promise<ActionMetrics> {
@@ -1370,13 +1406,9 @@ export class ActionMetrics {
 	}
 
 	// Merges an array of metrics into a single metric.
-	static merge(actions: Array<ActionMetrics>, { removeTag, actionIdOverride }: { removeTag?: boolean; actionIdOverride?: ActionId } = {}): ActionMetrics {
+	static merge(actions: Array<ActionMetrics>, options: MergeOptions = {}): ActionMetrics {
 		const firstAction = actions[0];
 		const unit = firstAction.unit;
-		let actionId = actionIdOverride || firstAction.actionId;
-		if (removeTag) {
-			actionId = actionId.withoutTag();
-		}
 
 		const maxTargets = Math.max(...actions.map(action => action.targets.length));
 		const mergedTargets = [...Array(maxTargets).keys()].map(i => TargetedActionMetrics.merge(actions.map(action => action.targets[i])));
@@ -1384,7 +1416,7 @@ export class ActionMetrics {
 
 		return new ActionMetrics(
 			unit,
-			actionId,
+			mergedActionId(firstAction, options),
 			ActionMetricsProto.create({
 				isMelee: firstAction.isMeleeAction,
 				isPassive: isAllPassiveSpells,
@@ -1398,11 +1430,7 @@ export class ActionMetrics {
 	// Groups similar metrics, i.e. metrics with the same item/spell/other ID but
 	// different tags, and returns them as separate arrays.
 	static groupById(actions: Array<ActionMetrics>, useTag?: boolean): Array<Array<ActionMetrics>> {
-		if (useTag) {
-			return Object.values(bucket(actions, action => action.actionId.toString()));
-		} else {
-			return Object.values(bucket(actions, action => action.actionId.toStringIgnoringTag()));
-		}
+		return groupByActionId(actions, useTag);
 	}
 
 	// Merges action metrics that have the same name/ID, adding their stats together.
@@ -1416,6 +1444,62 @@ type TargetedActionMetricsOptions = {
 	duration: number;
 };
 
+const rangeCount = (range: DistributionMetricsProto | undefined) => range?.aggregatorData?.n ?? 0;
+
+type SummedField = {
+	[Field in keyof TargetedActionMetricsProto]: TargetedActionMetricsProto[Field] extends number ? Field : never;
+}[keyof TargetedActionMetricsProto];
+
+// The counts and totals merging adds up: every number but the target's own index and the glancing block fields, which no result shows.
+const SUMMED_FIELDS = TargetedActionMetricsProto.fields
+	.filter(field => field.kind === 'scalar' && !['unitIndex', 'glanceBlocks', 'glanceBlockDamage'].includes(field.localName))
+	.map(field => field.localName as SummedField);
+
+// Joins per-value ranges into one with Chan's pairwise update of the count, mean and sum of squared
+// deviations. A range carries only its count, so the bounds skip a side that landed no values.
+const mergeRanges = (ranges: Array<DistributionMetricsProto | undefined>): DistributionMetricsProto | undefined => {
+	const filled = ranges.filter((range): range is DistributionMetricsProto => rangeCount(range) > 0);
+	if (!filled.length) return undefined;
+
+	let n = 0;
+	let avg = 0;
+	let m2 = 0;
+	for (const range of filled) {
+		const rn = rangeCount(range);
+		const delta = range.avg - avg;
+		const total = n + rn;
+		m2 += range.stdev * range.stdev * rn + (delta * delta * n * rn) / total;
+		avg += (delta * rn) / total;
+		n = total;
+	}
+	return DistributionMetricsProto.create({
+		avg,
+		stdev: Math.sqrt(m2 / n),
+		min: Math.min(...filled.map(range => range.min)),
+		max: Math.max(...filled.map(range => range.max)),
+		aggregatorData: { n, sumSq: 0 },
+	});
+};
+
+const mergeRangeMaps = (maps: Array<TargetedActionMetricsProto['ranges']>): TargetedActionMetricsProto['ranges'] => {
+	if (maps.length === 1) return maps[0];
+	const merged: TargetedActionMetricsProto['ranges'] = {};
+	for (const kind of new Set(maps.flatMap(map => Object.keys(map).map(Number)))) {
+		const range = mergeRanges(maps.map(map => map[kind]));
+		if (range) merged[kind] = range;
+	}
+	return merged;
+};
+
+const mergeCustomMetrics = (lists: Array<TargetedActionMetricsProto['customMetrics']>): TargetedActionMetricsProto['customMetrics'] => {
+	if (lists.length === 1) return lists[0];
+	const keys = [...new Set(lists.flatMap(list => list.map(metric => metric.key)))];
+	return keys.flatMap(key => {
+		const range = mergeRanges(lists.map(list => list.find(metric => metric.key == key)?.range));
+		return range ? [{ key, range }] : [];
+	});
+};
+
 // Manages the metrics for a single action applied to a specific target.
 export class TargetedActionMetrics {
 	private readonly iterations: number;
@@ -1425,11 +1509,18 @@ export class TargetedActionMetrics {
 	readonly landedHitsRaw: number;
 	readonly landedTicksRaw: number;
 	readonly hitAttempts: number;
+	readonly landedRollsRaw: number;
+	private readonly rollAttempts: number;
 
 	constructor(data: TargetedActionMetricsProto, { iterations, duration }: TargetedActionMetricsOptions) {
 		this.iterations = iterations;
 		this.duration = duration;
-		this.data = data;
+		// A range or custom metric that holds no values is dropped here, so no read has to check for one.
+		this.data = {
+			...data,
+			ranges: Object.fromEntries(Object.entries(data.ranges).filter(([, range]) => rangeCount(range) > 0)),
+			customMetrics: data.customMetrics.filter(metric => rangeCount(metric.range) > 0),
+		};
 
 		this.landedHitsRaw = this.data.hits + this.data.crits + this.data.blocks + this.data.blockedCrits + this.data.glances + this.data.crushes;
 		this.landedTicksRaw = this.data.ticks + this.data.critTicks;
@@ -1449,6 +1540,12 @@ export class TargetedActionMetrics {
 		} else if (this.data.hits == 0 && this.data.ticks > 0) {
 			this.hitAttempts += this.data.casts;
 		}
+
+		// Ticks that roll their own hit are attempts of their own, and a tick miss is the only sign that they
+		// roll: a hit-capped row of them reads 0% over its casts as it would over its ticks.
+		const ticksRoll = this.data.tickMisses > 0;
+		this.landedRollsRaw = this.landedHitsRaw + (ticksRoll ? this.landedTicksRaw : 0);
+		this.rollAttempts = ticksRoll ? this.landedRollsRaw + this.data.misses + this.data.tickMisses + this.data.dodges + this.data.parries : this.hitAttempts;
 	}
 
 	get damage() {
@@ -1595,6 +1692,14 @@ export class TargetedActionMetrics {
 		return this.casts / (this.duration / 60);
 	}
 
+	get manualCasts() {
+		return this.data.manualCasts / this.iterations;
+	}
+
+	get manualCastsPerMinute() {
+		return this.manualCasts / (this.duration / 60);
+	}
+
 	get avgCastTimeMs() {
 		return this.data.castTimeMs / this.iterations / this.casts;
 	}
@@ -1652,6 +1757,10 @@ export class TargetedActionMetrics {
 		return this.landedTicksRaw / this.iterations;
 	}
 
+	get landedRolls() {
+		return this.landedRollsRaw / this.iterations;
+	}
+
 	get avgHit() {
 		const lhr = this.landedHitsRaw;
 		return lhr == 0 ? 0 : (this.data.damage - this.data.tickDamage) / lhr;
@@ -1664,6 +1773,15 @@ export class TargetedActionMetrics {
 
 	get avgHitHealing() {
 		return (this.data.healing + this.data.shielding) / this.iterations / this.landedHits;
+	}
+
+	// The per-value range of an outcome, absent when the action landed none.
+	range(kind: HitKind): DistributionMetricsProto | undefined {
+		return this.data.ranges[kind];
+	}
+
+	get customMetrics() {
+		return this.data.customMetrics;
 	}
 
 	get avgHitThreat() {
@@ -1680,11 +1798,11 @@ export class TargetedActionMetrics {
 	}
 
 	get misses() {
-		return this.data.misses / this.iterations;
+		return (this.data.misses + this.data.tickMisses) / this.iterations;
 	}
 
 	get missPercent() {
-		return (this.data.misses / this.hitAttempts) * 100;
+		return ((this.data.misses + this.data.tickMisses) / this.rollAttempts) * 100;
 	}
 
 	get dodges() {
@@ -1692,7 +1810,7 @@ export class TargetedActionMetrics {
 	}
 
 	get dodgePercent() {
-		return (this.data.dodges / this.hitAttempts) * 100;
+		return (this.data.dodges / this.rollAttempts) * 100;
 	}
 
 	get parries() {
@@ -1700,7 +1818,7 @@ export class TargetedActionMetrics {
 	}
 
 	get parryPercent() {
-		return (this.data.parries / this.hitAttempts) * 100;
+		return (this.data.parries / this.rollAttempts) * 100;
 	}
 
 	get hits() {
@@ -1809,39 +1927,9 @@ export class TargetedActionMetrics {
 
 		return new TargetedActionMetrics(
 			TargetedActionMetricsProto.create({
-				casts: sum(actions.map(a => a.data.casts)),
-				hits: sum(actions.map(a => a.data.hits)),
-				resistedHits: sum(actions.map(a => a.data.resistedHits)),
-				crits: sum(actions.map(a => a.data.crits)),
-				resistedCrits: sum(actions.map(a => a.data.resistedCrits)),
-				ticks: sum(actions.map(a => a.data.ticks)),
-				resistedTicks: sum(actions.map(a => a.data.resistedTicks)),
-				critTicks: sum(actions.map(a => a.data.critTicks)),
-				resistedCritTicks: sum(actions.map(a => a.data.resistedCritTicks)),
-				misses: sum(actions.map(a => a.data.misses)),
-				dodges: sum(actions.map(a => a.data.dodges)),
-				parries: sum(actions.map(a => a.data.parries)),
-				blocks: sum(actions.map(a => a.data.blocks)),
-				crushes: sum(actions.map(a => a.data.crushes)),
-				blockedCrits: sum(actions.map(a => a.data.blockedCrits)),
-				glances: sum(actions.map(a => a.data.glances)),
-				damage: sum(actions.map(a => a.data.damage)),
-				resistedDamage: sum(actions.map(a => a.data.resistedDamage)),
-				critDamage: sum(actions.map(a => a.data.critDamage)),
-				resistedCritDamage: sum(actions.map(a => a.data.resistedCritDamage)),
-				tickDamage: sum(actions.map(a => a.data.tickDamage)),
-				resistedTickDamage: sum(actions.map(a => a.data.resistedTickDamage)),
-				critTickDamage: sum(actions.map(a => a.data.critTickDamage)),
-				resistedCritTickDamage: sum(actions.map(a => a.data.resistedCritTickDamage)),
-				glanceDamage: sum(actions.map(a => a.data.glanceDamage)),
-				blockDamage: sum(actions.map(a => a.data.blockDamage)),
-				blockedCritDamage: sum(actions.map(a => a.data.blockedCritDamage)),
-				crushDamage: sum(actions.map(a => a.data.crushDamage)),
-				threat: sum(actions.map(a => a.data.threat)),
-				healing: sum(actions.map(a => a.data.healing)),
-				critHealing: sum(actions.map(a => a.data.critHealing)),
-				shielding: sum(actions.map(a => a.data.shielding)),
-				castTimeMs: sum(actions.map(a => a.data.castTimeMs)),
+				...Object.fromEntries(SUMMED_FIELDS.map(field => [field, sum(actions.map(a => a.data[field]))])),
+				ranges: mergeRangeMaps(actions.map(a => a.data.ranges)),
+				customMetrics: mergeCustomMetrics(actions.map(a => a.data.customMetrics)),
 			}),
 			{
 				iterations,

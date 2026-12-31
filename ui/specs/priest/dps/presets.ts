@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import {
 	ConsumesSpec,
 	Debuffs,
@@ -13,7 +14,6 @@ import {
 	TristateEffect,
 } from '@generated/proto/common';
 import { DpsPriest_Options as Options } from '@generated/proto/priest';
-import { SavedTalents } from '@generated/proto/ui';
 import { Stats } from '@sim/proto/stats';
 import { defaultImprovedShadowBoltSettings, defaultRaidBuffMajorDamageCooldowns } from '@sim/proto/utils';
 
@@ -74,12 +74,7 @@ export const P3_EP_PRESET = PresetUtils.makePresetEpWeights(
 
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://www.wowhead.com/tbc/talent-calc/priest and copy the numbers in the url.
-export const StandardTalents = {
-	name: 'Shadow',
-	data: SavedTalents.create({
-		talentsString: '500230013--503250510240103051451',
-	}),
-};
+export const StandardTalents = PresetUtils.makePresetTalents('Shadow', '500230013--503250510240103051451');
 
 export const DefaultOptions = Options.create({
 	classOptions: {
@@ -88,11 +83,11 @@ export const DefaultOptions = Options.create({
 });
 
 export const DefaultConsumables = ConsumesSpec.create({
-	flaskId: 22866, // Flask of Pure Death
-	foodId: 27657, // Blackened Basilisk
-	conjuredId: 12662, // Demonic Rune
-	mhImbueId: 28017, // Superior Wizard Oil
-	potId: 22839, // Destruction Potion
+	flaskId: Consumables.FlaskOfPureDeath.id,
+	foodId: Consumables.BlackenedBasilisk.id,
+	conjuredId: Consumables.DemonicRune.id,
+	mhImbueId: Consumables.SuperiorWizardOil.id,
+	offensivePotId: Consumables.DestructionPotion.id,
 });
 
 export const DefaultRaidBuffs = RaidBuffs.create({

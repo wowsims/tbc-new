@@ -1,0 +1,230 @@
+import { useToggleCondition } from '@features/encounter/hooks/useToggleCondition';
+import {
+	mobTypeState,
+	toggleHint,
+	VERSUS_PRESSED,
+	VERSUS_TONES,
+	type VersusCondition,
+	versusEffectFactor,
+	versusFactorText,
+	type VersusMatch,
+	type VersusState,
+} from '@features/gear/model/versus_state';
+import type { MobTypeBonusSource, PlayerStats, VersusEffect } from '@generated/proto/api';
+import type { MobType, Stat, Target } from '@generated/proto/common';
+import i18n from '@i18n/config';
+import { translateMobType, translateStat } from '@i18n/localization';
+import { useActionId } from '@sim/hooks/useActionId';
+import { useEncounterStore } from '@sim/hooks/useEncounterStore';
+import { usePlayerStore } from '@sim/hooks/usePlayerStore';
+import { ActionId } from '@sim/proto/action_id';
+import { signedStatAmount } from '@sim/proto/stats';
+import { AccordionItem } from '@ui-kit/Accordion';
+import { Button } from '@ui-kit/Button';
+import { GameIcon } from '@ui-kit/GameIcon';
+import { DisclosureChevron } from '@ui-kit/Icon';
+import { PillButton } from '@ui-kit/Pill';
+import { Table, TableCell, TableHeaderCell, TableRow } from '@ui-kit/Table';
+import { Tooltip, tooltipAnchorProps } from '@ui-kit/Tooltip';
+import { useId, useState } from 'react';
+
+export type VersusBonusSet = Partial<Pick<PlayerStats, 'mobTypeBonuses' | 'versusEffects'>>;
+
+export interface VersusBonusesViewProps {
+	bonuses: VersusBonusSet;
+	targets: ReadonlyArray<Target>;
+	onToggle: (condition: VersusCondition, state: VersusState) => void;
+}
+
+interface VersusLine {
+	key: string;
+	actionId: ActionId;
+	/** The name shown in place of the source's own. */
+	label?: string;
+	/** What the line gives, one entry per stat or factor. */
+	values: Array<string>;
+}
+
+interface VersusGroup {
+	key: string;
+	mobType: MobType;
+	match: VersusMatch;
+	lines: Array<VersusLine>;
+}
+
+const stateText = ({ match }: VersusGroup) =>
+	match.state === 'partial'
+		? i18n.t('sidebar.character_stats.versus.state_partial', { matched: match.matched, total: match.total })
+		: i18n.t(`sidebar.character_stats.versus.state_${match.state}`);
+
+const statEntries = (stats: { [key: number]: number }): Array<[Stat, number]> => Object.entries(stats).map(([key, value]) => [Number(key) as Stat, value]);
+
+const factorValues = (key: string, multiplier: number): Array<string> => (Math.abs(multiplier - 1) < 1e-9 ? [] : [versusFactorText(key, multiplier)]);
+
+const sourceLines = (sources: Array<MobTypeBonusSource>): Array<VersusLine> =>
+	sources.map(source => {
+		const actionId = ActionId.fromProto(source.actionId!);
+		return {
+			key: `source-${actionId.equalityKey()}`,
+			actionId,
+			values: [
+				...statEntries(source.stats).map(([stat, value]) =>
+					i18n.t('sidebar.character_stats.versus.stat', { amount: signedStatAmount(stat, value), stat: translateStat(stat) }),
+				),
+				...factorValues('effect_damage', source.damageMultiplier),
+				...factorValues('effect_crit_damage', source.critDamageMultiplier),
+			],
+		};
+	});
+
+// One line per source, an item or the spell of a set bonus, an enchant or a consumable, with each effect it has.
+const effectLines = (effects: Array<VersusEffect>): Array<VersusLine> => {
+	const lines = new Map<string, VersusLine>();
+	for (const effect of effects) {
+		const actionId = ActionId.fromProto(effect.source!);
+		const key = `effect-${actionId.equalityKey()}`;
+		const line = lines.get(key) ?? { key, actionId, label: effect.itemName || undefined, values: [] };
+		line.values.push(versusEffectFactor(effect));
+		lines.set(key, line);
+	}
+	return [...lines.values()];
+};
+
+const versusGroups = ({ bonuses, targets }: Omit<VersusBonusesViewProps, 'onToggle'>): Array<VersusGroup> => {
+	const mobTypeBonuses = bonuses.mobTypeBonuses ?? [];
+	const versusEffects = bonuses.versusEffects ?? [];
+	const mobTypes = [...new Set([...mobTypeBonuses.map(entry => entry.mobType), ...versusEffects.flatMap(effect => effect.mobTypes)])].sort((a, b) => a - b);
+	return mobTypes.map(mobType => ({
+		key: `mob-type-${mobType}`,
+		mobType,
+		match: mobTypeState(mobType, targets),
+		lines: [
+			...sourceLines(mobTypeBonuses.find(entry => entry.mobType === mobType)?.sources ?? []),
+			...effectLines(versusEffects.filter(effect => effect.mobTypes.includes(mobType))),
+		],
+	}));
+};
+
+const SourceLabel = ({ actionId, label }: { actionId: ActionId; label?: string }) => {
+	const { iconUrl, name } = useActionId(actionId);
+	return (
+		<>
+			<GameIcon as="div" className="size-4 flex-none border border-border" testId="character-stats-versus-source-icon" iconUrl={iconUrl} />
+			{label ?? name}
+		</>
+	);
+};
+
+interface GroupRowsProps {
+	group: VersusGroup;
+	onToggle: (group: VersusGroup, byPointer: boolean) => void;
+}
+
+const GroupRows = ({ group, onToggle }: GroupRowsProps) => {
+	const tooltipId = useId();
+	const { state } = group.match;
+	const name = translateMobType(group.mobType);
+	const hint = toggleHint({ kind: 'mobType', value: group.mobType }, state);
+	return (
+		<tbody className="ui-character-stats-versus-group" data-state={state} data-testid="character-stats-versus-group">
+			<TableRow className="ui-character-stats-row">
+				<TableHeaderCell scope="rowgroup" colSpan={2} wrap className="ui-character-stats-label text-left font-semibold">
+					<span className="flex items-center justify-between gap-2">
+						{name}
+						<PillButton
+							tone={VERSUS_TONES[state]}
+							size="xs"
+							rounded="xs"
+							className="shrink-0 whitespace-nowrap"
+							aria-label={`${name}: ${stateText(group)}`}
+							aria-description={hint}
+							aria-pressed={VERSUS_PRESSED[state]}
+							// A key press is a click with no detail.
+							onClick={event => onToggle(group, event.detail > 0)}
+							testId="character-stats-versus-state"
+							{...tooltipAnchorProps(tooltipId)}>
+							{stateText(group)}
+						</PillButton>
+						<Tooltip id={tooltipId} staysOnClick content={hint} />
+					</span>
+				</TableHeaderCell>
+			</TableRow>
+			{group.lines.map(line => (
+				// One cell per line, so a long value widens its own line and not the whole table's value column.
+				<TableRow key={line.key} className="ui-character-stats-row ui-character-stats-versus-line">
+					<TableCell colSpan={2}>
+						{/* A value too long to sit beside its source wraps below it, right aligned, so the source keeps one line. */}
+						<span className="flex flex-wrap items-start gap-x-2">
+							<span className="ui-character-stats-label flex min-w-0 items-center gap-2">
+								<SourceLabel actionId={line.actionId} label={line.label} />
+							</span>
+							<span className="ui-character-stats-value ml-auto shrink-0 text-right">
+								{line.values.map(value => (
+									<span key={value} className="block whitespace-nowrap">
+										{value}
+									</span>
+								))}
+							</span>
+						</span>
+					</TableCell>
+				</TableRow>
+			))}
+		</tbody>
+	);
+};
+
+export const VersusBonusesView = (props: VersusBonusesViewProps) => {
+	const [showInactive, setShowInactive] = useState(false);
+	// The inactive groups as they were at a click, so the pill and its tooltip stay under the pointer until it leaves.
+	const [heldInactive, setHeldInactive] = useState<ReadonlyArray<string>>();
+	const groups = versusGroups(props);
+	const isInactive = (group: VersusGroup) => (heldInactive ? heldInactive.includes(group.key) : group.match.state === 'off');
+	const inactive = groups.filter(isInactive);
+	const toggle: GroupRowsProps['onToggle'] = ({ mobType, match: { state } }, byPointer) => {
+		if (byPointer) setHeldInactive(inactive.map(({ key }) => key));
+		// A cleared group moves to the inactive ones, which open so its pill stays in view.
+		if (state === 'on') setShowInactive(true);
+		props.onToggle({ kind: 'mobType', value: mobType }, state);
+	};
+	const rows = (group: VersusGroup) => <GroupRows key={group.key} group={group} onToggle={toggle} />;
+
+	return (
+		<Table variant="plain" flush onMouseLeave={() => setHeldInactive(undefined)}>
+			{/* One keyed list, so a pill keeps the focus when its group moves between the halves. */}
+			{[
+				...groups.filter(group => !isInactive(group)).map(rows),
+				inactive.length > 0 && (
+					<tbody key="inactive">
+						<TableRow className="ui-character-stats-row">
+							<TableCell colSpan={2} className="ui-character-stats-label">
+								<Button
+									variant="unstyled"
+									className="flex w-full cursor-pointer items-center justify-between gap-1 text-muted hover:text-link-hover focus-visible:focus-ring"
+									aria-expanded={showInactive}
+									data-testid="character-stats-versus-inactive"
+									onClick={() => setShowInactive(!showInactive)}>
+									{i18n.t('sidebar.character_stats.versus.inactive', { count: inactive.length })}
+									<DisclosureChevron open={showInactive} />
+								</Button>
+							</TableCell>
+						</TableRow>
+					</tbody>
+				),
+				...(showInactive ? inactive.map(rows) : []),
+			]}
+		</Table>
+	);
+};
+
+export const VersusBonuses = () => {
+	const targets = useEncounterStore('targets');
+	const bonuses = usePlayerStore('currentStats');
+	const toggle = useToggleCondition();
+	if (!bonuses.mobTypeBonuses?.length && !bonuses.versusEffects?.length) return null;
+
+	return (
+		<AccordionItem value="versus" title={i18n.t('sidebar.character_stats.versus.title')} panelClassName="pb-1" testId="character-stats-group-versus">
+			<VersusBonusesView bonuses={bonuses} targets={targets} onToggle={toggle} />
+		</AccordionItem>
+	);
+};

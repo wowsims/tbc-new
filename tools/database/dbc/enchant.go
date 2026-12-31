@@ -26,6 +26,8 @@ type Enchant struct {
 	Quality            ItemQuality
 	RequiredProfession int
 	EffectName         string
+	ApplySpellIds      []int32 // The spells with an enchant item effect (53) that put it on an item.
+	RecipeItemIds      []int32 // The items that teach one of those spells.
 }
 
 // Reports whether spellID is cast by this enchant as a combat spell (Effect 1), which the game

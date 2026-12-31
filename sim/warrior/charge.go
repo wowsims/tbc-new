@@ -8,14 +8,10 @@ import (
 
 var chargeRank = spellData.Charge.BySpellID(11578)
 
-func (war *Warrior) registerCharge() {
-	actionID := core.ActionID{SpellID: chargeRank.SpellID}
-	metrics := war.NewRageMetrics(actionID)
-
-	chargeMinRange := chargeRank.MinRange
-
+// The speed of the run to the target, for as long as the run takes.
+func (war *Warrior) registerRushAura(label string, actionID core.ActionID) *core.Aura {
 	aura := war.RegisterAura(core.Aura{
-		Label:    "Charge",
+		Label:    label,
 		ActionID: actionID,
 		Duration: 15 * time.Second,
 		OnGain: func(aura *core.Aura, sim *core.Simulation) {
@@ -32,10 +28,21 @@ func (war *Warrior) registerCharge() {
 		}
 	})
 
+	return aura
+}
+
+func (war *Warrior) registerCharge() {
+	actionID := core.ActionID{SpellID: chargeRank.SpellID}
+	metrics := war.NewRageMetrics(actionID)
+
+	chargeMinRange := chargeRank.MinRange
+
+	aura := war.registerRushAura("Charge", actionID)
+
 	war.RegisterSpell(core.SpellConfig{
 		ActionID:       actionID,
 		SpellSchool:    core.SpellSchoolPhysical,
-		Flags:          core.SpellFlagAPL,
+		Flags:          core.SpellFlagAPL | core.SpellFlagMovesToTarget,
 		ClassSpellMask: SpellMaskCharge,
 		MinRange:       chargeMinRange,
 		MaxRange:       chargeRank.MaxRange,

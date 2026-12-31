@@ -307,7 +307,7 @@ func (druid *Druid) applyIntensity() {
 
 	// Allows 10% per rank of mana regeneration to continue while casting
 	druid.PseudoStats.SpiritRegenRateCasting += spellData.Intensity.Effect(shared.A_MOD_MANA_REGEN_INTERRUPT, 0).FractionAt(druid.Talents.Intensity)
-	druid.UpdateManaRegenRates()
+	druid.UpdateManaRegenRates(nil)
 
 	// Enrage instantly generates additional rage per rank (4/7/10)
 	druid.IntensityEnrageRageBonus = []float64{0, 4, 7, 10}[druid.Talents.Intensity]
@@ -530,7 +530,7 @@ func (druid *Druid) applyImprovedLeaderOfThePack() {
 	// Improved LotP: crits heal the druid for 2/4% max health, 6s ICD.
 	healthShare := 0.02 * float64(druid.Talents.ImprovedLeaderOfThePack)
 	healingSpell := druid.RegisterSpell(Cat|Bear, core.SpellConfig{
-		ActionID:         core.ActionID{SpellID: 34299},
+		SpellID:          34299,
 		SpellSchool:      core.SpellSchoolPhysical,
 		ProcMask:         core.ProcMaskEmpty,
 		Flags:            core.SpellFlagHelpful | core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagIgnoreModifiers,
@@ -551,9 +551,7 @@ func (druid *Druid) applyImprovedLeaderOfThePack() {
 		ExtraCondition: func(_ *core.Simulation, _ *core.Spell, _ *core.SpellResult) bool {
 			return druid.InForm(Cat | Bear)
 		},
-		Handler: func(sim *core.Simulation, _ *core.Spell, _ *core.SpellResult) {
-			healingSpell.Cast(sim, &druid.Unit)
-		},
+		Handler: core.CastOnSelf(healingSpell.Spell),
 	})
 }
 

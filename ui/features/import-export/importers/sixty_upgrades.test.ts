@@ -1,7 +1,7 @@
 import { ItemType, Spec } from '@generated/proto/common';
 import { PlayerSpecs } from '@sim/player/specs';
 import { playerTalentStringToProto } from '@sim/talents/factory';
-import { fakeHost } from '@sim/testing';
+import { fakeHost } from '@testing/sim/fake_host';
 import { describe, expect, it, vi } from 'vitest';
 
 import { finishIndividualImport } from './finish_individual_import';
@@ -25,7 +25,7 @@ describe('SIXTY_UPGRADES_IMPORTER talents', () => {
 
 		await SIXTY_UPGRADES_IMPORTER.onImport(fakeHost({}), data);
 
-		const talentsStr = vi.mocked(finishIndividualImport).mock.lastCall![1].talentsStr;
+		const talentsStr = vi.mocked(finishIndividualImport).mock.lastCall![1].talentsStr!;
 		expect(playerTalentStringToProto(PlayerSpecs.fromProto(Spec.SpecFeralCatDruid), talentsStr).primalFury).toBe(rank);
 	});
 });
@@ -41,7 +41,7 @@ describe('SIXTY_UPGRADES_IMPORTER enchants', () => {
 		await SIXTY_UPGRADES_IMPORTER.onImport(host, JSON.stringify({ character: { gameClass: 'WARRIOR', race: 'HUMAN' }, items }));
 
 		const imported = vi.mocked(finishIndividualImport).mock.lastCall![1];
-		expect(imported.equipmentSpec.items).toMatchObject([
+		expect(imported.equipmentSpec!.items).toMatchObject([
 			{ id: 29011, enchant: 0, gems: [24027] },
 			{ id: 29012, enchant: 3002 },
 		]);

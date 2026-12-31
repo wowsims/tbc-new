@@ -1,62 +1,24 @@
 import { useSavedPanel } from '@features/hooks/useSavedPanel';
-import { EquipmentSpec, UnitStats } from '@generated/proto/common';
-import { SavedGearSet } from '@generated/proto/ui';
+import { SavedDataTransfer } from '@features/saved-data-transfer/components/SavedDataTransfer';
 import i18n from '@i18n/config';
-import { useSimHost, useSpecPresets } from '@sim/context/SimHostContext';
-import { useSimReady } from '@sim/hooks/useSimReady';
+import { useSimHost } from '@sim/context/SimHostContext';
 import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
-import { Stats } from '@sim/proto/stats';
-import { batch } from '@sim/state/batch';
 import { subscribePlayerChange } from '@sim/state/subscriptions';
-import type { SavedDataPanelEntry } from '@ui-kit/SavedDataPanel';
 import { SavedDataPanel } from '@ui-kit/SavedDataPanel';
-import { useMemo } from 'react';
 
 import { useSavedGear } from '../../hooks/useSavedGear';
-import { gearSetData, serializeGearSet } from './utils';
+import { gearSetData, gearSetPresets, loadGearSet, serializeGearSet } from './utils';
 
 export const SavedGear = () => {
-	const host = useSimHost();
-	const { player, sim } = host;
-	const individualConfig = useSpecPresets();
-	const ready = useSimReady();
-
-	const label = i18n.t('gear_tab.gear_sets.gear_set');
-
-	const presets = useMemo<Array<SavedDataPanelEntry<SavedGearSet>>>(
-		() =>
-			ready
-				? individualConfig.gear.map(presetGear => {
-						const data = SavedGearSet.create({
-							gear: sim.db.lookupEquipmentSpec(presetGear.gear).asSpec(),
-							bonusStatsStats: new Stats().toProto(),
-						});
-						return {
-							name: presetGear.name,
-							data,
-							json: serializeGearSet(data),
-							tooltip: presetGear.tooltip,
-							isPreset: true,
-							disabled: !!presetGear.enableWhen && !presetGear.enableWhen(player),
-							afterLoad: () => presetGear.onLoad?.(player),
-						};
-					})
-				: [],
-		[ready, individualConfig, player, sim],
-	);
-
-	const current = useStoreSubscribe(subscribePlayerChange(player), () => gearSetData(player));
-
+	const { player } = useSimHost();
+	const storage = useSavedGear();
 	const panel = useSavedPanel({
-		label,
-		storage: useSavedGear(),
-		current,
+		label: i18n.t('gear_tab.gear_sets.gear_set'),
+		storage,
+		current: useStoreSubscribe(subscribePlayerChange(player), () => gearSetData(player)),
 		serialize: serializeGearSet,
-		load: entry =>
-			batch(() => {
-				player.setGear(sim.db.lookupEquipmentSpec(entry.data.gear || EquipmentSpec.create()));
-				player.setBonusStats(Stats.fromProto(entry.data.bonusStatsStats || UnitStats.create()));
-			}),
+		load: loadGearSet,
+		presets: gearSetPresets,
 	});
 
 	return (
@@ -64,7 +26,7 @@ export const SavedGear = () => {
 			title={i18n.t('gear_tab.gear_sets.title')}
 			nameLabel={i18n.t('gear_tab.gear_sets.gear_set_name')}
 			saveButtonText={i18n.t('gear_tab.gear_sets.save_gear_set')}
-			presets={presets}
+			headerChildren={<SavedDataTransfer type="gear" label={panel.label} storage={storage} presets={panel.presets} />}
 			{...panel}
 		/>
 	);

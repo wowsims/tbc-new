@@ -11,7 +11,7 @@ func (warlock *Warlock) registerCurseOfRecklessness() {
 		return core.CurseOfRecklessnessAura(target, 1)
 	})
 	warlock.CurseOfRecklessness = warlock.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: curseOfRecklessnessRank.SpellID},
+		SpellID:        curseOfRecklessnessRank.SpellID,
 		SpellSchool:    curseOfRecklessnessRank.SpellSchool,
 		DefenseType:    curseOfRecklessnessRank.DefenseType,
 		ProcMask:       core.ProcMaskEmpty,
@@ -29,15 +29,9 @@ func (warlock *Warlock) registerCurseOfRecklessness() {
 
 		ThreatMultiplier: 1,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			result := spell.CalcOutcome(sim, target, spell.OutcomeMagicHit)
-			if result.Landed() {
-				warlock.DeactivateOtherCurses(sim, spell, target)
-				warlock.CurseOfRecklessnessAuras.Get(target).Activate(sim)
-			}
-
-			spell.DealOutcome(sim, result)
-		},
+		ApplyEffects: warlock.castCurse(func(sim *core.Simulation, target *core.Unit, _ *core.Spell) {
+			warlock.CurseOfRecklessnessAuras.Get(target).Activate(sim)
+		}),
 
 		RelatedAuraArrays: warlock.CurseOfRecklessnessAuras.ToMap(),
 	})

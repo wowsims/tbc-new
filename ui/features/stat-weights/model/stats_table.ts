@@ -2,6 +2,8 @@ import type { StatWeightsResult } from '@generated/proto/api';
 import type { Stat, UnitStats } from '@generated/proto/common';
 import i18n from '@i18n/config';
 
+import { EP_METRICS } from './ep_math';
+
 export type StatsTableColumn = {
 	metric?: 'damage' | 'healing' | 'threat';
 	type: 'ep' | 'weight' | 'action';
@@ -27,115 +29,34 @@ export const statsTableColumns = ({
 	getHealEpRefStat,
 	getTankEpRefStat,
 }: StatsTableSources): StatsTableColumn[] => {
-	const copyToCurrentEpText = i18n.t('sidebar.buttons.stat_weights.modal.tooltips.copy_to_current_ep');
+	const modalText = (key: string) => i18n.t(`sidebar.buttons.stat_weights.modal.${key}`);
+	const refStats = { dps: getDpsEpRefStat, heal: getHealEpRefStat, tank: getTankEpRefStat };
+	const copyToCurrentEpText = modalText('tooltips.copy_to_current_ep');
 	return [
-		{
-			metric: 'damage',
-			type: 'weight',
-			label: i18n.t('sidebar.buttons.stat_weights.modal.dps_weight.label'),
-			labelTooltip: i18n.t('sidebar.buttons.stat_weights.modal.dps_weight.tooltip'),
-			actionTooltip: copyToCurrentEpText,
-			getWeights: () => getPrevSimResult().dps!.weights,
-		},
-		{
-			metric: 'damage',
-			type: 'ep',
-			label: i18n.t('sidebar.buttons.stat_weights.modal.dps_ep.label'),
-			labelTooltip: i18n.t('sidebar.buttons.stat_weights.modal.dps_ep.tooltip'),
-			actionTooltip: copyToCurrentEpText,
-			getWeights: () => getPrevSimResult().dps!.epValues,
-			getEpRefStat: () => getDpsEpRefStat(),
-		},
-		{
-			metric: 'healing',
-			type: 'weight',
-			label: i18n.t('sidebar.buttons.stat_weights.modal.hps_weight.label'),
-			labelTooltip: i18n.t('sidebar.buttons.stat_weights.modal.hps_weight.tooltip'),
-			actionTooltip: copyToCurrentEpText,
-			getWeights: () => getPrevSimResult().hps!.weights,
-		},
-		{
-			metric: 'healing',
-			type: 'ep',
-			label: i18n.t('sidebar.buttons.stat_weights.modal.hps_ep.label'),
-			labelTooltip: i18n.t('sidebar.buttons.stat_weights.modal.hps_ep.tooltip'),
-			actionTooltip: copyToCurrentEpText,
-			getWeights: () => getPrevSimResult().hps!.epValues,
-			getEpRefStat: () => getHealEpRefStat(),
-		},
-		{
-			metric: 'threat',
-			type: 'weight',
-			label: i18n.t('sidebar.buttons.stat_weights.modal.tps_weight.label'),
-			labelTooltip: i18n.t('sidebar.buttons.stat_weights.modal.tps_weight.tooltip'),
-			actionTooltip: copyToCurrentEpText,
-			getWeights: () => getPrevSimResult().tps!.weights,
-		},
-		{
-			metric: 'threat',
-			type: 'ep',
-			label: i18n.t('sidebar.buttons.stat_weights.modal.tps_ep.label'),
-			labelTooltip: i18n.t('sidebar.buttons.stat_weights.modal.tps_ep.tooltip'),
-			actionTooltip: copyToCurrentEpText,
-			getWeights: () => getPrevSimResult().tps!.epValues,
-			getEpRefStat: () => getDpsEpRefStat(),
-		},
-		{
-			metric: 'threat',
-			type: 'weight',
-			label: i18n.t('sidebar.buttons.stat_weights.modal.dtps_weight.label'),
-			labelTooltip: i18n.t('sidebar.buttons.stat_weights.modal.dtps_weight.tooltip'),
-			actionTooltip: copyToCurrentEpText,
-			getWeights: () => getPrevSimResult().dtps!.weights,
-		},
-		{
-			metric: 'threat',
-			type: 'ep',
-			label: i18n.t('sidebar.buttons.stat_weights.modal.dtps_ep.label'),
-			labelTooltip: i18n.t('sidebar.buttons.stat_weights.modal.dtps_ep.tooltip'),
-			actionTooltip: copyToCurrentEpText,
-			getWeights: () => getPrevSimResult().dtps!.epValues,
-			getEpRefStat: () => getTankEpRefStat(),
-		},
-		{
-			metric: 'threat',
-			type: 'weight',
-			label: i18n.t('sidebar.buttons.stat_weights.modal.tmi_weight.label'),
-			labelTooltip: i18n.t('sidebar.buttons.stat_weights.modal.tmi_weight.tooltip'),
-			actionTooltip: copyToCurrentEpText,
-			getWeights: () => getPrevSimResult().tmi!.weights,
-		},
-		{
-			metric: 'threat',
-			type: 'ep',
-			label: i18n.t('sidebar.buttons.stat_weights.modal.tmi_ep.label'),
-			labelTooltip: i18n.t('sidebar.buttons.stat_weights.modal.tmi_ep.tooltip'),
-			actionTooltip: copyToCurrentEpText,
-			getWeights: () => getPrevSimResult().tmi!.epValues,
-			getEpRefStat: () => getTankEpRefStat(),
-		},
-		{
-			metric: 'threat',
-			type: 'weight',
-			label: i18n.t('sidebar.buttons.stat_weights.modal.death_weight.label'),
-			labelTooltip: i18n.t('sidebar.buttons.stat_weights.modal.death_weight.tooltip'),
-			actionTooltip: copyToCurrentEpText,
-			getWeights: () => getPrevSimResult().pDeath!.weights,
-		},
-		{
-			metric: 'threat',
-			type: 'ep',
-			label: i18n.t('sidebar.buttons.stat_weights.modal.death_ep.label'),
-			labelTooltip: i18n.t('sidebar.buttons.stat_weights.modal.death_ep.tooltip'),
-			actionTooltip: copyToCurrentEpText,
-			getWeights: () => getPrevSimResult().pDeath!.epValues,
-			getEpRefStat: () => getTankEpRefStat(),
-		},
+		...EP_METRICS.flatMap(({ field, metric, label, refStat }): StatsTableColumn[] => [
+			{
+				metric,
+				type: 'weight',
+				label: modalText(`${label}_weight.label`),
+				labelTooltip: modalText(`${label}_weight.tooltip`),
+				actionTooltip: copyToCurrentEpText,
+				getWeights: () => getPrevSimResult()[field]!.weights,
+			},
+			{
+				metric,
+				type: 'ep',
+				label: modalText(`${label}_ep.label`),
+				labelTooltip: modalText(`${label}_ep.tooltip`),
+				actionTooltip: copyToCurrentEpText,
+				getWeights: () => getPrevSimResult()[field]!.epValues,
+				getEpRefStat: () => refStats[refStat](),
+			},
+		]),
 		{
 			type: 'action',
-			label: i18n.t('sidebar.buttons.stat_weights.modal.current_ep.label'),
-			labelTooltip: i18n.t('sidebar.buttons.stat_weights.modal.current_ep.tooltip'),
-			actionTooltip: i18n.t('sidebar.buttons.stat_weights.modal.tooltips.restore_default_ep'),
+			label: modalText('current_ep.label'),
+			labelTooltip: modalText('current_ep.tooltip'),
+			actionTooltip: modalText('tooltips.restore_default_ep'),
 			getWeights: () => getDefaultEpWeights(),
 		},
 	];

@@ -4,8 +4,8 @@ import { APLRotation, APLRotation_Type, SimpleRotation } from '@generated/proto/
 import { Cooldowns, HandType, ItemSlot, PseudoStat, Spec, Stat } from '@generated/proto/common';
 import { DpsWarriorSpec, WarriorSunder } from '@generated/proto/warrior';
 import * as Mechanics from '@sim/constants/mechanics';
-import { PlayerClasses } from '@sim/player/classes';
 import { Player } from '@sim/player/player';
+import { setGroupShown } from '@sim/proto/apl_utils';
 import { SpecRotation } from '@sim/proto/spec_types';
 import { DEFAULT_MELEE_GEM_STATS, StatCap, Stats, UnitStat } from '@sim/proto/stats';
 import { defineSpec } from '@sim/spec_config';
@@ -19,7 +19,6 @@ export default defineSpec<Spec.SpecDpsWarrior>({
 	spec: Spec.SpecDpsWarrior,
 
 	className: 'dps-warrior-sim-ui',
-	cssScheme: PlayerClasses.getCssScheme(PlayerClasses.Warrior),
 	// List any known bugs / issues here and they'll be shown on the site.
 	knownIssues: [],
 
@@ -34,7 +33,14 @@ export default defineSpec<Spec.SpecDpsWarrior>({
 		Stat.StatMeleeCritRating,
 		Stat.StatExpertiseRating,
 	],
-	epPseudoStats: [PseudoStat.PseudoStatMainHandDps, PseudoStat.PseudoStatOffHandDps],
+	epPseudoStats: [
+		PseudoStat.PseudoStatMainHandDps,
+		PseudoStat.PseudoStatOffHandDps,
+		PseudoStat.PseudoStatMainHandAverageHit,
+		PseudoStat.PseudoStatOffHandAverageHit,
+		PseudoStat.PseudoStatMainHandWeaponSpeed,
+		PseudoStat.PseudoStatOffHandWeaponSpeed,
+	],
 	// Reference stat against which to calculate EP. I think all classes use either spell power or attack power.
 	epReferenceStat: Stat.StatStrength,
 	gemStats: DEFAULT_MELEE_GEM_STATS,
@@ -62,19 +68,14 @@ export default defineSpec<Spec.SpecDpsWarrior>({
 		gear: Presets.P3_BIS_FURY_PRESET.gear,
 		// Default EP weights for sorting gear in the gear picker.
 		epWeights: Presets.P2_FURY_EP_PRESET.epWeights,
-		statCaps: (() => {
-			const expCap = new Stats().withStat(Stat.StatExpertiseRating, 6.5 * 4 * Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION);
-			return expCap;
-		})(),
-		softCapBreakpoints: (() => {
-			const meleeHitSoftCapConfig = StatCap.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent, {
+		statCaps: Stats.fromMap({ [Stat.StatExpertiseRating]: 6.5 * 4 * Mechanics.EXPERTISE_PER_QUARTER_PERCENT_REDUCTION }),
+		softCapBreakpoints: [
+			StatCap.fromPseudoStat(PseudoStat.PseudoStatMeleeHitPercent, {
 				breakpoints: [9, 28],
 				capType: StatCapType.TypeSoftCap,
 				postCapEPs: [0.57 * Mechanics.PHYSICAL_HIT_RATING_PER_HIT_PERCENT, 0],
-			});
-
-			return [meleeHitSoftCapConfig];
-		})(),
+			}),
+		],
 		rotationType: APLRotation_Type.TypeSimple,
 		simpleRotation: Presets.SIMPLE_ROTATION,
 		other: Presets.OtherDefaults,
@@ -115,10 +116,6 @@ export default defineSpec<Spec.SpecDpsWarrior>({
 		],
 	},
 	itemSwapSlots: [ItemSlot.ItemSlotTrinket1, ItemSlot.ItemSlotTrinket2, ItemSlot.ItemSlotMainHand, ItemSlot.ItemSlotOffHand],
-	encounterPicker: {
-		// Whether to include 'Execute Duration (%)' in the 'Encounter' section of the settings tab.
-		showExecuteProportion: true,
-	},
 
 	presets: {
 		epWeights: [Presets.P1_FURY_EP_PRESET, Presets.P2_FURY_EP_PRESET, Presets.P1_ARMS_EP_PRESET, Presets.P3_ARMS_EP_PRESET],
@@ -185,20 +182,9 @@ export default defineSpec<Spec.SpecDpsWarrior>({
 		if (bloodlustTimingVariable && bloodlustTimingVariable.value?.value.oneofKind === 'const')
 			bloodlustTimingVariable.value.value.const.val = String(bloodlustTiming);
 
-		const recklessnessAction = rotation.priorityList.find(
-			action => action.action?.action.oneofKind === 'groupReference' && action.action.action.groupReference.groupName === 'Recklessness ON/OFF',
-		);
-		if (recklessnessAction) recklessnessAction.hide = !useRecklessness;
-
-		const sunderArmorAction = rotation.priorityList.find(
-			action => action.action?.action.oneofKind === 'groupReference' && action.action?.action.groupReference.groupName === 'Sunder Armor',
-		);
-		if (sunderArmorAction) sunderArmorAction.hide = sunderArmor == WarriorSunder.WarriorSunderNone;
-
-		const opWeaveAction = rotation.priorityList.find(
-			action => action.action?.action.oneofKind === 'groupReference' && action.action?.action.groupReference.groupName === 'Overpower Weaving',
-		);
-		if (opWeaveAction) opWeaveAction.hide = !useOverpower;
+		setGroupShown(rotation, 'Recklessness ON/OFF', useRecklessness);
+		setGroupShown(rotation, 'Sunder Armor', sunderArmor != WarriorSunder.WarriorSunderNone);
+		setGroupShown(rotation, 'Overpower Weaving', useOverpower);
 
 		return APLRotation.create({
 			simple: SimpleRotation.create({}),

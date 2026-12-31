@@ -13,7 +13,7 @@ func (war *Warrior) registerThunderClap() {
 	})
 
 	war.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: thunderClapRank.SpellID},
+		SpellID:     thunderClapRank.SpellID,
 		SpellSchool: thunderClapRank.SpellSchool,
 		// Thunder Clap is Physical but Magic in SpellCategories: it rolls on the spell hit table
 		// (logs show full resists next to armor mitigation) and crits on spell crit chance for
@@ -41,9 +41,7 @@ func (war *Warrior) registerThunderClap() {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1.75,
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BattleStance | DefensiveStance)
-		},
+		ExtraCastCondition: war.inStance(BattleStance | DefensiveStance),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			results := spell.CalcCleaveDamage(sim, target, 4, thunderClapBaseDamage, spell.OutcomeMagicHitAndCrit)

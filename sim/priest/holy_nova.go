@@ -9,7 +9,7 @@ var HolyNovaRankMap = spellData.HolyNova
 
 func (priest *Priest) registerHolyNovaSpell(rank shared.SpellData) {
 	priest.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: rank.SpellID},
+		SpellID:        rank.SpellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,

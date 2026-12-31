@@ -1,27 +1,26 @@
-import { InputType, MobType, SpellSchool, Stat, Target as TargetProto, TargetInput } from '@generated/proto/common';
+import type { BooleanPickerConfig } from '@features/inputs/components/ConnectedBooleanPicker';
+import type { ChoiceFieldConfig } from '@features/inputs/components/ConnectedChoiceField';
+import type { NumberFieldConfig } from '@features/inputs/components/ConnectedTextField';
+import { Class, InputType, MobType, SpellSchool, Stat, Target as TargetProto, TargetInput } from '@generated/proto/common';
 import i18n from '@i18n/config';
-import { translateMobType, translateSpellSchool, translateStat, translateTargetInputLabel, translateTargetInputTooltip } from '@i18n/localization';
+import { getClassI18nKey } from '@i18n/entity_mapping';
+import {
+	tankIndexOptions,
+	translateClass,
+	translateMobType,
+	translateSpellSchool,
+	translateStat,
+	translateTargetInputLabel,
+	translateTargetInputTooltip,
+} from '@i18n/localization';
+import { CREATURE_ARMOR_BY_CLASS } from '@sim/constants/creature_armor';
 import type { Encounter } from '@sim/raid/encounter';
 import { subscribeEncounterField } from '@sim/state/subscriptions';
 import { distinct } from '@sim/utils/collections';
 import { randomUUID } from '@sim/utils/misc';
-import type { BooleanPickerConfig } from '@ui-kit/BooleanPicker/types';
-import type { EnumPickerConfig } from '@ui-kit/EnumPicker/types';
-import type { NumberPickerConfig } from '@ui-kit/NumberPicker/types';
 
 import { trackEvent, type TrackEventProps } from '../../../../../tracking/utils';
-
-export const ALL_TARGET_STATS: Array<{ stat: Stat; tooltip: string; extraClassNames: Array<string> }> = [
-	{ stat: Stat.StatHealth, tooltip: '', extraClassNames: [] },
-	{ stat: Stat.StatArmor, tooltip: '', extraClassNames: [] },
-	{ stat: Stat.StatArcaneResistance, tooltip: '', extraClassNames: [] },
-	{ stat: Stat.StatFireResistance, tooltip: '', extraClassNames: [] },
-	{ stat: Stat.StatFrostResistance, tooltip: '', extraClassNames: [] },
-	{ stat: Stat.StatNatureResistance, tooltip: '', extraClassNames: [] },
-	{ stat: Stat.StatShadowResistance, tooltip: '', extraClassNames: [] },
-	{ stat: Stat.StatAttackPower, tooltip: '', extraClassNames: ['threat-metrics'] },
-	{ stat: Stat.StatBlockValue, tooltip: '', extraClassNames: ['threat-metrics'] },
-];
+import { targetFlag } from '../../../model/target_flags';
 
 const mobTypeEnumValues = [
 	MobType.MobTypeUnknown,
@@ -63,12 +62,41 @@ export interface TargetFieldContext {
 
 const onTargets = (encounter: Encounter) => () => subscribeEncounterField(encounter, 'targets');
 
-export const npcConfig = ({ encounter, targetIndex, getTarget }: TargetFieldContext): EnumPickerConfig<null> => {
+interface TargetField<T> {
+	name: string;
+	/** The field's locale key. */
+	key: string;
+	/** The tracking label, `key` when left out. */
+	label?: string;
+	get: (target: TargetProto) => T;
+	set: (target: TargetProto, value: T) => void;
+}
+
+const targetField = <T extends number | boolean>(
+	{ encounter, targetIndex, getTarget }: TargetFieldContext,
+	{ name, key, label = key, get, set }: TargetField<T>,
+) => ({
+	id: targetId(targetIndex, name),
+	label: i18n.t(`settings_tab.encounter.${key}.label`),
+	labelTooltip: i18n.t(`settings_tab.encounter.${key}.tooltip`),
+	storeSubscribe: onTargets(encounter),
+	getValue: () => get(getTarget()),
+	setValue: (_: null, newValue: T) => {
+		trackEvent({ action: 'settings', category: 'targets', label, value: newValue });
+		encounter.modifyTarget(targetIndex, target => set(target, newValue));
+	},
+});
+
+// A preset's path names its raid before the boss, and half the grid cuts the boss off.
+const PRESET_PATH_CLASSES = ['col-span-full'];
+
+export const npcConfig = ({ encounter, targetIndex, getTarget }: TargetFieldContext): ChoiceFieldConfig<null> => {
 	const presetTargets = encounter.sim.db.getAllPresetTargets();
 	return {
 		id: targetId(targetIndex, 'npc'),
 		label: i18n.t('settings_tab.encounter.npc.label'),
 		labelTooltip: i18n.t('settings_tab.encounter.npc.tooltip'),
+		extraClassNames: PRESET_PATH_CLASSES,
 		values: [{ name: i18n.t('common.custom'), value: -1 }].concat(presetTargets.map((preset, index) => ({ name: preset.path, value: index }))),
 		storeSubscribe: onTargets(encounter),
 		getValue: () => presetTargets.findIndex(preset => equalTargetsIgnoreInputs(getTarget(), preset.target)),
@@ -81,13 +109,14 @@ export const npcConfig = ({ encounter, targetIndex, getTarget }: TargetFieldCont
 	};
 };
 
-export const aiConfig = ({ encounter, targetIndex, getTarget }: TargetFieldContext): EnumPickerConfig<null> => {
+export const aiConfig = ({ encounter, targetIndex, getTarget }: TargetFieldContext): ChoiceFieldConfig<null> => {
 	const presetTargets = encounter.sim.db.getAllPresetTargets();
 	const byNpcId = distinct(presetTargets, (a, b) => a.target?.id === b.target?.id);
 	return {
 		id: targetId(targetIndex, 'ai'),
 		label: i18n.t('settings_tab.encounter.ai.label'),
 		labelTooltip: i18n.t('settings_tab.encounter.ai.tooltip'),
+		extraClassNames: PRESET_PATH_CLASSES,
 		values: [{ name: i18n.t('common.none'), value: 0 }].concat(byNpcId.map(preset => ({ name: preset.path, value: preset.target!.id }))),
 		storeSubscribe: onTargets(encounter),
 		getValue: () => getTarget().id,
@@ -103,7 +132,7 @@ export const aiConfig = ({ encounter, targetIndex, getTarget }: TargetFieldConte
 	};
 };
 
-export const levelConfig = ({ encounter, targetIndex, getTarget }: TargetFieldContext): EnumPickerConfig<null> => ({
+export const levelConfig = ({ encounter, targetIndex, getTarget }: TargetFieldContext): ChoiceFieldConfig<null> => ({
 	id: targetId(targetIndex, 'level'),
 	label: i18n.t('settings_tab.encounter.level'),
 	values: [73, 72, 71, 70, 68].map(value => ({ name: String(value), value })),
@@ -113,52 +142,67 @@ export const levelConfig = ({ encounter, targetIndex, getTarget }: TargetFieldCo
 		trackEvent({ action: 'settings', category: 'targets', label: 'level', value: newValue });
 		encounter.modifyTarget(targetIndex, target => {
 			target.level = newValue;
+			setCreatureArmor(target);
 		});
 	},
 });
 
-export const mobTypeConfig = ({ encounter, targetIndex, getTarget }: TargetFieldContext): EnumPickerConfig<null> => ({
-	id: targetId(targetIndex, 'mob-type'),
-	label: i18n.t('settings_tab.encounter.mob_type'),
+const unitClassOf = (target: TargetProto) => (CREATURE_ARMOR_BY_CLASS[target.unitClass] ? target.unitClass : Class.ClassWarrior);
+
+/** The armor a creature of the target's level and class has. */
+const setCreatureArmor = (target: TargetProto) => {
+	const armor = CREATURE_ARMOR_BY_CLASS[unitClassOf(target)]?.[target.level];
+	if (armor !== undefined) target.stats[Stat.StatArmor] = armor;
+};
+
+const unitClassValues = Object.keys(CREATURE_ARMOR_BY_CLASS).map(key => {
+	const value = Number(key) as Class;
+	return { name: translateClass(getClassI18nKey(value)), value };
+});
+
+export const unitClassConfig = (context: TargetFieldContext): ChoiceFieldConfig<null> => ({
+	...targetField(context, {
+		name: 'unit-class',
+		key: 'unit_class',
+		get: unitClassOf,
+		set: (target, value: number) => {
+			// A warrior stays unset, so a preset target still reads as that preset.
+			target.unitClass = value === Class.ClassWarrior ? Class.ClassUnknown : value;
+			setCreatureArmor(target);
+		},
+	}),
+	values: unitClassValues,
+});
+
+export const mobTypeConfig = (context: TargetFieldContext): ChoiceFieldConfig<null> => ({
+	...targetField(context, {
+		name: 'mob-type',
+		key: 'mob_type',
+		get: target => target.mobType,
+		set: (target, value) => {
+			target.mobType = value;
+		},
+	}),
 	values: mobTypeEnumValues,
-	storeSubscribe: onTargets(encounter),
-	getValue: () => getTarget().mobType,
-	setValue: (_: null, newValue: number) => {
-		trackEvent({ action: 'settings', category: 'targets', label: 'mob_type', value: newValue });
-		encounter.modifyTarget(targetIndex, target => {
-			target.mobType = newValue;
-		});
-	},
 });
 
-export const tankIndexConfig = ({ encounter, targetIndex, getTarget }: TargetFieldContext): EnumPickerConfig<null> => ({
-	id: targetId(targetIndex, 'tanked-by'),
-	label: i18n.t('settings_tab.encounter.tanked_by.label'),
-	labelTooltip: i18n.t('settings_tab.encounter.tanked_by.tooltip'),
-	values: [
-		{ name: i18n.t('common.none'), value: -1 },
-		{ name: i18n.t('common.tanks.main_tank'), value: 0 },
-		{ name: i18n.t('common.tanks.tank_2'), value: 1 },
-		{ name: i18n.t('common.tanks.tank_3'), value: 2 },
-		{ name: i18n.t('common.tanks.tank_4'), value: 3 },
-	],
-	storeSubscribe: onTargets(encounter),
-	getValue: () => getTarget().tankIndex,
-	setValue: (_: null, newValue: number) => {
-		trackEvent({ action: 'settings', category: 'targets', label: 'tank_index', value: newValue });
-		encounter.modifyTarget(targetIndex, target => {
-			target.tankIndex = newValue;
-		});
-	},
+export const tankIndexConfig = (context: TargetFieldContext): ChoiceFieldConfig<null> => ({
+	...targetField(context, {
+		name: 'tanked-by',
+		key: 'tanked_by',
+		label: 'tank_index',
+		get: target => target.tankIndex,
+		set: (target, value) => {
+			target.tankIndex = value;
+		},
+	}),
+	values: tankIndexOptions(),
 });
 
-export const statConfig = ({ encounter, targetIndex, getTarget }: TargetFieldContext, stat: Stat, tooltip: string, extraClassNames: Array<string>) =>
+export const statConfig = ({ encounter, targetIndex, getTarget }: TargetFieldContext, stat: Stat, label = translateStat(stat)) =>
 	({
 		id: `target-${targetIndex}-picker-stats-${stat}`,
-		layout: 'inline',
-		extraClassNames,
-		label: translateStat(stat),
-		labelTooltip: tooltip,
+		label,
 		storeSubscribe: onTargets(encounter),
 		getValue: () => getTarget().stats[stat],
 		setValue: (_: null, newValue: number) => {
@@ -166,22 +210,16 @@ export const statConfig = ({ encounter, targetIndex, getTarget }: TargetFieldCon
 				target.stats[stat] = newValue;
 			});
 		},
-	}) satisfies NumberPickerConfig<null>;
+	}) satisfies NumberFieldConfig<null>;
 
-interface NumberField {
-	name: string;
-	key: string;
-	label: string;
+interface NumberField extends TargetField<number> {
 	float?: boolean;
-	get: (target: TargetProto) => number;
-	set: (target: TargetProto, value: number) => void;
 }
 
 const NUMBER_FIELDS: Array<NumberField> = [
 	{
 		name: 'swing-speed',
 		key: 'swing_speed',
-		label: 'swing_speed',
 		float: true,
 		get: target => target.swingSpeed,
 		set: (target, value) => {
@@ -191,7 +229,6 @@ const NUMBER_FIELDS: Array<NumberField> = [
 	{
 		name: 'min-base-damage',
 		key: 'min_base_damage',
-		label: 'min_base_damage',
 		get: target => target.minBaseDamage,
 		set: (target, value) => {
 			target.minBaseDamage = value;
@@ -200,7 +237,6 @@ const NUMBER_FIELDS: Array<NumberField> = [
 	{
 		name: 'damage-spread',
 		key: 'damage_spread',
-		label: 'damage_spread',
 		float: true,
 		get: target => target.damageSpread,
 		set: (target, value) => {
@@ -209,35 +245,17 @@ const NUMBER_FIELDS: Array<NumberField> = [
 	},
 ];
 
-export const numberConfigs = ({ encounter, targetIndex, getTarget }: TargetFieldContext): Array<NumberPickerConfig<null>> =>
-	NUMBER_FIELDS.map(field => ({
-		id: targetId(targetIndex, field.name),
-		label: i18n.t(`settings_tab.encounter.${field.key}.label`),
-		labelTooltip: i18n.t(`settings_tab.encounter.${field.key}.tooltip`),
-		float: field.float,
-		storeSubscribe: onTargets(encounter),
-		getValue: () => field.get(getTarget()),
-		setValue: (_: null, newValue: number) => {
-			trackEvent({ action: 'settings', category: 'targets', label: field.label, value: newValue });
-			encounter.modifyTarget(targetIndex, target => field.set(target, newValue));
-		},
-	}));
+export const numberConfigs = (context: TargetFieldContext): Array<NumberFieldConfig<null>> =>
+	NUMBER_FIELDS.map(field => ({ ...targetField(context, field), float: field.float }));
 
-interface BooleanField {
-	name: string;
-	key: string;
-	label: string;
-	get: (target: TargetProto) => boolean;
-	set: (target: TargetProto, value: boolean) => void;
+interface BooleanField extends TargetField<boolean> {
 	enabledWhen?: (target: TargetProto) => boolean;
 }
 
 const BOOLEAN_FIELDS: Array<BooleanField> = [
 	{
+		...targetFlag('dual_wield'),
 		name: 'dual-wield',
-		key: 'dual_wield',
-		label: 'dual_wield',
-		get: target => target.dualWield,
 		set: (target, value) => {
 			target.dualWield = value;
 		},
@@ -245,7 +263,6 @@ const BOOLEAN_FIELDS: Array<BooleanField> = [
 	{
 		name: 'dw-miss-penalty',
 		key: 'dual_wield_penalty',
-		label: 'dual_wield_penalty',
 		get: target => target.dualWieldPenalty,
 		set: (target, value) => {
 			target.dualWieldPenalty = value;
@@ -253,54 +270,50 @@ const BOOLEAN_FIELDS: Array<BooleanField> = [
 		enabledWhen: target => target.dualWield,
 	},
 	{
+		...targetFlag('parry_haste'),
 		name: 'parry-haste',
-		key: 'parry_haste',
-		label: 'parry_haste',
-		get: target => target.parryHaste,
 		set: (target, value) => {
 			target.parryHaste = value;
 		},
 	},
 	{
+		...targetFlag('can_crush'),
 		name: 'can-crush',
-		key: 'can_crush',
-		label: 'can_crush',
-		get: target => target.canCrush,
 		set: (target, value) => {
 			target.canCrush = value;
 		},
 	},
 ];
 
-export const booleanConfigs = ({ encounter, targetIndex, getTarget }: TargetFieldContext): Array<BooleanPickerConfig<null>> =>
-	BOOLEAN_FIELDS.map(field => ({
-		id: targetId(targetIndex, field.name),
-		label: i18n.t(`settings_tab.encounter.${field.key}.label`),
-		labelTooltip: i18n.t(`settings_tab.encounter.${field.key}.tooltip`),
-		layout: 'inline',
-		reverse: true,
-		storeSubscribe: onTargets(encounter),
-		getValue: () => field.get(getTarget()),
-		setValue: (_: null, newValue: boolean) => {
-			trackEvent({ action: 'settings', category: 'targets', label: field.label, value: newValue });
-			encounter.modifyTarget(targetIndex, target => field.set(target, newValue));
-		},
-		...(field.enabledWhen ? { enableWhen: () => field.enabledWhen!(getTarget()) } : {}),
-	}));
+const booleanConfig = (context: TargetFieldContext, field: BooleanField): BooleanPickerConfig<null> => ({
+	...targetField(context, field),
+	layout: 'inline',
+	size: 'xs',
+	reverse: true,
+	...(field.enabledWhen ? { enableWhen: () => field.enabledWhen!(context.getTarget()) } : {}),
+});
 
-export const spellSchoolConfig = ({ encounter, targetIndex, getTarget }: TargetFieldContext): EnumPickerConfig<null> => ({
-	id: targetId(targetIndex, 'spell-school'),
-	label: i18n.t('settings_tab.encounter.spell_school.label'),
-	labelTooltip: i18n.t('settings_tab.encounter.spell_school.tooltip'),
+export const booleanConfigs = (context: TargetFieldContext): Array<BooleanPickerConfig<null>> => BOOLEAN_FIELDS.map(field => booleanConfig(context, field));
+
+export const bleedImmuneConfig = (context: TargetFieldContext): BooleanPickerConfig<null> =>
+	booleanConfig(context, {
+		...targetFlag('bleed_immune'),
+		name: 'bleed-immune',
+		set: (target, value) => {
+			target.bleedImmune = value;
+		},
+	});
+
+export const spellSchoolConfig = (context: TargetFieldContext): ChoiceFieldConfig<null> => ({
+	...targetField(context, {
+		name: 'spell-school',
+		key: 'spell_school',
+		get: target => target.spellSchool,
+		set: (target, value) => {
+			target.spellSchool = value;
+		},
+	}),
 	values: spellSchoolValues,
-	storeSubscribe: onTargets(encounter),
-	getValue: () => getTarget().spellSchool,
-	setValue: (_: null, newValue: number) => {
-		trackEvent({ action: 'settings', category: 'targets', label: 'spell_school', value: newValue });
-		encounter.modifyTarget(targetIndex, target => {
-			target.spellSchool = newValue;
-		});
-	},
 });
 
 export const targetInputConfig = (encounter: Encounter, targetIndex: number, inputIndex: number, input: TargetInput) => {
@@ -332,7 +345,7 @@ export const targetInputConfig = (encounter: Encounter, targetIndex: number, inp
 				setValue: write<number>((draft, value) => {
 					draft.numberValue = value;
 				}),
-			} satisfies NumberPickerConfig<null>,
+			} satisfies NumberFieldConfig<null>,
 		};
 	}
 	if (input.inputType === InputType.Bool) {
@@ -341,6 +354,8 @@ export const targetInputConfig = (encounter: Encounter, targetIndex: number, inp
 			config: {
 				...shared,
 				layout: 'inline',
+				size: 'xs',
+				reverse: true,
 				getValue: () => getTargetInput().boolValue,
 				setValue: write<boolean>((draft, value) => {
 					draft.boolValue = value;
@@ -359,7 +374,7 @@ export const targetInputConfig = (encounter: Encounter, targetIndex: number, inp
 				setValue: write<number>((draft, value) => {
 					draft.enumValue = value;
 				}),
-			} satisfies EnumPickerConfig<null>,
+			} satisfies ChoiceFieldConfig<null>,
 		};
 	}
 	return { kind: 'none' as const };

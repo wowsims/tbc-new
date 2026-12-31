@@ -1,0 +1,129 @@
+@layer components {
+	.ui-multi-combo-box-field {
+		@apply relative flex w-full min-w-0 items-center rounded-none border border-surface-border bg-surface pr-8 text-(length:--control-font-size) leading-normal text-foreground transition-colors duration-150 ease-in-out;
+		--control-font-size: var(--control-input-font-size);
+
+		&:focus-within {
+			@apply border-input-focus-border shadow-focus-input;
+		}
+	}
+
+	.ui-multi-combo-box-input {
+		@apply w-full min-w-0 flex-1 border-none bg-transparent px-(--control-padding-x) py-(--control-padding-y) text-(length:--control-font-size) text-ellipsis text-foreground outline-none;
+
+		&::placeholder {
+			@apply text-secondary;
+		}
+	}
+
+	.ui-multi-combo-box-chips {
+		@apply mt-2 flex min-w-0 flex-wrap gap-1;
+
+		&:empty {
+			@apply hidden;
+		}
+
+		&[data-disabled] {
+			@apply pointer-events-none;
+		}
+
+		/* A pick wider than the field cuts its name short. */
+		.ui-chip {
+			@apply max-w-full min-w-0;
+		}
+
+		.ui-chip-name {
+			@apply min-w-0 truncate;
+		}
+	}
+
+	/* The sizer's widest line sets the field's width; the input and the chips add nothing to it. */
+	.ui-multi-combo-box-fit {
+		@apply w-fit;
+
+		.ui-multi-combo-box-field {
+			@apply grid;
+		}
+
+		.ui-multi-combo-box-input {
+			@apply col-start-1 row-start-1 w-0 min-w-full;
+		}
+
+		.ui-multi-combo-box-chips {
+			@apply self-stretch contain-inline-size;
+		}
+	}
+
+	/* Each line pads like the input and draws its text through ::before, so find-in-page does not match the copies. */
+	.ui-multi-combo-box-sizer {
+		@apply invisible col-start-1 row-start-1 h-0 overflow-hidden;
+
+		> span {
+			@apply block px-(--control-padding-x) whitespace-nowrap before:content-[attr(data-label)];
+		}
+	}
+
+	.ui-multi-combo-box-trigger {
+		@apply absolute inset-y-0 right-0 flex w-8 items-center justify-center border-none bg-transparent text-secondary;
+
+		&:hover {
+			@apply text-foreground;
+		}
+	}
+
+	.ui-multi-combo-box-positioner {
+		@apply z-dropdown w-max max-w-(--available-width) min-w-(--anchor-width);
+	}
+
+	.ui-multi-combo-box-popup,
+	.ui-search-combo-box-popup {
+		@apply flex max-h-(--available-height) flex-col border border-surface-border bg-surface-raised py-1 text-ui text-foreground shadow-popup;
+	}
+
+	.ui-multi-combo-box-popup {
+		@apply w-full overflow-y-auto bg-clip-padding text-left;
+	}
+
+	.ui-multi-combo-box-list {
+		@apply m-0 list-none p-0 ps-0;
+	}
+
+	.ui-multi-combo-box-group-label {
+		@apply px-2 pt-2 pb-1 font-semibold text-gray-400;
+	}
+
+	/* Options under a heading sit in from it, and a nested one further in. */
+	.ui-multi-combo-box-group-label ~ .ui-multi-combo-box-item {
+		@apply pl-4;
+	}
+
+	.ui-multi-combo-box-item[data-nested] {
+		@apply pl-6;
+	}
+
+	.ui-multi-combo-box-group-label ~ .ui-multi-combo-box-item[data-nested] {
+		@apply pl-8;
+	}
+
+	.ui-multi-combo-box-item,
+	.ui-search-combo-box-item {
+		@apply m-0 flex cursor-pointer flex-row items-center gap-2 px-2 py-1 outline-none select-none;
+
+		&[data-highlighted] {
+			@apply bg-surface-hover;
+		}
+	}
+
+	.ui-multi-combo-box-indicator {
+		@apply ml-auto flex shrink-0 items-center text-primary;
+	}
+
+	.ui-multi-combo-box-empty,
+	.ui-search-combo-box-empty {
+		@apply px-2 py-1 text-secondary;
+
+		&:empty {
+			@apply hidden;
+		}
+	}
+}

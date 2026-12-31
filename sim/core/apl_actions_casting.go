@@ -2,6 +2,7 @@ package core
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
@@ -45,6 +46,27 @@ func (action *APLActionCastSpell) String() string {
 	return fmt.Sprintf("Cast Spell(%s)", action.spell.ActionID)
 }
 
+// Runs the action's own post-finalize step, then warns for each spell the action and its inner
+// actions cast from out of reach. The actions a group reference expands to are skipped: the
+// group's own actions warn.
+func (rot *APLRotation) postFinalize(action *APLAction) {
+	action.impl.PostFinalize(rot)
+	all := action.GetAllActions()
+	inGroup := make(map[*APLAction]bool)
+	for _, inner := range all {
+		if ref, ok := inner.impl.(*APLActionGroupReference); ok {
+			for _, grouped := range ref.GetInnerActions() {
+				inGroup[grouped] = true
+			}
+		}
+	}
+	for _, inner := range all {
+		if spell := castSpellOf(inner.impl); spell != nil && !inGroup[inner] {
+			rot.warnIfNeverInRange(spell)
+		}
+	}
+}
+
 // The spell a cast action casts or queues, nil for any other action.
 func castSpellOf(impl APLActionImpl) *Spell {
 	switch impl := impl.(type) {
@@ -62,6 +84,46 @@ func castSpellOf(impl APLActionImpl) *Spell {
 		return impl.spell
 	}
 	return nil
+}
+
+// The range check refuses a cast from farther than the spell's MaxRange, so a spell that does not
+// reach the distance the character starts at is never cast unless the rotation moves it closer.
+func (rot *APLRotation) warnIfNeverInRange(spell *Spell) {
+	reach := spell.MaxRange
+	start := rot.unit.StartDistanceFromTarget
+	if reach == 0 || start <= reach || rot.canMoveCloser() {
+		return
+	}
+	rot.ValidationMessage(proto.LogLevel_Warning, "%s reaches %.0f yd and the character starts %.0f yd from the target; nothing in the rotation moves it closer, so it is never cast.", spell.ActionID, reach, start)
+}
+
+// Whether a move, a custom rotation or a cast that carries the caster to its target sits anywhere in
+// the rotation or the pre-pull. A Move Duration moves on the spot and does not count, and a cast that
+// carries the caster to its target counts only when it can fire from the start distance.
+func (rot *APLRotation) canMoveCloser() bool {
+	if !rot.canMoveCloserKnown {
+		rot.canMoveCloserKnown = true
+		rot.canMoveCloserValue = anyMovesCloser(rot.allAPLActions()) || anyMovesCloser(rot.allPrepullActions())
+	}
+	return rot.canMoveCloserValue
+}
+
+func anyMovesCloser(actions []*APLAction) bool {
+	for _, action := range actions {
+		switch impl := action.impl.(type) {
+		case *APLActionMove, *APLActionCustomRotation:
+			return true
+		case *APLActionCastSpell:
+			spell := impl.spell
+			if spell.Flags.Matches(SpellFlagMovesToTarget) {
+				start := spell.Unit.StartDistanceFromTarget
+				if spell.MinRange <= start && start <= spell.MaxRange {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 type APLActionCastFriendlySpell struct {
@@ -134,6 +196,9 @@ func (rot *APLRotation) newActionChannelSpell(config *proto.APLActionChannelSpel
 func (action *APLActionChannelSpell) GetAPLValues() []APLValue {
 	return []APLValue{action.interruptIf}
 }
+func (action *APLActionChannelSpell) ReplaceAPLValues(replace func(APLValue) APLValue) {
+	action.interruptIf = replace(action.interruptIf)
+}
 func (action *APLActionChannelSpell) IsReady(sim *Simulation) bool {
 	return action.spell.CanCastOrQueue(sim, action.target.Get())
 }
@@ -146,11 +211,32 @@ func (action *APLActionChannelSpell) String() string {
 	return fmt.Sprintf("Channel Spell(%s, interruptIf=%s)", action.spell.ActionID, action.interruptIf)
 }
 
-type APLActionMultidot struct {
+// An action that keeps one spell's effect up on several targets.
+type overlapAction struct {
 	defaultAPLActionImpl
 	spell      *Spell
-	maxDots    int32
 	maxOverlap APLValue
+}
+
+func (action *overlapAction) GetAPLValues() []APLValue {
+	return []APLValue{action.maxOverlap}
+}
+func (action *overlapAction) ReplaceAPLValues(replace func(APLValue) APLValue) {
+	action.maxOverlap = replace(action.maxOverlap)
+}
+
+// The number of targets the field asks for, or those there are, with a warning, when that is fewer.
+func (rot *APLRotation) capTargets(field string, wanted int32, targets int32) int32 {
+	if targets >= wanted {
+		return wanted
+	}
+	rot.ValidationMessage(proto.LogLevel_Warning, "Encounter only has %d targets. Using that for %s instead of %d", targets, field, wanted)
+	return targets
+}
+
+type APLActionMultidot struct {
+	overlapAction
+	maxDots int32
 
 	nextTarget *Unit
 }
@@ -163,29 +249,17 @@ func (rot *APLRotation) newActionMultidot(config *proto.APLActionMultidot) APLAc
 		return nil
 	}
 
-	maxOverlap := rot.coerceTo(rot.newAPLValue(config.MaxOverlap), proto.APLValueType_ValueTypeDuration)
-	if maxOverlap == nil {
-		maxOverlap = rot.newValueConst(&proto.APLValueConst{Val: "0ms"}, &proto.UUID{Value: ""})
-	}
+	maxOverlap := rot.newDurationOrZero(config.MaxOverlap)
 
-	maxDots := config.MaxDots
 	maxTargets := unit.Env.TotalTargetCount()
 	if spell.Flags.Matches(SpellFlagHelpful) {
 		maxTargets = int32(len(unit.Env.Raid.AllPlayerUnits))
 	}
-	if maxTargets < maxDots {
-		rot.ValidationMessage(proto.LogLevel_Warning, "Encounter only has %d targets. Using that for Max Dots instead of %d", maxTargets, maxDots)
-		maxDots = maxTargets
-	}
 
 	return &APLActionMultidot{
-		spell:      spell,
-		maxDots:    maxDots,
-		maxOverlap: maxOverlap,
+		spell: spell, maxOverlap: maxOverlap,
+		maxDots: rot.capTargets("Max Dots", config.MaxDots, maxTargets),
 	}
-}
-func (action *APLActionMultidot) GetAPLValues() []APLValue {
-	return []APLValue{action.maxOverlap}
 }
 func (action *APLActionMultidot) Reset(*Simulation) {
 	action.nextTarget = nil
@@ -202,8 +276,16 @@ func (action *APLActionMultidot) IsReady(sim *Simulation) bool {
 			}
 		}
 	} else {
-		for i := int32(0); i < action.maxDots; i++ {
-			target := sim.Encounter.AllTargetUnits[i]
+		// The first maxDots active targets, since a target can be disabled or dead.
+		dots := int32(0)
+		for _, target := range sim.Encounter.AllTargetUnits {
+			if !target.IsEnabled() {
+				continue
+			}
+			if dots == action.maxDots {
+				break
+			}
+			dots++
 			if dot := readDot(sim, action.spell.Dot(target)); (!dot.active || dot.remaining < maxOverlap) && action.spell.CanCastOrQueue(sim, target) {
 				action.nextTarget = target
 				return true
@@ -220,16 +302,15 @@ func (action *APLActionMultidot) String() string {
 }
 
 type APLActionStrictMultidot struct {
-	defaultAPLActionImpl
-	unit       *Unit
-	spell      *Spell
-	maxDots    int32
-	maxOverlap APLValue
+	overlapAction
+	unit    *Unit
+	maxDots int32
 
 	isHeal       bool
 	targets      []*Unit
 	actions      []*APLAction
 	readyActions []*APLAction
+	entry        *APLAction // The entry holding this action, whose condition the chain re-checks before each cast after the first.
 }
 
 func (rot *APLRotation) newActionStrictMultidot(config *proto.APLActionStrictMultidot) APLActionImpl {
@@ -240,13 +321,9 @@ func (rot *APLRotation) newActionStrictMultidot(config *proto.APLActionStrictMul
 		return nil
 	}
 
-	maxOverlap := rot.coerceTo(rot.newAPLValue(config.MaxOverlap), proto.APLValueType_ValueTypeDuration)
-	if maxOverlap == nil {
-		maxOverlap = rot.newValueConst(&proto.APLValueConst{Val: "0ms"}, &proto.UUID{Value: ""})
-	}
+	maxOverlap := rot.newDurationOrZero(config.MaxOverlap)
 
 	isHeal := spell.Flags.Matches(SpellFlagHelpful)
-	maxDots := config.MaxDots
 	numTargets := int32(0)
 	var targets = []*Unit{}
 	if isHeal {
@@ -256,63 +333,54 @@ func (rot *APLRotation) newActionStrictMultidot(config *proto.APLActionStrictMul
 		numTargets = unit.Env.TotalTargetCount()
 		targets = unit.Env.Encounter.AllTargetUnits
 	}
-	if numTargets < maxDots {
-		rot.ValidationMessage(proto.LogLevel_Warning, "Encounter only has %d targets. Using that for Max Dots instead of %d", numTargets, maxDots)
-		maxDots = numTargets
-	}
+	maxDots := rot.capTargets("Max Dots", config.MaxDots, numTargets)
 
+	targetType := Ternary(isHeal, proto.UnitReference_Player, proto.UnitReference_Target)
 	// Each step names its spell, as a Strict Sequence's cast steps do, so that the sequence holds it for the
 	// cast-end pass.
 	actions := []*APLAction{}
-	for i := int32(0); i < maxDots; i++ {
-		if isHeal {
-			actions = append(actions, &APLAction{
-				impl: rot.newActionCastSpell(&proto.APLActionCastSpell{
-					SpellId: config.SpellId,
-					Target: &proto.UnitReference{
-						Type:  proto.UnitReference_Player,
-						Index: targets[i].Index,
-					},
-				}),
-				spell: spell,
-			})
-		} else {
-			actions = append(actions, &APLAction{
-				impl: rot.newActionCastSpell(&proto.APLActionCastSpell{
-					SpellId: config.SpellId,
-					Target: &proto.UnitReference{
-						Type:  proto.UnitReference_Target,
-						Index: targets[i].Index,
-					},
-				}),
-				spell: spell,
-			})
-		}
+	for i := int32(0); i < numTargets; i++ {
+		actions = append(actions, &APLAction{
+			impl: rot.newActionCastSpell(&proto.APLActionCastSpell{
+				SpellId: config.SpellId,
+				Target: &proto.UnitReference{
+					Type:  targetType,
+					Index: targets[i].Index,
+				},
+			}),
+			spell: spell,
+		})
 	}
 
 	return &APLActionStrictMultidot{
-		unit:       rot.unit,
-		spell:      spell,
-		isHeal:     isHeal,
-		maxDots:    maxDots,
-		maxOverlap: maxOverlap,
-		actions:    actions,
-		targets:    targets,
+		spell: spell, maxOverlap: maxOverlap,
+		unit:    rot.unit,
+		isHeal:  isHeal,
+		maxDots: maxDots,
+		actions: actions,
+		targets: targets,
 	}
-}
-func (action *APLActionStrictMultidot) GetAPLValues() []APLValue {
-	return []APLValue{action.maxOverlap}
 }
 func (action *APLActionStrictMultidot) Reset(*Simulation) {
 	action.readyActions = []*APLAction{}
 }
 func (action *APLActionStrictMultidot) IsReady(sim *Simulation) bool {
+	if action.spell.failsOnTheMove() {
+		return false // The sequence it starts would not be ready either.
+	}
 	maxOverlap := action.maxOverlap.GetDuration(sim)
 	action.readyActions = []*APLAction{}
 
 	var previousTarget *Unit
-	for i := int32(0); i < action.maxDots; i++ {
-		target := action.targets[i]
+	dots := int32(0)
+	for i, target := range action.targets {
+		if !target.IsEnabled() {
+			continue
+		}
+		if dots == action.maxDots {
+			break
+		}
+		dots++
 		dot := readDot(sim, action.spell.Dot(target))
 		if (!dot.active || dot.remaining < maxOverlap) && action.spell.CanCastOrQueue(sim, target) {
 			action.readyActions = append(action.readyActions, action.actions[i])
@@ -329,10 +397,24 @@ func (action *APLActionStrictMultidot) IsReady(sim *Simulation) bool {
 
 	return len(action.readyActions) > 0
 }
+
+// The gate re-checks the entry's If and the If of every Group Reference above it, at any depth. The
+// Ifs of Sequence and Schedule wrappers only decide the start.
 func (action *APLActionStrictMultidot) Execute(sim *Simulation) {
+	groupConditions := action.unit.Rotation.groupConditions
+	var gate APLValue
+	if len(groupConditions) > 0 || action.entry.condition != nil {
+		vals := make([]APLValue, 0, len(groupConditions)+1)
+		vals = append(vals, groupConditions...)
+		if action.entry.condition != nil {
+			vals = append(vals, action.entry.condition)
+		}
+		gate = &APLValueAnd{vals: vals}
+	}
 	sequence := APLActionStrictSequence{
 		unit:       action.unit,
 		subactions: action.readyActions,
+		gate:       gate,
 	}
 	sequence.Execute(sim)
 }
@@ -341,42 +423,24 @@ func (action *APLActionStrictMultidot) String() string {
 }
 
 type APLActionMultishield struct {
-	defaultAPLActionImpl
-	spell      *Spell
+	overlapAction
 	maxShields int32
-	maxOverlap APLValue
 
 	nextTarget *Unit
 }
 
 func (rot *APLRotation) newActionMultishield(config *proto.APLActionMultishield) APLActionImpl {
-	unit := rot.unit
-
 	spell := rot.GetAPLMultishieldSpell(config.SpellId)
 	if spell == nil {
 		return nil
 	}
 
-	maxOverlap := rot.coerceTo(rot.newAPLValue(config.MaxOverlap), proto.APLValueType_ValueTypeDuration)
-	if maxOverlap == nil {
-		maxOverlap = rot.newValueConst(&proto.APLValueConst{Val: "0ms"}, &proto.UUID{Value: ""})
-	}
-
-	maxShields := config.MaxShields
-	numTargets := int32(len(unit.Env.Raid.AllPlayerUnits))
-	if numTargets < maxShields {
-		rot.ValidationMessage(proto.LogLevel_Warning, "Encounter only has %d targets. Using that for Max Shields instead of %d", numTargets, maxShields)
-		maxShields = numTargets
-	}
+	maxOverlap := rot.newDurationOrZero(config.MaxOverlap)
 
 	return &APLActionMultishield{
-		spell:      spell,
-		maxShields: maxShields,
-		maxOverlap: maxOverlap,
+		spell: spell, maxOverlap: maxOverlap,
+		maxShields: rot.capTargets("Max Shields", config.MaxShields, int32(len(rot.unit.Env.Raid.AllPlayerUnits))),
 	}
-}
-func (action *APLActionMultishield) GetAPLValues() []APLValue {
-	return []APLValue{action.maxOverlap}
 }
 func (action *APLActionMultishield) Reset(*Simulation) {
 	action.nextTarget = nil
@@ -414,7 +478,7 @@ type APLActionCastAllStatBuffCooldowns struct {
 func (rot *APLRotation) newActionCastAllStatBuffCooldowns(config *proto.APLActionCastAllStatBuffCooldowns) APLActionImpl {
 	unit := rot.unit
 	actionImpl := &APLActionCastAllStatBuffCooldowns{
-		character:        unit.Env.Raid.GetPlayerFromUnit(unit).GetCharacter(),
+		character:        rot.character(),
 		statTypesToMatch: stats.IntTupleToStatsList(config.StatType1, config.StatType2, config.StatType3),
 	}
 
@@ -464,6 +528,15 @@ func (action *APLActionCastAllStatBuffCooldowns) IsReady(sim *Simulation) bool {
 
 	return Ternary(action.character.Rotation.inSequence, len(action.readySubactions) == len(allEquippedSubactions), len(action.readySubactions) > 0)
 }
+
+// When all the ready buffs can be cast.
+func (action *APLActionCastAllStatBuffCooldowns) readyAt() time.Duration {
+	readyAt := time.Duration(0)
+	for _, buff := range action.readySubactions {
+		readyAt = max(readyAt, buff.spell.timersReadyAt())
+	}
+	return readyAt
+}
 func (action *APLActionCastAllStatBuffCooldowns) Execute(sim *Simulation) {
 	actionSetToUse := action.readySubactions
 
@@ -498,9 +571,8 @@ type APLActionAutocastOtherCooldowns struct {
 }
 
 func (rot *APLRotation) newActionAutocastOtherCooldowns(config *proto.APLActionAutocastOtherCooldowns) APLActionImpl {
-	unit := rot.unit
 	return &APLActionAutocastOtherCooldowns{
-		character: unit.Env.Raid.GetPlayerFromUnit(unit).GetCharacter(),
+		character: rot.character(),
 	}
 }
 func (action *APLActionAutocastOtherCooldowns) Reset(*Simulation) {

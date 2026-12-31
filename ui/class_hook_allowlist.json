@@ -1,5 +1,6 @@
 [
 	{ "token": "sim-ui", "reason": "sim-ui root class; theme/specs.css selects it" },
+	{ "pattern": "^wowsims-footer(?:-[a-z]+)*$", "reason": "the shared WoWSims footer; https://www.wowsims.com/footer.css styles these" },
 	{ "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*-sim-ui$", "reason": "<spec>-sim-ui pattern; theme/specs.css selects these per spec" },
 	{ "token": "group", "reason": "Tailwind group/peer companion class" },
 	{ "pattern": "^group\\/.+$", "reason": "Tailwind named group companion class" },
@@ -18,10 +19,5 @@
 	{
 		"token": "bonus-stats-popover",
 		"reason": "third-party-required: react-tooltip class-based testId — Tooltip.tsx clsx()s its testId prop into className because react-tooltip forwards no data-testid; BonusStatsLink.tsx"
-	},
-	{ "token": "fa", "reason": "FontAwesome base class, loaded externally" },
-	{ "token": "fas", "reason": "FontAwesome solid style class, loaded externally" },
-	{ "token": "far", "reason": "FontAwesome regular style class, loaded externally" },
-	{ "token": "fab", "reason": "FontAwesome brand style class, loaded externally" },
-	{ "pattern": "^fa-.+$", "reason": "FontAwesome icon name class, loaded externally" }
+	}
 ]

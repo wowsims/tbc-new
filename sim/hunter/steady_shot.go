@@ -10,7 +10,7 @@ var steadyShotRank = spellData.SteadyShot.BySpellID(34120)
 
 func (hunter *Hunter) registerSteadyShotSpell() {
 	hunter.SteadyShot = hunter.RegisterRangedSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: steadyShotRank.SpellID},
+		SpellID:        steadyShotRank.SpellID,
 		SpellSchool:    steadyShotRank.SpellSchool,
 		DefenseType:    steadyShotRank.DefenseType,
 		ClassSpellMask: HunterSpellSteadyShot,
@@ -42,9 +42,7 @@ func (hunter *Hunter) registerSteadyShotSpell() {
 
 			result := spell.CalcDamage(sim, target, baseDamage, spell.OutcomeRangedHitAndCrit)
 
-			spell.WaitTravelTime(sim, func(sim *core.Simulation) {
-				spell.DealDamage(sim, result)
-			})
+			spell.DealDamageAfterTravel(sim, result)
 		},
 	})
 }

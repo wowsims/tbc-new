@@ -1,42 +1,40 @@
 import i18n from '@i18n/config';
 import { Icon } from '@ui-kit/Icon';
 
-import { useBulkState } from '../../hooks/useBulkState';
+import { useBulkMode } from '../../hooks/useBulkMode';
+import { useBulkResults } from '../../hooks/useBulkResults';
+import { BulkRankingList } from '../BulkRankingList';
 import { BulkResultRow } from './BulkResultRow';
 
-export const BulkResults = () => {
-	const results = useBulkState(slice => slice.results);
-	const started = useBulkState(slice => slice.started);
+export interface BulkResultsProps {
+	onActivateTab: (id: string) => void;
+	/** Index of the finished encounter whose ranking to show. */
+	selected: number;
+}
 
-	if (!results) {
-		// Starting a run empties the pane, so the invitation to run one does not come back.
-		return started ? null : <div className="flex items-center justify-center p-6">{i18n.t('bulk_tab.results.run_simulation')}</div>;
-	}
+export const BulkResults = ({ onActivateTab, selected }: BulkResultsProps) => {
+	const { builds, runMode } = useBulkMode();
+	const results = useBulkResults();
 
-	const iterations = results.iterations;
+	if (!results) return null;
+
+	const shown = results[selected].results;
 	return (
 		<>
-			{results.skippedByConstraints > 0 && (
+			{shown.skippedByConstraints > 0 && (
 				<div className="mb-6 text-sm text-muted" data-testid="bulk-results-constraints-note">
 					<Icon name="filter" className="mr-1" />
-					{i18n.t('bulk_tab.results.skipped_by_constraints', { skipped: results.skippedByConstraints, total: results.checkedByConstraints })}
+					{i18n.t(builds ? 'bulk_tab.results.skipped_bundles_by_constraints' : 'bulk_tab.results.skipped_by_constraints', {
+						skipped: shown.skippedByConstraints,
+						total: shown.checkedByConstraints,
+					})}
 				</div>
 			)}
-			{results.chains.map((chain, chainIdx) =>
-				chain.length > 1 ? (
-					<div
-						key={chainIdx}
-						className="mb-6 flex flex-col rounded-md border border-l-3 border-border border-l-warning px-4 py-2"
-						data-testid="bulk-results-tie-group">
-						<span className="mb-6">{i18n.t('bulk_tab.results.tied_group')}</span>
-						{chain.map((result, idx) => (
-							<BulkResultRow key={idx} result={result} baseResult={results.originalGearResults} iterations={iterations} />
-						))}
-					</div>
-				) : (
-					<BulkResultRow key={chainIdx} result={chain[0]} baseResult={results.originalGearResults} iterations={iterations} />
-				),
-			)}
+			<BulkRankingList
+				key={`${runMode}:${selected}`}
+				chains={shown.chains}
+				renderRow={result => <BulkResultRow result={result} results={shown} onActivateTab={onActivateTab} />}
+			/>
 		</>
 	);
 };

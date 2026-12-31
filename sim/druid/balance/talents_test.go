@@ -83,17 +83,14 @@ func TestElunesTouchReturnsAttackPower(t *testing.T) {
 
 	druid := sim.Raid.Parties[0].Players[0].(*BalanceDruid)
 	druid.SpendMana(sim, druid.CurrentMana()/2, druid.NewManaMetrics(core.ActionID{SpellID: 1}))
-	druid.AutoAttacks.AutoSwingMelee = true
-	druid.AutoAttacks.SetMH(druid.WeaponFromMainHand())
+	druid.EnableAutoAttacks(druid, core.AutoAttackOptions{MainHand: druid.WeaponFromMainHand(), AutoSwingMelee: true})
 	touch := druid.GetAura("Elune's Touch")
 	*touch.Dpm = *druid.NewFixedProcChanceManager(1, core.ProcMaskMeleeWhiteHit)
 
 	before := druid.CurrentMana()
 	touch.OnSpellHitDealt(touch, sim, &core.Spell{ProcMask: core.ProcMaskMeleeMHAuto},
 		&core.SpellResult{Target: druid.CurrentTarget, Outcome: core.OutcomeHit, Damage: 1})
-	for sim.CurrentTime < core.SpellBatchWindow {
-		sim.Step()
-	}
+	core.StepFor(t, sim, core.SpellBatchWindow-sim.CurrentTime)
 	if got, want := druid.CurrentMana()-before, druid.GetStat(stats.AttackPower)*0.3; !core.WithinToleranceFloat64(want, got, 0.001) {
 		t.Errorf("a proc gave %0.2f mana, want %0.2f, 30%% of the attack power", got, want)
 	}

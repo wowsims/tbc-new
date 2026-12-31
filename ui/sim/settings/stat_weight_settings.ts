@@ -3,10 +3,16 @@ import { SavedStatWeightSettings } from '@generated/proto/ui';
 
 import { CURRENT_API_VERSION } from '../constants/other';
 import type { Player } from '../player/player';
+import { exclusionPseudoStat } from '../proto/equipped_item';
 import { UnitStat } from '../proto/stats';
 import type { Env } from '../state/env';
 import { patchKeyed, seedKeyed, SimStore, StatWeightsSlice } from '../state/sim_store';
 import { subscribeStatWeightsChange } from '../state/subscriptions';
+import { precisionFromProto, type PrecisionSettings, precisionToProto } from './precision';
+
+// No Max: a run goes on until every stat reaches its target, as in Forever.
+export const STAT_WEIGHTS_PRECISION_DEFAULTS: PrecisionSettings = { precisionMode: 'target', iterations: 0, target: 0.1, maxIterationMultiplier: 0 };
+
 // Stat-weight modal settings. Values live in the sim store
 // (`statWeights[player.storeKey]`) with a version counter; persists itself to
 // localStorage on every change.
@@ -22,7 +28,12 @@ export class StatWeightActionSettings {
 		this.store = player.sim.store;
 		this.storeKey = player.storeKey;
 
-		seedKeyed(this.store, 'statWeights', this.storeKey, { excludedStats: [], excludedPseudoStats: [], v: { settings: 0 } });
+		seedKeyed(this.store, 'statWeights', this.storeKey, {
+			excludedStats: [],
+			excludedPseudoStats: [],
+			...STAT_WEIGHTS_PRECISION_DEFAULTS,
+			v: { settings: 0 },
+		});
 		subscribeStatWeightsChange(this)(() => {
 			this.env.storage.setItem(this.storageKey, SavedStatWeightSettings.toJsonString(this.toProto()));
 		});
@@ -46,12 +57,22 @@ export class StatWeightActionSettings {
 		return this.slice.excludedPseudoStats.slice();
 	}
 
+	get precision(): PrecisionSettings {
+		const { precisionMode, iterations, target, maxIterationMultiplier } = this.slice;
+		return { precisionMode, iterations, target, maxIterationMultiplier };
+	}
+
+	setPrecision(patch: Partial<PrecisionSettings>) {
+		const current = this.precision;
+		if ((Object.keys(patch) as Array<keyof PrecisionSettings>).some(key => patch[key] !== current[key])) this.write(patch);
+	}
+
 	static updateProtoVersion(_: SavedStatWeightSettings) {
 		// No-op, as there are no proto version migrations currently
 	}
 
 	applyDefaults() {
-		this.write({ excludedStats: [], excludedPseudoStats: [] });
+		this.write({ excludedStats: [], excludedPseudoStats: [], ...STAT_WEIGHTS_PRECISION_DEFAULTS });
 	}
 
 	load() {
@@ -60,7 +81,11 @@ export class StatWeightActionSettings {
 			const settingsProto = SavedStatWeightSettings.fromJsonString(storageValue, { ignoreUnknownFields: true });
 			StatWeightActionSettings.updateProtoVersion(settingsProto);
 
-			this.write({ excludedStats: settingsProto.excludedStats || [], excludedPseudoStats: settingsProto.excludedPseudoStats || [] });
+			this.write({
+				excludedStats: settingsProto.excludedStats || [],
+				excludedPseudoStats: settingsProto.excludedPseudoStats || [],
+				...precisionFromProto(settingsProto, STAT_WEIGHTS_PRECISION_DEFAULTS),
+			});
 		}
 	}
 
@@ -69,6 +94,7 @@ export class StatWeightActionSettings {
 			apiVersion: CURRENT_API_VERSION,
 			excludedStats: this.excludedStats,
 			excludedPseudoStats: this.excludedPseudoStats,
+			...precisionToProto(this.precision),
 		});
 	}
 
@@ -87,7 +113,7 @@ export class StatWeightActionSettings {
 	 * @returns true if pseudostat should be excluded.
 	 */
 	isPseudoStatExcludedFromCalc(pseudoStat: PseudoStat): boolean {
-		return !!this.excludedPseudoStats.includes(pseudoStat);
+		return !!this.excludedPseudoStats.includes(exclusionPseudoStat(pseudoStat));
 	}
 
 	/**

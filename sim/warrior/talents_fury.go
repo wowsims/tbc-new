@@ -137,8 +137,7 @@ func (war *Warrior) registerEnrage() {
 		Outcome:  core.OutcomeCrit | core.OutcomeSuppressedCrit,
 		Callback: core.CallbackOnSpellHitTaken,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			war.EnrageAura.Activate(sim)
-			war.EnrageAura.SetStacks(sim, 12)
+			war.EnrageAura.ActivateAtMaxStacks(sim)
 		},
 	})
 }
@@ -162,13 +161,14 @@ func (war *Warrior) registerSweepingStrikes() {
 
 	actionID := core.ActionID{SpellID: 12723}
 
+	// The copy is the hit with the first target's armor taken out. The second target's armor and percent damage taken then apply (EV-0050).
 	var copyDamage float64
 	hitSpell := war.RegisterSpell(core.SpellConfig{
 		ActionID:       actionID,
 		ClassSpellMask: SpellMaskSweepingStrikesHit,
 		SpellSchool:    core.SpellSchoolPhysical,
 		ProcMask:       core.ProcMaskMeleeSpecial,
-		Flags:          core.SpellFlagIgnoreModifiers | core.SpellFlagMeleeMetrics | core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete,
+		Flags:          core.SpellFlagIgnoreAttackerModifiers | core.SpellFlagIgnoreTargetFlatPhysical | core.SpellFlagMeleeMetrics | core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete,
 
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
@@ -215,7 +215,8 @@ func (war *Warrior) registerSweepingStrikes() {
 			}
 
 			nextTarget := war.Env.NextActiveTargetUnit(result.Target)
-			if spell.Matches(SpellMaskExecute) && sim.IsExecutePhase20() {
+			// The second target's health decides which hit an Execute brings (EV-0052).
+			if spell.Matches(SpellMaskExecute) && !nextTarget.IsExecutePhase20() {
 				war.SweepingStrikesNormalizedAttack.Cast(sim, nextTarget)
 			} else {
 				copyDamage = result.Damage / result.ArmorAndResistanceMultiplier
@@ -246,8 +247,7 @@ func (war *Warrior) registerSweepingStrikes() {
 		},
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			spell.RelatedSelfBuff.Activate(sim)
-			war.SweepingStrikesAura.SetStacks(sim, 10)
+			war.SweepingStrikesAura.ActivateAtMaxStacks(sim)
 		},
 
 		RelatedSelfBuff: war.SweepingStrikesAura,
@@ -318,8 +318,7 @@ func (war *Warrior) registerFlurry() {
 			}
 
 			if result.Outcome.Matches(core.OutcomeCrit) {
-				flurryAura.Activate(sim)
-				flurryAura.SetStacks(sim, 3)
+				flurryAura.ActivateAtMaxStacks(sim)
 				return
 			}
 
@@ -376,9 +375,7 @@ func (war *Warrior) registerBloodthirst() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := spell.MeleeAttackPower(target) * 0.45
 			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
-			if !result.Landed() {
-				spell.IssueRefund(sim)
-			}
+			spell.RefundOnMiss(sim, result)
 		},
 	})
 }

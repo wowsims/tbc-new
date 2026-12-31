@@ -11,7 +11,7 @@ func (mage *Mage) registerScorchSpell() {
 	procChance := []float64{0, 0.33, 0.66, 1}[mage.Talents.ImprovedScorch]
 
 	mage.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: scorchRank.SpellID},
+		SpellID:        scorchRank.SpellID,
 		SpellSchool:    scorchRank.SpellSchool,
 		DefenseType:    scorchRank.DefenseType,
 		ProcMask:       core.ProcMaskSpellDamage,

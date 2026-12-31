@@ -13,13 +13,6 @@ func RegisterProtectionPaladin() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewProtectionPaladin(character, options)
 		},
-		func(player *proto.Player, spec any) {
-			playerSpec, ok := spec.(*proto.Player_ProtectionPaladin)
-			if !ok {
-				panic("Invalid spec value for Protection Paladin!")
-			}
-			player.Spec = playerSpec
-		},
 	)
 }
 
@@ -42,20 +35,4 @@ func NewProtectionPaladin(character *core.Character, options *proto.Player) *Pro
 
 type ProtectionPaladin struct {
 	*paladin.Paladin
-}
-
-func (prot *ProtectionPaladin) GetPaladin() *paladin.Paladin {
-	return prot.Paladin
-}
-
-func (prot *ProtectionPaladin) Initialize() {
-	prot.Paladin.Initialize()
-}
-
-func (prot *ProtectionPaladin) ApplyTalents() {
-	prot.Paladin.ApplyTalents()
-}
-
-func (prot *ProtectionPaladin) Reset(sim *core.Simulation) {
-	prot.Paladin.Reset(sim)
 }

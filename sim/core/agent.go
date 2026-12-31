@@ -33,9 +33,6 @@ type Agent interface {
 	// and once after the final iteration.
 	Reset(sim *Simulation)
 
-	// Called after each mana tick, if this Agent uses mana.
-	OnManaTick(sim *Simulation)
-
 	// Called at the start of each encounter, after the pre-pull.
 	// Used for resetting resources, deactivating auras etc.
 	OnEncounterStart(sim *Simulation)
@@ -115,6 +112,11 @@ func (actionID ActionID) WithTag(tag int32) ActionID {
 	return newID
 }
 
+// The action's copy on one weapon: tag 1 on the main hand, 2 on the off hand.
+func (actionID ActionID) WithHand(slot proto.ItemSlot) ActionID {
+	return actionID.WithTag(Ternary[int32](slot == proto.ItemSlot_ItemSlotMainHand, 1, 2))
+}
+
 func (actionID ActionID) ToProto() *proto.ActionID {
 	protoID := &proto.ActionID{
 		Tag: actionID.Tag,
@@ -145,10 +147,8 @@ func ProtoToActionID(protoID *proto.ActionID) ActionID {
 }
 
 type AgentFactory func(*Character, *proto.Player, *proto.Raid) Agent
-type SpecSetter func(*proto.Player, interface{})
 
 var agentFactories = make(map[string]AgentFactory)
-var specSetters = make(map[string]SpecSetter)
 var configSpecs = make(map[string]proto.Spec)
 
 func PlayerProtoToSpec(player *proto.Player) proto.Spec {
@@ -172,7 +172,7 @@ func PlayerProtoToSpecSafe(player *proto.Player) (proto.Spec, error) {
 	return spec, nil
 }
 
-func RegisterAgentFactory(emptyOptions interface{}, spec proto.Spec, factory AgentFactory, specSetter SpecSetter) {
+func RegisterAgentFactory(emptyOptions any, spec proto.Spec, factory AgentFactory) {
 	typeName := reflect.TypeOf(emptyOptions).Name()
 	if _, ok := agentFactories[typeName]; ok {
 		panic("Aleady registered agent factory: " + typeName)
@@ -180,7 +180,6 @@ func RegisterAgentFactory(emptyOptions interface{}, spec proto.Spec, factory Age
 	//fmt.Printf("Registering type: %s", typeName)
 
 	agentFactories[typeName] = factory
-	specSetters[typeName] = specSetter
 	configSpecs[typeName] = spec
 }
 
@@ -197,17 +196,14 @@ func NewAgent(party *Party, partyIndex int, player *proto.Player, raidConfig *pr
 	return factory(&character, player, raidConfig)
 }
 
-// Applies the spec options to the given player. This is only necessary because
-// the generated proto code does not export oneof interface types.
-// Player is returned so this function can be used in-line with player creation.
-func WithSpec(player *proto.Player, spec interface{}) *proto.Player {
+// Sets the player's spec and returns the player, so a player can be created in-line. The generated proto code does not
+// export the oneof interface, so the assignment goes through reflection, which panics on a value that is no player spec.
+func WithSpec(player *proto.Player, spec any) *proto.Player {
 	typeName := reflect.TypeOf(spec).Elem().Name()
-
-	specSetter, ok := specSetters[typeName]
-	if !ok {
-		panic("No spec setter for type: " + typeName)
+	if _, ok := agentFactories[typeName]; !ok {
+		panic("No agent factory for type: " + typeName)
 	}
 
-	specSetter(player, spec)
+	reflect.ValueOf(player).Elem().FieldByName("Spec").Set(reflect.ValueOf(spec))
 	return player
 }

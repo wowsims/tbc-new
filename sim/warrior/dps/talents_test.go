@@ -8,6 +8,7 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/core/stats"
 	"github.com/wowsims/tbc/sim/warrior"
 	googleProto "google.golang.org/protobuf/proto"
 )
@@ -75,9 +76,7 @@ func TestWeaponSpecializationsAfterSwap(t *testing.T) {
 	} {
 		warrior.ItemSwap.SwapItems(sim, tc.set, false)
 		maceBefore, swordBefore := maceProc.SpellMetrics[target.UnitIndex].Casts, extraSwing.SpellMetrics[target.UnitIndex].Casts
-		for end := sim.CurrentTime + 15*time.Minute; sim.CurrentTime < end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 15*time.Minute)
 		maceProcs, swordProcs := maceProc.SpellMetrics[target.UnitIndex].Casts-maceBefore, extraSwing.SpellMetrics[target.UnitIndex].Casts-swordBefore
 		if (maceProcs > 0) != tc.isMace || (swordProcs > 0) == tc.isMace {
 			t.Errorf("%s: %d Mace Specialization procs and %d extra swings", tc.weapon, maceProcs, swordProcs)
@@ -263,6 +262,67 @@ func TestSweepingStrikesExtraHit(t *testing.T) {
 	}
 }
 
+// The copied hit of Sweeping Strikes pays the second target's armor in place of the first's and takes the second's percent damage taken, but no flat one
+// (EV-0050).
+func TestSweepingStrikesCopyDamage(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		set  func(second *core.Unit)
+		want float64
+	}{
+		{"nothing more", func(_ *core.Unit) {}, 1},
+		{"4% more damage taken", func(second *core.Unit) {
+			second.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical] *= 1.04
+		}, 1.04},
+		{"42 more damage taken", func(second *core.Unit) { second.PseudoStats.BonusPhysicalDamageTaken += 42 }, 1},
+	} {
+		sim, war := newTalentsFightOn(2, "-0000000000001", 28429, 28429)
+		first, second := sim.Encounter.ActiveTargetUnits[0], sim.Encounter.ActiveTargetUnits[1]
+		tc.set(second)
+		copied := war.GetSpell(war.SweepingStrikesNormalizedAttack.ActionID.WithTag(0))
+		war.SweepingStrikesAura.Activate(sim)
+		war.SweepingStrikesAura.SetStacks(sim, 10)
+		war.OnSpellHitDealt(sim, war.AutoAttacks.MHAuto(), &core.SpellResult{
+			Target: first, Outcome: core.OutcomeHit, Damage: 100, PostOutcomeDamage: 100, ArmorAndResistanceMultiplier: 0.5,
+		})
+		armor := war.AttackTables[second.UnitIndex].GetArmorDamageModifier(copied)
+		if dealt, want := copied.SpellMetrics[second.UnitIndex].TotalDamage, 200*armor*tc.want; armor >= 1 || !core.WithinToleranceFloat64(want, dealt, 1e-9) {
+			t.Errorf("second target with %s: a copy of %.3f, want %.3f", tc.name, dealt, want)
+		}
+	}
+}
+
+// The second target's health decides which hit of Sweeping Strikes an Execute brings: above 20% the weapon strike, at or below it the copy (EV-0052).
+// Every target reaches 20% at one time, so both cases read a copy of the first target from before it.
+func TestSweepingStrikesOnExecuteFollowsTheSecondTargetsHealth(t *testing.T) {
+	for _, tc := range []struct {
+		name            string
+		inExecute       bool
+		strikes, copies int32
+	}{{"above 20%", false, 1, 0}, {"at 20%", true, 0, 1}} {
+		sim, war := newTalentsFightOn(2, "-0000000000001", 28429, 28429)
+		first, second := *sim.Encounter.ActiveTargetUnits[0], sim.Encounter.ActiveTargetUnits[1]
+		if tc.inExecute {
+			core.StepFor(t, sim, time.Duration((1-sim.Encounter.ExecuteProportion_20)*float64(sim.Duration))-sim.CurrentTime)
+		}
+		if first.IsExecutePhase20() || second.IsExecutePhase20() != tc.inExecute {
+			t.Fatalf("%s: the first target is at or below 20%%: %v, the second: %v", tc.name, first.IsExecutePhase20(), second.IsExecutePhase20())
+		}
+		strike, copied := war.SweepingStrikesNormalizedAttack, war.GetSpell(war.SweepingStrikesNormalizedAttack.ActionID.WithTag(0))
+		strikes, copies := strike.SpellMetrics[second.UnitIndex].Casts, copied.SpellMetrics[second.UnitIndex].Casts
+		war.SweepingStrikesAura.Activate(sim)
+		war.SweepingStrikesAura.SetStacks(sim, 10)
+		war.OnSpellHitDealt(sim, war.GetSpell(core.ActionID{SpellID: 25236}), &core.SpellResult{
+			Target: &first, Outcome: core.OutcomeHit, Damage: 100, PostOutcomeDamage: 100, ArmorAndResistanceMultiplier: 1,
+		})
+		strikes, copies = strike.SpellMetrics[second.UnitIndex].Casts-strikes, copied.SpellMetrics[second.UnitIndex].Casts-copies
+		if strikes != tc.strikes || copies != tc.copies || war.SweepingStrikesAura.GetStacks() != 9 {
+			t.Errorf("%s: an Execute brings %d strikes and %d copies and leaves %d charges, want %d, %d and 9",
+				tc.name, strikes, copies, war.SweepingStrikesAura.GetStacks(), tc.strikes, tc.copies)
+		}
+	}
+}
+
 // Every melee attack uses one of Enrage's 12 charges a target, a missed or dodged one too, but not the copied hit of Sweeping Strikes.
 // A crit taken gives them back.
 func TestEnrageCharges(t *testing.T) {
@@ -271,9 +331,7 @@ func TestEnrageCharges(t *testing.T) {
 	swing := war.AutoAttacks.MHAuto()
 	crit := func() {
 		war.OnSpellHitTaken(sim, target.AutoAttacks.MHAuto(), &core.SpellResult{Target: &war.Unit, Outcome: core.OutcomeCrit, Damage: 1})
-		for end := sim.CurrentTime + 100*time.Millisecond; sim.CurrentTime < end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 100*time.Millisecond)
 	}
 	crit()
 	if stacks := war.EnrageAura.GetStacks(); stacks != 12 {
@@ -328,18 +386,14 @@ func TestEnrageTriggers(t *testing.T) {
 	} {
 		war.EnrageAura.Deactivate(sim)
 		war.OnSpellHitTaken(sim, tc.spell, &core.SpellResult{Target: &war.Unit, Outcome: tc.outcome, Damage: 1})
-		for end := sim.CurrentTime + 100*time.Millisecond; sim.CurrentTime < end; {
-			sim.Step()
-		}
+		core.StepFor(t, sim, 100*time.Millisecond)
 		if war.EnrageAura.IsActive() != tc.want {
 			t.Errorf("Enrage is active after a %s: %v, want %v", tc.name, war.EnrageAura.IsActive(), tc.want)
 		}
 	}
 	war.EnrageAura.Deactivate(sim)
 	war.OnPeriodicDamageTaken(sim, &core.Spell{Unit: target, ProcMask: core.ProcMaskSpellDamage}, &core.SpellResult{Target: &war.Unit, Outcome: core.OutcomeCrit, Damage: 1})
-	for end := sim.CurrentTime + 100*time.Millisecond; sim.CurrentTime < end; {
-		sim.Step()
-	}
+	core.StepFor(t, sim, 100*time.Millisecond)
 	if war.EnrageAura.IsActive() {
 		t.Error("Enrage is active after a tick that crits")
 	}
@@ -478,9 +532,7 @@ func TestRetaliationHitIsNoSwing(t *testing.T) {
 	for range 100 {
 		war.OnSpellHitDealt(sim, hit, &core.SpellResult{Target: target, Outcome: core.OutcomeHit, Damage: 1000})
 	}
-	for end := sim.CurrentTime + 2*core.SpellBatchWindow; sim.CurrentTime < end; { // The rage comes a batch window later.
-		sim.Step()
-	}
+	core.StepFor(t, sim, 2*core.SpellBatchWindow) // The rage comes a batch window later.
 	if got := war.CurrentRage(); got != rage {
 		t.Errorf("the hits gave %v rage, want none", got-rage)
 	}

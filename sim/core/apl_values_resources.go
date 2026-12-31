@@ -7,27 +7,34 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 )
 
+// The source unit, false when there is none or, with a warning on the value, when it does not have the resource.
+func (rot *APLRotation) sourceUnitWith(ref *proto.UnitReference, has func(*Unit) bool, resource string, uuid *proto.UUID) (UnitReference, bool) {
+	unit := rot.GetSourceUnit(ref)
+	resolvedUnit := unit.Get()
+	if resolvedUnit == nil {
+		return unit, false
+	}
+	if !has(resolvedUnit) {
+		rot.ValidationMessageByUUID(uuid, proto.LogLevel_Warning, "%s does not use %s", resolvedUnit.Label, resource)
+		return unit, false
+	}
+	return unit, true
+}
+
 type APLValueCurrentHealth struct {
+	APLFloatValue
 	DefaultAPLValueImpl
 	unit UnitReference
 }
 
 func (rot *APLRotation) newValueCurrentHealth(config *proto.APLValueCurrentHealth, uuid *proto.UUID) APLValue {
-	unit := rot.GetSourceUnit(config.SourceUnit)
-	resolvedUnit := unit.Get()
-	if resolvedUnit == nil {
-		return nil
-	}
-	if !resolvedUnit.HasHealthBar() {
-		rot.ValidationMessageByUUID(uuid, proto.LogLevel_Warning, "%s does not use Health", resolvedUnit.Label)
+	unit, ok := rot.sourceUnitWith(config.SourceUnit, (*Unit).HasHealthBar, "Health", uuid)
+	if !ok {
 		return nil
 	}
 	return &APLValueCurrentHealth{
 		unit: unit,
 	}
-}
-func (value *APLValueCurrentHealth) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeFloat
 }
 func (value *APLValueCurrentHealth) GetFloat(sim *Simulation) float64 {
 	return value.unit.Get().CurrentHealth()
@@ -37,27 +44,19 @@ func (value *APLValueCurrentHealth) String() string {
 }
 
 type APLValueCurrentHealthPercent struct {
+	APLFloatValue
 	DefaultAPLValueImpl
 	unit UnitReference
 }
 
 func (rot *APLRotation) newValueCurrentHealthPercent(config *proto.APLValueCurrentHealthPercent, uuid *proto.UUID) APLValue {
-	unit := rot.GetSourceUnit(config.SourceUnit)
-	resolvedUnit := unit.Get()
-
-	if resolvedUnit == nil {
-		return nil
-	}
-	if !resolvedUnit.HasHealthBar() {
-		rot.ValidationMessageByUUID(uuid, proto.LogLevel_Warning, "%s does not use Health", resolvedUnit.Label)
+	unit, ok := rot.sourceUnitWith(config.SourceUnit, (*Unit).HasHealthBar, "Health", uuid)
+	if !ok {
 		return nil
 	}
 	return &APLValueCurrentHealthPercent{
 		unit: unit,
 	}
-}
-func (value *APLValueCurrentHealthPercent) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeFloat
 }
 func (value *APLValueCurrentHealthPercent) GetFloat(sim *Simulation) float64 {
 	return value.unit.Get().CurrentHealthPercent()
@@ -67,6 +66,7 @@ func (value *APLValueCurrentHealthPercent) String() string {
 }
 
 type APLValueMaxHealth struct {
+	APLFloatValue
 	DefaultAPLValueImpl
 	unit *Unit
 }
@@ -81,9 +81,6 @@ func (rot *APLRotation) newValueMaxHealth(_ *proto.APLValueMaxHealth, uuid *prot
 		unit: unit,
 	}
 }
-func (value *APLValueMaxHealth) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeFloat
-}
 func (value *APLValueMaxHealth) GetFloat(sim *Simulation) float64 {
 	return value.unit.MaxHealth()
 }
@@ -92,27 +89,19 @@ func (value *APLValueMaxHealth) String() string {
 }
 
 type APLValueCurrentMana struct {
+	APLFloatValue
 	DefaultAPLValueImpl
 	unit UnitReference
 }
 
 func (rot *APLRotation) newValueCurrentMana(config *proto.APLValueCurrentMana, uuid *proto.UUID) APLValue {
-	unit := rot.GetSourceUnit(config.SourceUnit)
-	resolvedUnit := unit.Get()
-
-	if resolvedUnit == nil {
-		return nil
-	}
-	if !resolvedUnit.HasManaBar() {
-		rot.ValidationMessageByUUID(uuid, proto.LogLevel_Warning, "%s does not use Mana", resolvedUnit.Label)
+	unit, ok := rot.sourceUnitWith(config.SourceUnit, (*Unit).HasManaBar, "Mana", uuid)
+	if !ok {
 		return nil
 	}
 	return &APLValueCurrentMana{
 		unit: unit,
 	}
-}
-func (value *APLValueCurrentMana) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeFloat
 }
 func (value *APLValueCurrentMana) GetFloat(sim *Simulation) float64 {
 	// During a hardcast, the mana left once the cast pays its cost, as the cost checks read it.
@@ -123,27 +112,19 @@ func (value *APLValueCurrentMana) String() string {
 }
 
 type APLValueCurrentManaPercent struct {
+	APLFloatValue
 	DefaultAPLValueImpl
 	unit UnitReference
 }
 
 func (rot *APLRotation) newValueCurrentManaPercent(config *proto.APLValueCurrentManaPercent, uuid *proto.UUID) APLValue {
-	unit := rot.GetSourceUnit(config.SourceUnit)
-	resolvedUnit := unit.Get()
-
-	if resolvedUnit == nil {
-		return nil
-	}
-	if !resolvedUnit.HasManaBar() {
-		rot.ValidationMessageByUUID(uuid, proto.LogLevel_Warning, "%s does not use Mana", resolvedUnit.Label)
+	unit, ok := rot.sourceUnitWith(config.SourceUnit, (*Unit).HasManaBar, "Mana", uuid)
+	if !ok {
 		return nil
 	}
 	return &APLValueCurrentManaPercent{
 		unit: unit,
 	}
-}
-func (value *APLValueCurrentManaPercent) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeFloat
 }
 func (value *APLValueCurrentManaPercent) GetFloat(sim *Simulation) float64 {
 	unit := value.unit.Get()
@@ -154,6 +135,7 @@ func (value *APLValueCurrentManaPercent) String() string {
 }
 
 type APLValueMaxMana struct {
+	APLFloatValue
 	DefaultAPLValueImpl
 	unit *Unit
 }
@@ -168,9 +150,6 @@ func (rot *APLRotation) newValueMaxMana(_ *proto.APLValueMaxMana, uuid *proto.UU
 		unit: unit,
 	}
 }
-func (value *APLValueMaxMana) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeFloat
-}
 func (value *APLValueMaxMana) GetFloat(sim *Simulation) float64 {
 	return value.unit.MaxMana()
 }
@@ -179,6 +158,7 @@ func (value *APLValueMaxMana) String() string {
 }
 
 type APLValueCurrentManaRegen struct {
+	APLFloatValue
 	DefaultAPLValueImpl
 	unit *Unit
 }
@@ -193,9 +173,6 @@ func (rot *APLRotation) newValueCurrentManaRegen(_ *proto.APLValueCurrentManaReg
 		unit: unit,
 	}
 }
-func (value *APLValueCurrentManaRegen) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeFloat
-}
 func (value *APLValueCurrentManaRegen) GetFloat(sim *Simulation) float64 {
 	return value.unit.manaTickWhileCasting
 }
@@ -204,6 +181,7 @@ func (value *APLValueCurrentManaRegen) String() string {
 }
 
 type APLValueCurrentRage struct {
+	APLFloatValue
 	DefaultAPLValueImpl
 	unit *Unit
 }
@@ -218,9 +196,6 @@ func (rot *APLRotation) newValueCurrentRage(_ *proto.APLValueCurrentRage, uuid *
 		unit: unit,
 	}
 }
-func (value *APLValueCurrentRage) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeFloat
-}
 func (value *APLValueCurrentRage) GetFloat(sim *Simulation) float64 {
 	return value.unit.CurrentRage()
 }
@@ -229,6 +204,7 @@ func (value *APLValueCurrentRage) String() string {
 }
 
 type APLValueMaxRage struct {
+	APLFloatValue
 	DefaultAPLValueImpl
 	maxRage float64
 }
@@ -243,9 +219,6 @@ func (rot *APLRotation) newValueMaxRage(_ *proto.APLValueMaxRage, uuid *proto.UU
 		maxRage: unit.MaximumRage(),
 	}
 }
-func (value *APLValueMaxRage) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeFloat
-}
 func (value *APLValueMaxRage) GetFloat(sim *Simulation) float64 {
 	return value.maxRage
 }
@@ -254,6 +227,7 @@ func (value *APLValueMaxRage) String() string {
 }
 
 type APLValueCurrentEnergy struct {
+	APLFloatValue
 	DefaultAPLValueImpl
 	unit *Unit
 }
@@ -268,9 +242,6 @@ func (rot *APLRotation) newValueCurrentEnergy(_ *proto.APLValueCurrentEnergy, uu
 		unit: unit,
 	}
 }
-func (value *APLValueCurrentEnergy) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeFloat
-}
 func (value *APLValueCurrentEnergy) GetFloat(sim *Simulation) float64 {
 	return value.unit.CurrentEnergy()
 }
@@ -279,6 +250,7 @@ func (value *APLValueCurrentEnergy) String() string {
 }
 
 type APLValueMaxEnergy struct {
+	APLFloatValue
 	DefaultAPLValueImpl
 	unit *Unit
 }
@@ -293,9 +265,6 @@ func (rot *APLRotation) newValueMaxEnergy(_ *proto.APLValueMaxEnergy, uuid *prot
 		unit: unit,
 	}
 }
-func (value *APLValueMaxEnergy) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeFloat
-}
 func (value *APLValueMaxEnergy) GetFloat(sim *Simulation) float64 {
 	return value.unit.MaximumEnergy()
 }
@@ -304,6 +273,7 @@ func (value *APLValueMaxEnergy) String() string {
 }
 
 type APLValueTimeToNextEnergyTick struct {
+	APLDurationValue
 	DefaultAPLValueImpl
 	unit *Unit
 }
@@ -318,9 +288,6 @@ func (rot *APLRotation) newValueTimeToNextEnergyTick(_ *proto.APLValueTimeToNext
 		unit: unit,
 	}
 }
-func (value *APLValueTimeToNextEnergyTick) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeDuration
-}
 func (value *APLValueTimeToNextEnergyTick) GetDuration(sim *Simulation) time.Duration {
 	return value.unit.TimeToNextEnergyTick(sim)
 }
@@ -329,6 +296,7 @@ func (value *APLValueTimeToNextEnergyTick) String() string {
 }
 
 type APLValueEnergyTimeToTarget struct {
+	APLDurationValue
 	DefaultAPLValueImpl
 	unit         *Unit
 	targetEnergy APLValue
@@ -351,9 +319,6 @@ func (rot *APLRotation) newValueEnergyTimeToTarget(config *proto.APLValueEnergyT
 		targetEnergy: targetEnergy,
 	}
 }
-func (value *APLValueEnergyTimeToTarget) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeDuration
-}
 func (value *APLValueEnergyTimeToTarget) GetDuration(sim *Simulation) time.Duration {
 	return value.unit.TimeToTargetEnergy(sim, value.targetEnergy.GetFloat(sim))
 }
@@ -362,6 +327,7 @@ func (value *APLValueEnergyTimeToTarget) String() string {
 }
 
 type APLValueCurrentComboPoints struct {
+	APLIntValue
 	DefaultAPLValueImpl
 	unit *Unit
 }
@@ -376,9 +342,6 @@ func (rot *APLRotation) newValueCurrentComboPoints(_ *proto.APLValueCurrentCombo
 		unit: unit,
 	}
 }
-func (value *APLValueCurrentComboPoints) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeInt
-}
 func (value *APLValueCurrentComboPoints) GetInt(sim *Simulation) int32 {
 	return value.unit.ComboPoints()
 }
@@ -387,6 +350,7 @@ func (value *APLValueCurrentComboPoints) String() string {
 }
 
 type APLValueMaxComboPoints struct {
+	APLIntValue
 	DefaultAPLValueImpl
 	maxComboPoints int32
 }
@@ -400,9 +364,6 @@ func (rot *APLRotation) newValueMaxComboPoints(_ *proto.APLValueMaxComboPoints, 
 	return &APLValueMaxComboPoints{
 		maxComboPoints: unit.MaxComboPoints(),
 	}
-}
-func (value *APLValueMaxComboPoints) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeInt
 }
 func (value *APLValueMaxComboPoints) GetInt(sim *Simulation) int32 {
 	return value.maxComboPoints

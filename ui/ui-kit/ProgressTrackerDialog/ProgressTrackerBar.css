@@ -1,17 +1,34 @@
 @layer components {
 	.ui-progress {
-		@apply relative flex w-full max-w-62.5 flex-col gap-1 self-center;
+		@apply relative flex w-full max-w-62 flex-col gap-1 self-center;
+
+		&[data-variant='line'] {
+			@apply max-w-none gap-0;
+
+			.ui-progress-track {
+				@apply h-px rounded-none;
+			}
+		}
+
+		&[data-pulse] .ui-progress-track {
+			@apply animate-pulse motion-reduce:animate-none;
+		}
 	}
 
 	.ui-progress-track {
-		@apply flex h-3 w-full overflow-hidden rounded-sm bg-surface-border;
+		@apply flex h-2 w-full overflow-hidden rounded-sm bg-surface-border;
 	}
 
 	.ui-progress-indicator {
-		@apply animate-shimmer bg-progress bg-size-[200%_100%] motion-reduce:animate-none;
+		/* Base UI sets the width inline; the transition carries the fill between two reports. */
+		@apply animate-shimmer bg-progress bg-size-[200%_100%] transition-[width] duration-150 ease-linear motion-reduce:animate-none motion-reduce:transition-none;
 
 		&[data-indeterminate] {
 			@apply hidden;
+		}
+
+		&[data-falls] {
+			@apply transition-none;
 		}
 	}
 }

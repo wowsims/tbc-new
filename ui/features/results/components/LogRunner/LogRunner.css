@@ -4,8 +4,10 @@
 	}
 
 	.ui-floating-action-bar-root {
-		@apply sticky bottom-0 z-4 mt-3 -mb-page box-border flex h-floating-action-bar items-center border-0 border-border;
+		@apply sticky bottom-0 z-4 mt-2 -mb-page box-border flex h-floating-action-bar items-center border-0 border-border;
 		@apply data-stuck:border data-stuck:bg-background data-stuck:p-2;
+		/* Below lg the page ends above the dock, so the pinned bar is never cut by the viewport and never marked stuck. */
+		@apply max-lg:border max-lg:bg-background max-lg:p-2;
 	}
 
 	.ui-floating-action-bar-toggle {
@@ -17,8 +19,9 @@
 		@apply transition-transform duration-150 ease-in-out motion-reduce:transition-none;
 	}
 
+	/* Below every dialog: Export Log opens one while the sheet is still up. */
 	.ui-floating-action-bar-sheet {
-		@apply fixed z-dropdown overflow-clip outline-none;
+		@apply fixed z-sticky overflow-clip outline-none;
 		@apply opacity-100 transition-opacity duration-150 ease-in-out motion-reduce:transition-none;
 
 		@supports not (anchor-name: --a) {

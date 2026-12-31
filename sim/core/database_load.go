@@ -40,6 +40,7 @@ func init() {
 			LimitCategory:    item.LimitCategory,
 			SetName:          item.SetName,
 			SetId:            item.SetId,
+			ClassAllowlist:   item.ClassAllowlist,
 			ScalingOptions:   item.ScalingOptions,
 			ItemEffects:      item.ItemEffects,
 		}
@@ -68,10 +69,11 @@ func init() {
 
 	for i, gem := range db.Gems {
 		simDB.Gems[i] = &proto.SimGem{
-			Id:    gem.Id,
-			Name:  gem.Name,
-			Color: gem.Color,
-			Stats: gem.Stats,
+			Id:     gem.Id,
+			Name:   gem.Name,
+			Color:  gem.Color,
+			Stats:  gem.Stats,
+			Unique: gem.Unique,
 		}
 	}
 

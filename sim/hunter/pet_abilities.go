@@ -44,7 +44,7 @@ func (hp *HunterPet) NewPetAbility(abilityType PetAbilityType) *core.Spell {
 
 func (hp *HunterPet) registerKillCommandSpell() {
 	hp.KillCommand = hp.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 34027},
+		SpellID:        34027,
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskEmpty,
@@ -71,9 +71,21 @@ func (hp *HunterPet) registerKillCommandSpell() {
 	})
 }
 
+// The fields every ability of the pet shares: the global cooldown, and that the pet is out.
+func (hp *HunterPet) registerAbility(config core.SpellConfig) *core.Spell {
+	config.Cast.DefaultCast.GCD = core.GCDDefault
+	config.Cast.IgnoreHaste = true
+	config.DamageMultiplier = 1
+	config.ThreatMultiplier = 1
+	config.ExtraCastCondition = func(_ *core.Simulation, _ *core.Unit) bool {
+		return hp.IsEnabled()
+	}
+	return hp.RegisterSpell(config)
+}
+
 func (hp *HunterPet) newBite() *core.Spell {
-	return hp.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 27050},
+	return hp.registerAbility(core.SpellConfig{
+		SpellID:     27050,
 		SpellSchool: core.SpellSchoolPhysical,
 		DefenseType: core.DefenseTypeMelee,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
@@ -84,21 +96,10 @@ func (hp *HunterPet) newBite() *core.Spell {
 			Cost: 35,
 		},
 		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD: core.GCDDefault,
-			},
 			CD: core.Cooldown{
 				Timer:    hp.NewTimer(),
 				Duration: time.Second * 10,
 			},
-			IgnoreHaste: true,
-		},
-
-		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
-
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return hp.IsEnabled()
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
@@ -109,8 +110,8 @@ func (hp *HunterPet) newBite() *core.Spell {
 }
 
 func (hp *HunterPet) newClaw() *core.Spell {
-	return hp.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 27049},
+	return hp.registerAbility(core.SpellConfig{
+		SpellID:     27049,
 		SpellSchool: core.SpellSchoolPhysical,
 		DefenseType: core.DefenseTypeMelee,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
@@ -119,19 +120,6 @@ func (hp *HunterPet) newClaw() *core.Spell {
 
 		FocusCost: core.FocusCostOptions{
 			Cost: 25,
-		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD: core.GCDDefault,
-			},
-			IgnoreHaste: true,
-		},
-
-		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
-
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return hp.IsEnabled()
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
@@ -142,8 +130,8 @@ func (hp *HunterPet) newClaw() *core.Spell {
 }
 
 func (hp *HunterPet) newGore() *core.Spell {
-	return hp.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 35298},
+	return hp.registerAbility(core.SpellConfig{
+		SpellID:     35298,
 		SpellSchool: core.SpellSchoolPhysical,
 		DefenseType: core.DefenseTypeMelee,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
@@ -152,19 +140,6 @@ func (hp *HunterPet) newGore() *core.Spell {
 
 		FocusCost: core.FocusCostOptions{
 			Cost: 25,
-		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD: core.GCDDefault,
-			},
-			IgnoreHaste: true,
-		},
-
-		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
-
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return hp.IsEnabled()
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
@@ -178,8 +153,8 @@ func (hp *HunterPet) newGore() *core.Spell {
 }
 
 func (hp *HunterPet) newLightningBreath() *core.Spell {
-	return hp.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 25012},
+	return hp.registerAbility(core.SpellConfig{
+		SpellID:     25012,
 		SpellSchool: core.SpellSchoolNature,
 		DefenseType: core.DefenseTypeMagic,
 		ProcMask:    core.ProcMaskSpellDamage,
@@ -188,20 +163,8 @@ func (hp *HunterPet) newLightningBreath() *core.Spell {
 		FocusCost: core.FocusCostOptions{
 			Cost: 50,
 		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD: core.GCDDefault,
-			},
-			IgnoreHaste: true,
-		},
 
-		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
 		BonusCoefficient: 0.05,
-
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return hp.IsEnabled()
-		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			baseDamage := hp.CalcAndRollDamageRange(sim, 101, 116)
@@ -213,8 +176,8 @@ func (hp *HunterPet) newLightningBreath() *core.Spell {
 func (hp *HunterPet) newFireBreath() *core.Spell {
 	baseDmg := 43.5 // 37 + 0.65 * (pet level - spell level)
 
-	return hp.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 35323},
+	return hp.registerAbility(core.SpellConfig{
+		SpellID:     35323,
 		SpellSchool: core.SpellSchoolFire,
 		DefenseType: core.DefenseTypeMagic,
 		ProcMask:    core.ProcMaskSpellDamage,
@@ -224,14 +187,10 @@ func (hp *HunterPet) newFireBreath() *core.Spell {
 			Cost: 50,
 		},
 		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD: core.GCDDefault,
-			},
 			CD: core.Cooldown{
 				Timer:    hp.NewTimer(),
 				Duration: time.Second * 10,
 			},
-			IgnoreHaste: true,
 		},
 
 		Dot: core.DotConfig{
@@ -252,13 +211,7 @@ func (hp *HunterPet) newFireBreath() *core.Spell {
 			},
 		},
 
-		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
 		BonusCoefficient: 0.05,
-
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return hp.IsEnabled()
-		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			dot := spell.AOEDot()
@@ -270,8 +223,8 @@ func (hp *HunterPet) newFireBreath() *core.Spell {
 
 func (hp *HunterPet) newScreech() *core.Spell {
 	auraArray := hp.NewEnemyAuraArray(core.ScreechAura)
-	return hp.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 27051},
+	return hp.registerAbility(core.SpellConfig{
+		SpellID:     27051,
 		SpellSchool: core.SpellSchoolPhysical,
 		DefenseType: core.DefenseTypeMelee,
 		ProcMask:    core.ProcMaskMeleeMHSpecial,
@@ -280,19 +233,6 @@ func (hp *HunterPet) newScreech() *core.Spell {
 
 		FocusCost: core.FocusCostOptions{
 			Cost: 20,
-		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD: core.GCDDefault,
-			},
-			IgnoreHaste: true,
-		},
-
-		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
-
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return hp.IsEnabled()
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
@@ -342,8 +282,6 @@ func (hp *HunterPet) registerDash() {
 			return hp.IsEnabled()
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-			dashAura.Activate(sim)
-		},
+		ApplyEffects: dashAura.ActivateOnCast,
 	})
 }

@@ -9,6 +9,16 @@ import (
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
+// The physical hit Improved Faerie Fire takes off the target's chance to be missed.
+func improvedFaerieFireHitPercent(debuffs *proto.Debuffs) float64 {
+	return TernaryFloat64(IsImproved(debuffs.GetFaerieFire()), 3, 0)
+}
+
+// The crit taken Improved Seal of the Crusader adds to the target, 0 for the seal without the talent.
+func sealOfTheCrusaderCritPoints(debuffs *proto.Debuffs) int32 {
+	return GetTristateValueInt32(debuffs.GetImprovedSealOfTheCrusader(), 0, 3)
+}
+
 // applyRaidDebuffEffects applies all raid-level debuffs based on the provided Debuffs proto.
 func applyDebuffEffects(target *Unit, targetIdx int, debuffs *proto.Debuffs, raid *proto.Raid) {
 
@@ -41,7 +51,7 @@ func applyDebuffEffects(target *Unit, targetIdx int, debuffs *proto.Debuffs, rai
 	}
 
 	if debuffs.FaerieFire != proto.TristateEffect_TristateEffectMissing {
-		MakePermanent(FaerieFireAura(target, TernaryFloat64(IsImproved(debuffs.FaerieFire), 3, 0)))
+		MakePermanent(FaerieFireAura(target, improvedFaerieFireHitPercent(debuffs)))
 	}
 
 	if debuffs.HemorrhageUptime > 0.0 {
@@ -88,7 +98,7 @@ func applyDebuffEffects(target *Unit, targetIdx int, debuffs *proto.Debuffs, rai
 	}
 
 	if debuffs.ImprovedSealOfTheCrusader != proto.TristateEffect_TristateEffectMissing {
-		MakePermanent(ImprovedSealOfTheCrusaderAura(target, -1, GetTristateValueInt32(debuffs.ImprovedSealOfTheCrusader, 0, 3), JudgementOfTheCrusaderBonus(0, Ternary(debuffs.JocRetribution_2Pt4, 1.15, 1.0))))
+		MakePermanent(ImprovedSealOfTheCrusaderAura(target, -1, sealOfTheCrusaderCritPoints(debuffs), JudgementOfTheCrusaderBonus(0, Ternary(debuffs.JocRetribution_2Pt4, 1.15, 1.0))))
 	}
 
 	if debuffs.InsectSwarm {
@@ -182,10 +192,22 @@ func applyDebuffEffects(target *Unit, targetIdx int, debuffs *proto.Debuffs, rai
 	}
 }
 
+// A landing of the raid's debuffs (Target.ApplyRaidDebuffsAt) runs the OnReset again, and the schedule it starts
+// replaces the one still running. A tick on a target with the raid's debuffs disabled does nothing.
 func ScheduledAura(aura *Aura, options PeriodicActionOptions, raid *proto.Raid) {
+	var schedule *PendingAction
+	onAction := options.OnAction
+	options.OnAction = func(sim *Simulation) {
+		if !aura.Unit.RaidDebuffsDisabled() {
+			onAction(sim)
+		}
+	}
 	aura.OnReset = func(aura *Aura, sim *Simulation) {
 		aura.Duration = NeverExpires
-		StartPeriodicAction(sim, options)
+		if schedule != nil {
+			schedule.Cancel(sim)
+		}
+		schedule = StartPeriodicAction(sim, options)
 	}
 }
 
@@ -821,29 +843,23 @@ func ThunderClapAura(target *Unit, points int32) *Aura {
 }
 
 func AtkSpeedReductionEffect(aura *Aura, speedMultiplier float64) *ExclusiveEffect {
-	return aura.NewExclusiveEffect("AtkSpdReduction", false, ExclusiveEffect{
-		Priority: speedMultiplier,
-		OnGain: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.MultiplyAttackSpeed(sim, 1/speedMultiplier)
-		},
-		OnExpire: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.MultiplyAttackSpeed(sim, speedMultiplier)
-		},
+	return slowEffect(aura, "AtkSpdReduction", speedMultiplier, (*Unit).MultiplyAttackSpeed)
+}
+
+// The aura's slow in the category, where only the strongest applies.
+func slowEffect(aura *Aura, category string, multiplier float64, apply func(*Unit, *Simulation, float64)) *ExclusiveEffect {
+	return aura.NewExclusiveEffect(category, false, ExclusiveEffect{
+		Priority: multiplier,
+		OnGain:   func(ee *ExclusiveEffect, sim *Simulation) { apply(ee.Aura.Unit, sim, 1/multiplier) },
+		OnExpire: func(ee *ExclusiveEffect, sim *Simulation) { apply(ee.Aura.Unit, sim, multiplier) },
 	})
 }
 
 // Slows casts and ranged attacks.
 func CastSpeedReductionEffect(aura *Aura, speedMultiplier float64) *ExclusiveEffect {
-	return aura.NewExclusiveEffect("CastSpdReduction", false, ExclusiveEffect{
-		Priority: speedMultiplier,
-		OnGain: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.MultiplyCastSpeed(sim, 1/speedMultiplier)
-			ee.Aura.Unit.MultiplyRangedSpeed(sim, 1/speedMultiplier)
-		},
-		OnExpire: func(ee *ExclusiveEffect, sim *Simulation) {
-			ee.Aura.Unit.MultiplyCastSpeed(sim, speedMultiplier)
-			ee.Aura.Unit.MultiplyRangedSpeed(sim, speedMultiplier)
-		},
+	return slowEffect(aura, "CastSpdReduction", speedMultiplier, func(unit *Unit, sim *Simulation, factor float64) {
+		unit.MultiplyCastSpeed(sim, factor)
+		unit.MultiplyRangedSpeed(sim, factor)
 	})
 }
 

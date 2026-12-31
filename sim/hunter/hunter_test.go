@@ -5,6 +5,7 @@ import (
 	_ "github.com/wowsims/tbc/sim/common" // imported to get item effects included.
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
+	"github.com/wowsims/tbc/sim/core/simsignals"
 
 	"testing"
 )
@@ -77,6 +78,24 @@ func TestHunter(t *testing.T) {
 	}))
 }
 
+// A sim, not yet reset, of an orc hunter with no rotation against one target, with an item swap set if there is one.
+// change edits the player first.
+func newHunterSim(worn, swapped []*proto.ItemSpec, change func(*proto.Player)) (*core.Simulation, *Hunter) {
+	player := &proto.Player{
+		Class: proto.Class_ClassHunter, Race: proto.Race_RaceOrc, Spec: DefaultOptions,
+		Equipment:      &proto.EquipmentSpec{Items: worn},
+		EnableItemSwap: swapped != nil, ItemSwap: &proto.ItemSwap{Items: swapped},
+		Rotation: &proto.APLRotation{Type: proto.APLRotation_TypeAPL},
+	}
+	change(player)
+	sim := core.NewSim(&proto.RaidSimRequest{
+		Raid:       core.SinglePlayerRaidProto(player, nil, nil, nil),
+		Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.NewDefaultTarget()}},
+		SimOptions: &proto.SimOptions{Iterations: 1},
+	}, simsignals.CreateSignals())
+	return sim, sim.Raid.Parties[0].Players[0].(*Hunter)
+}
+
 var DefaultOptions = &proto.Player_Hunter{
 	Hunter: &proto.Hunter{
 		Options: &proto.Hunter_Options{
@@ -95,17 +114,19 @@ var DefaultBMTalents = "512002005250122431051-0505201205"
 var DefaultSVTalents = "502-0550201205-333200022003223005103"
 
 var DefaultConsumables = &proto.ConsumesSpec{
+	OffensivePotId:   22838, // Haste Potion
+	ConjuredId:       12662, // Demonic Rune
 	BattleElixirId:   22831, // Elixir of Major Agility
 	GuardianElixirId: 22840, // Elixir of Major Mageblood
 	FoodId:           27659, // Warp Burger
-	PotId:            22838, // Haste Potion
-	ConjuredId:       12662, // Demonic Rune
-	ExplosiveId:      30217, // Adamantite Grenade
+	ExplosiveId:      23737, // Adamantite Grenade
 	PetFoodId:        33874, // Kibler's Bits
 	PetScrollAgi:     true,
 	PetScrollStr:     true,
-	SuperSapper:      true,
-	GoblinSapper:     true,
-	ScrollAgi:        true,
-	ScrollStr:        true,
+	ExtraIds: []int32{
+		27498, // Scroll of Agility V
+		27503, // Scroll of Strength V
+		23827, // Super Sapper Charge
+		10646, // Goblin Sapper Charge
+	},
 }

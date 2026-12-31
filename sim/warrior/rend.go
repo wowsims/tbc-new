@@ -11,12 +11,12 @@ func (war *Warrior) registerRend() {
 	tick := rendRank.Periodic.(shared.SpellDataPeriodic)
 
 	war.Rend = war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: rendRank.SpellID},
+		SpellID:        rendRank.SpellID,
 		SpellSchool:    rendRank.SpellSchool,
 		DefenseType:    rendRank.DefenseType,
 		ClassSpellMask: SpellMaskRend,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
-		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL,
+		Flags:          core.SpellFlagNoOnCastComplete | core.SpellFlagAPL | core.SpellFlagBleed,
 
 		RageCost: core.RageCostOptions{
 			Cost:   rendRank.Cost,
@@ -29,9 +29,7 @@ func (war *Warrior) registerRend() {
 			IgnoreHaste: true,
 		},
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BattleStance | DefensiveStance)
-		},
+		ExtraCastCondition: war.inStance(BattleStance | DefensiveStance),
 
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
@@ -46,9 +44,7 @@ func (war *Warrior) registerRend() {
 				dot.SnapshotBaseDamage = tick.Tick + war.AutoAttacks.MH().CalculateAverageWeaponDamage(dot.Spell.MeleeAttackPower(target))*0.00743
 				dot.SnapshotAttackerMultiplier = dot.Spell.AttackerDamageMultiplier(dot.Spell.Unit.AttackTables[target.UnitIndex], true)
 			},
-			OnTick: func(sim *core.Simulation, target *core.Unit, dot *core.Dot) {
-				dot.CalcAndDealPeriodicSnapshotDamage(sim, target, dot.OutcomeTick)
-			},
+			OnTick: core.DealSnapshotTick,
 		},
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {

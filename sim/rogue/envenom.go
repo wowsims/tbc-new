@@ -3,39 +3,26 @@ package rogue
 import (
 	"time"
 
-	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
 func (rogue *Rogue) registerEnvenom() {
 	apScalingPerComboPoint := 0.03
 
-	rogue.Envenom = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 32645},
+	config := core.SpellConfig{
+		SpellID:        32645,
 		SpellSchool:    core.SpellSchoolNature,
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskMeleeMHSpecial, // not core.ProcMaskSpellDamage
 		Flags:          core.SpellFlagMeleeMetrics | SpellFlagFinisher | core.SpellFlagAPL,
-		MetricSplits:   6,
 		ClassSpellMask: RogueSpellEnvenom,
 
-		EnergyCost: core.EnergyCostOptions{
-			Cost:          35,
-			Refund:        spellData.QuickRecovery.Effect(shared.A_DUMMY, 0).FractionAt(rogue.Talents.QuickRecovery),
-			RefundMetrics: rogue.EnergyRefundMetrics,
-		},
+		EnergyCost: rogue.finisherCost(35),
 		Cast: core.CastConfig{
 			DefaultCast: core.Cast{
 				GCD: time.Second,
 			},
 			IgnoreHaste: true,
-			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				spell.SetMetricsSplit(rogue.ComboPoints())
-			},
-		},
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			// Needs Deadly Poison on the target (SpellAuraRestrictions TargetAuraState 16).
-			return rogue.ComboPoints() > 0 && rogue.DeadlyPoison != nil && rogue.DeadlyPoison.Dot(target).IsActive()
 		},
 
 		DamageMultiplier:         1,
@@ -66,5 +53,11 @@ func (rogue *Rogue) registerEnvenom() {
 
 			spell.DealDamage(sim, result)
 		},
-	})
+	}
+	rogue.finisher(&config)
+	config.ExtraCastCondition = func(sim *core.Simulation, target *core.Unit) bool {
+		// Needs Deadly Poison on the target (SpellAuraRestrictions TargetAuraState 16).
+		return rogue.ComboPoints() > 0 && rogue.DeadlyPoison != nil && rogue.DeadlyPoison.Dot(target).IsActive()
+	}
+	rogue.Envenom = rogue.RegisterSpell(config)
 }

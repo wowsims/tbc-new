@@ -44,20 +44,13 @@ func init() {
 		createMongooseAuras := func(tag int32) *core.StatBuffAura {
 			labelSuffix := core.Ternary(tag == 1, " (MH)", " (OH)")
 			slot := core.Ternary(tag == 1, proto.ItemSlot_ItemSlotMainHand, proto.ItemSlot_ItemSlotOffHand)
-			aura := character.NewTemporaryStatsAuraWrapped(
+			aura := character.NewTemporaryStatsAura(
 				"Lightning Speed"+labelSuffix,
 				core.ActionID{SpellID: 28093}.WithTag(tag),
 				stats.Stats{stats.Agility: 120},
 				duration,
-				func(aura *core.Aura) {
-					aura.ApplyOnGain(func(aura *core.Aura, sim *core.Simulation) {
-						character.MultiplyMeleeSpeed(sim, 1.02)
-					})
-					aura.ApplyOnExpire(func(aura *core.Aura, sim *core.Simulation) {
-						character.MultiplyMeleeSpeed(sim, 1/1.02)
-					})
-				},
 			)
+			aura.AttachMultiplyMeleeSpeed(1.02)
 			character.AddStatProcBuff(2673, aura, true, []proto.ItemSlot{slot})
 			character.ItemSwap.RegisterWeaponEnchantBuff(aura.Aura, 2673)
 			return aura
@@ -103,9 +96,7 @@ func init() {
 			IsWeaponProc: true,
 			DPM:          character.NewDynamicLegacyProcForEnchant(3225, 1.0, 0),
 			Outcome:      core.OutcomeLanded,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				aura.Activate(sim)
-			},
+			Handler:      core.ActivateAura(aura.Aura),
 		})
 	})
 
@@ -128,7 +119,7 @@ func init() {
 		})
 
 		dfSpell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 46579},
+			SpellID:     46579,
 			SpellSchool: core.SpellSchoolFrost,
 			DefenseType: core.DefenseTypeMagic,
 			Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagProc,
@@ -149,7 +140,7 @@ func init() {
 
 		// Enchant 3273 carries two effects that share nothing (EV-0048). The combat spell is a proc of the
 		// weapon that has the enchant: 2 procs per minute, no cooldown.
-		character.MakeProcTriggerAura(core.ProcTrigger{
+		melee := character.MakeProcTriggerAura(core.ProcTrigger{
 			Name:         "Enchant Weapon - Deathfrost (Melee)",
 			Callback:     core.CallbackOnSpellHitDealt,
 			ActionID:     core.ActionID{SpellID: 46579},
@@ -185,6 +176,7 @@ func init() {
 			Handler:        handler,
 		})
 
+		character.ItemSwap.RegisterEnchantProc(3273, melee)
 		character.ItemSwap.RegisterEnchantProc(3273, spell)
 	})
 
@@ -192,11 +184,11 @@ func init() {
 	for _, scope := range []struct {
 		effectID int32
 		label    string
-		stat     stats.Stat
+		kind     core.SpellModType
 		percent  float64
 	}{
-		{2523, "Hit Rating Scope", stats.RangedHitPercent, 30.0 / core.PhysicalHitRatingPerHitPercent},
-		{2724, "Critical Strike Rating Scope", stats.RangedCritPercent, 28.0 / core.PhysicalCritRatingPerCritPercent},
+		{2523, "Hit Rating Scope", core.SpellMod_BonusHit_Percent, 30.0 / core.PhysicalHitRatingPerHitPercent},
+		{2724, "Critical Strike Rating Scope", core.SpellMod_BonusCrit_Percent, 28.0 / core.PhysicalCritRatingPerCritPercent},
 	} {
 		core.NewEnchantEffect(scope.effectID, func(agent core.Agent) {
 			character := agent.GetCharacter()
@@ -205,13 +197,78 @@ func init() {
 				Label:      scope.label,
 				Duration:   core.NeverExpires,
 				BuildPhase: core.Ternary(worn, core.CharacterBuildPhaseGear, core.CharacterBuildPhaseNone),
-			}).AttachStatBuff(scope.stat, scope.percent)
+			}).AttachSpellMod(core.SpellModConfig{
+				Kind:       scope.kind,
+				ProcMask:   core.ProcMaskRanged,
+				FloatValue: scope.percent,
+				FromRating: true,
+			})
 			if worn {
 				core.MakePermanent(aura)
 			}
 			character.ItemSwap.RegisterEnchantProc(scope.effectID, aura)
 		})
 	}
+
+	// Enchant Weapon - Minor Beastslayer / Lesser Beastslayer / Lesser Elemental Slayer
+	// EffectIDs 249, 853, 854: the equip spells 7784, 13650 and 13651, aura 59 (damage done against the
+	// creature types of the misc mask) at BasePoints + 1. That flat damage reaches weapon hits and spells
+	// alike, so it is versus PhysicalDamage and SpellDamage, on every item carrying the enchant.
+	// After WoWSims Forever #1038 9e2b29d2d1, which registers them from its spell store.
+	for _, slayer := range []struct {
+		effectID, spellID int32
+		damage            float64
+		mobType           proto.MobType
+	}{
+		{249, 7784, 2, proto.MobType_MobTypeBeast},
+		{853, 13650, 6, proto.MobType_MobTypeBeast},
+		{854, 13651, 6, proto.MobType_MobTypeElemental},
+	} {
+		core.NewEnchantMobTypeStats(slayer.effectID, core.ActionID{SpellID: slayer.spellID},
+			stats.Stats{stats.PhysicalDamage: slayer.damage, stats.SpellDamage: slayer.damage}, slayer.mobType)
+	}
+
+	// Enchant Weapon - Demonslaying
+	// EffectID: 912, Proc SpellID: 13907 Smite Demon, 75 to 125 Holy damage (BasePoints 74, DieSides 51)
+	// and a 5 s stun, which only a Demon can take (TargetCreatureType 4): a hit on anything else rolls
+	// nothing. The enchantment states no chance; it procs about once a minute (PPM measurement in EV-0029).
+	// The stun is left out: bosses ignore it.
+	// After Forever's registration of 912 (shared.NewSpellDataDamageProc).
+	core.NewEnchantEffect(912, func(agent core.Agent) {
+		character := agent.GetCharacter()
+		actionID := core.ActionID{SpellID: 13907}
+		demons := core.VersusTargets{MobTypes: []proto.MobType{proto.MobType_MobTypeDemon}}
+
+		smiteDemon := character.RegisterSpell(core.SpellConfig{
+			ActionID:    actionID,
+			SpellSchool: core.SpellSchoolHoly,
+			DefenseType: core.DefenseTypeMagic,
+			Flags:       core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagProc, // 13907 lacks Not a Proc.
+			ProcMask:    core.ProcMaskSpellDamage,
+
+			DamageMultiplier: 1,
+			ThreatMultiplier: 1,
+			VersusProc:       character.RegisterVersusProc(actionID, demons),
+
+			ApplyEffects: shared.DealRoll(75, 125, shared.OutcomeSpellCanCrit),
+		})
+
+		aura := character.MakeProcTriggerAura(core.ProcTrigger{
+			Name:         "Enchant Weapon - Demonslaying",
+			ActionID:     actionID,
+			Callback:     core.CallbackOnSpellHitDealt,
+			Outcome:      core.OutcomeLanded,
+			IsWeaponProc: true,
+			DPM:          character.NewDynamicLegacyProcForEnchant(912, 1.0, 0),
+			// As shared.NewProcDamageEffect's damage procs.
+			TriggerImmediately: true,
+			ExtraCondition: func(_ *core.Simulation, _ *core.Spell, result *core.SpellResult) bool {
+				return demons.Matches(result.Target)
+			},
+			Handler: core.CastAtTarget(smiteDemon),
+		})
+		character.ItemSwap.RegisterEnchantProc(912, aura)
+	})
 
 	movementSpeedEnchants := []int32{
 		2939, // Enchant Boots - Cat's Swiftness

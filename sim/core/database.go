@@ -6,6 +6,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/wowsims/tbc/sim/core/itemfit"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -16,7 +17,7 @@ var WITH_DB = false
 var itemsByID = map[int32]Item{}
 var gemsByID = map[int32]Gem{}
 var randomSuffixesByID = map[int32]RandomSuffix{}
-var enchantsByEffectID = map[int32]Enchant{}
+var enchantRowsByEffectID = map[int32][]Enchant{} // Every row with distinct slot rules per effect id, in load order.
 var itemEffectRandPropPointsByIlvl = map[int32]ItemEffectRandPropPoints{}
 var consumablesByID = map[int32]Consumable{}
 var spellEffectsById = map[int32]*proto.SpellEffect{}
@@ -63,8 +64,9 @@ func addToDatabase(newDB *proto.SimDatabase) {
 	}
 
 	for _, v := range newDB.Enchants {
-		if _, ok := enchantsByEffectID[v.EffectId]; !ok {
-			enchantsByEffectID[v.EffectId] = EnchantFromProto(v)
+		enchant := EnchantFromProto(v)
+		if !slices.ContainsFunc(enchantRowsByEffectID[v.EffectId], enchant.sameSlotRules) {
+			enchantRowsByEffectID[v.EffectId] = append(enchantRowsByEffectID[v.EffectId], enchant)
 		}
 	}
 
@@ -123,9 +125,40 @@ type Consumable struct {
 	CategoryCooldownDuration time.Duration
 	CategoryId               int32
 	EffectIds                []int32
+
+	ItemEffects             []*proto.ItemEffect
+	RaceAllowlist           []proto.Race
+	RequiredProfession      proto.Profession
+	WeaponSubclassMask      int32
+	WeaponInventoryTypeMask int32
+	TemporaryEnchant        *TemporaryEnchant
+	GroupKey                string
+}
+
+// The enchant a stone, an oil or a poison puts on a weapon for a time.
+type TemporaryEnchant struct {
+	EffectID     int32
+	WeaponDamage float64 // Counts for every weapon of the wearer, not only the enchanted one.
+}
+
+// The spell each on-use row of the item casts, with the item's cooldown and category for it.
+func (consumable Consumable) OnUseEffects() []*proto.ItemEffect {
+	return FilterSlice(consumable.ItemEffects, func(e *proto.ItemEffect) bool { return e.GetOnUse() != nil })
+}
+
+func (consumable Consumable) OnUse() *proto.ItemEffect {
+	effects := consumable.OnUseEffects()
+	if len(effects) == 0 {
+		panic(fmt.Sprintf("consumable %d (%s) states no on-use spell", consumable.Id, consumable.Name))
+	}
+	return effects[0]
 }
 
 func ConsumableFromProto(consumable *proto.Consumable) Consumable {
+	var temporaryEnchant *TemporaryEnchant
+	if enchant := consumable.TemporaryEnchant; enchant != nil {
+		temporaryEnchant = &TemporaryEnchant{EffectID: enchant.EffectId, WeaponDamage: enchant.WeaponDamage}
+	}
 	return Consumable{
 		Id:                       consumable.Id,
 		Type:                     consumable.Type,
@@ -137,6 +170,13 @@ func ConsumableFromProto(consumable *proto.Consumable) Consumable {
 		CategoryCooldownDuration: time.Second * time.Duration(consumable.CategoryCooldownDuration),
 		CategoryId:               consumable.CategoryId,
 		EffectIds:                consumable.EffectIds,
+		ItemEffects:              consumable.ItemEffects,
+		RaceAllowlist:            consumable.RaceAllowlist,
+		RequiredProfession:       consumable.RequiredProfession,
+		WeaponSubclassMask:       consumable.WeaponSubclassMask,
+		WeaponInventoryTypeMask:  consumable.WeaponInventoryTypeMask,
+		TemporaryEnchant:         temporaryEnchant,
+		GroupKey:                 consumable.GroupKey,
 	}
 }
 
@@ -161,6 +201,8 @@ type Item struct {
 	SetName       string // Empty string if not part of a set.
 	SetID         int32  // 0 if not part of a set.
 
+	ClassAllowlist []proto.Class
+
 	GemSockets  []proto.GemColor
 	SocketBonus stats.Stats
 
@@ -170,10 +212,16 @@ type Item struct {
 	Enchant      Enchant
 
 	//Internal use
-	TempEnchant    int32
+	TempEnchant    int32 // The stone, oil or poison.
+	WeaponImbue    int32 // The shaman's imbue.
 	ScalingOptions map[int32]*proto.ScalingItemProperties
 	RandPropPoints int32
 	ItemEffects    []*proto.ItemEffect
+}
+
+// Matches the stone, oil or poison on the item or its shaman imbue.
+func (item *Item) HasTempEnchant(effectID int32) bool {
+	return item.TempEnchant == effectID || item.WeaponImbue == effectID
 }
 
 func ItemFromProto(pData *proto.SimItem) Item {
@@ -193,9 +241,28 @@ func ItemFromProto(pData *proto.SimItem) Item {
 		LimitCategory:    pData.LimitCategory,
 		SetName:          pData.SetName,
 		SetID:            pData.SetId,
+		ClassAllowlist:   pData.ClassAllowlist,
 		ScalingOptions:   pData.ScalingOptions,
 		ItemEffects:      pData.ItemEffects,
 	}
+}
+
+func (item *Item) isRelic() bool {
+	switch item.RangedWeaponType {
+	case proto.RangedWeaponType_RangedWeaponTypeIdol, proto.RangedWeaponType_RangedWeaponTypeLibram,
+		proto.RangedWeaponType_RangedWeaponTypeTotem, proto.RangedWeaponType_RangedWeaponTypeSigil:
+		return true
+	}
+	return false
+}
+
+// Whether the class can use the item. Most relics state no class allowlist, and the effects of some panic on another
+// class.
+func (item *Item) UsableBy(class proto.Class) bool {
+	if item.isRelic() && !slices.Contains(ClassRangedWeaponTypeCapabilities[class], item.RangedWeaponType) {
+		return false
+	}
+	return len(item.ClassAllowlist) == 0 || slices.Contains(item.ClassAllowlist, class)
 }
 
 func (item *Item) ToItemSpecProto() *proto.ItemSpec {
@@ -255,6 +322,8 @@ type Gem struct {
 	Name  string
 	Stats stats.Stats
 	Color proto.GemColor
+	// Unique-Equipped: only one can be worn at a time.
+	Unique bool
 	// Set per equipped instance, not from the DB: a meta gem whose requirements are not met stays
 	// socketed (so the item's socket bonus still applies) but grants no stats and no effect.
 	Disabled bool
@@ -262,10 +331,11 @@ type Gem struct {
 
 func GemFromProto(pData *proto.SimGem) Gem {
 	return Gem{
-		ID:    pData.Id,
-		Name:  pData.Name,
-		Stats: stats.FromProtoArray(pData.Stats),
-		Color: pData.Color,
+		ID:     pData.Id,
+		Name:   pData.Name,
+		Stats:  stats.FromProtoArray(pData.Stats),
+		Color:  pData.Color,
+		Unique: pData.Unique,
 	}
 }
 
@@ -398,7 +468,7 @@ func (equipment *Equipment) EquipEnchant(enchant Enchant) {
 }
 
 func (equipment *Equipment) containsEnchantInSlot(effectID int32, slot proto.ItemSlot) bool {
-	return (equipment[slot].Enchant.EffectID == effectID) || (equipment[slot].TempEnchant == effectID)
+	return (equipment[slot].Enchant.EffectID == effectID) || equipment[slot].HasTempEnchant(effectID)
 }
 
 func (equipment *Equipment) containsEnchantInSlots(effectID int32, possibleSlots []proto.ItemSlot) bool {
@@ -421,12 +491,48 @@ func (equipment *Equipment) containsGemInSlot(itemID int32, slot proto.ItemSlot)
 
 func GetEnchantByEffectID(effectID int32) *Enchant {
 	dbMu.RLock()
-	enchant, ok := enchantsByEffectID[effectID]
+	rows := enchantRowsByEffectID[effectID]
 	dbMu.RUnlock()
-	if !ok {
+	if len(rows) == 0 {
 		return nil
 	}
+	enchant := rows[0]
 	return &enchant
+}
+
+// The first row under effectID that fits item.
+func FittingEnchantRow(effectID int32, item Item) (Enchant, bool) {
+	dbMu.RLock()
+	defer dbMu.RUnlock()
+	return fittingEnchantRow(effectID, item)
+}
+
+// The game files carry several rows under some effect ids (2564 is 15 agility on gloves and on a weapon), differing in the
+// items they fit. Takes no lock: it runs under the read lock in FittingEnchantRow and NewItem.
+func fittingEnchantRow(effectID int32, item Item) (Enchant, bool) {
+	for _, row := range enchantRowsByEffectID[effectID] {
+		if itemfit.EnchantFits(row.fit(), item.fit()) {
+			return row, true
+		}
+	}
+	return Enchant{}, false
+}
+
+func EnchantAppliesToItem(effectID int32, item Item) bool {
+	_, ok := FittingEnchantRow(effectID, item)
+	return ok
+}
+
+func (enchant Enchant) fit() itemfit.Enchant {
+	return itemfit.Enchant{Type: enchant.Type, EnchantType: enchant.EnchantType, ExtraTypes: enchant.ExtraTypes}
+}
+
+func (item Item) fit() itemfit.Item {
+	return itemfit.Item{Type: item.Type, HandType: item.HandType, WeaponType: item.WeaponType, RangedType: item.RangedWeaponType}
+}
+
+func (enchant Enchant) sameSlotRules(other Enchant) bool {
+	return enchant.Type == other.Type && enchant.EnchantType == other.EnchantType && slices.Equal(enchant.ExtraTypes, other.ExtraTypes)
 }
 
 func GetGemByID(id int32) (Gem, bool) {
@@ -515,8 +621,12 @@ func NewItem(itemSpec ItemSpec) Item {
 	}
 
 	if itemSpec.Enchant != 0 {
-		if enchant, ok := enchantsByEffectID[itemSpec.Enchant]; ok {
+		if rows := enchantRowsByEffectID[itemSpec.Enchant]; len(rows) == 1 {
+			item.Enchant = rows[0]
+		} else if enchant, ok := fittingEnchantRow(itemSpec.Enchant, item); ok {
 			item.Enchant = enchant
+		} else if len(rows) > 0 {
+			item.Enchant = rows[0]
 		}
 		// else {
 		// 	panic(fmt.Sprintf("No enchant with id: %d", itemSpec.Enchant))
@@ -525,10 +635,7 @@ func NewItem(itemSpec ItemSpec) Item {
 
 	if len(itemSpec.Gems) > 0 {
 		// Need to do this to account for possible extra gem sockets.
-		numGems := len(item.GemSockets)
-		if len(itemSpec.Gems) > numGems {
-			numGems = len(itemSpec.Gems)
-		}
+		numGems := max(len(itemSpec.Gems), len(item.GemSockets))
 
 		item.Gems = make([]Gem, numGems)
 		for gemIdx, gemID := range itemSpec.Gems {
@@ -669,56 +776,13 @@ func GetItemByID(id int32) *Item {
 }
 
 func ItemTypeToSlot(it proto.ItemType) proto.ItemSlot {
-	switch it {
-	case proto.ItemType_ItemTypeHead:
-		return proto.ItemSlot_ItemSlotHead
-	case proto.ItemType_ItemTypeNeck:
-		return proto.ItemSlot_ItemSlotNeck
-	case proto.ItemType_ItemTypeShoulder:
-		return proto.ItemSlot_ItemSlotShoulder
-	case proto.ItemType_ItemTypeBack:
-		return proto.ItemSlot_ItemSlotBack
-	case proto.ItemType_ItemTypeChest:
-		return proto.ItemSlot_ItemSlotChest
-	case proto.ItemType_ItemTypeWrist:
-		return proto.ItemSlot_ItemSlotWrist
-	case proto.ItemType_ItemTypeHands:
-		return proto.ItemSlot_ItemSlotHands
-	case proto.ItemType_ItemTypeWaist:
-		return proto.ItemSlot_ItemSlotWaist
-	case proto.ItemType_ItemTypeLegs:
-		return proto.ItemSlot_ItemSlotLegs
-	case proto.ItemType_ItemTypeFeet:
-		return proto.ItemSlot_ItemSlotFeet
-	case proto.ItemType_ItemTypeFinger:
-		return proto.ItemSlot_ItemSlotFinger1
-	case proto.ItemType_ItemTypeTrinket:
-		return proto.ItemSlot_ItemSlotTrinket1
-	case proto.ItemType_ItemTypeWeapon:
-		return proto.ItemSlot_ItemSlotMainHand
-	case proto.ItemType_ItemTypeRanged:
-		return proto.ItemSlot_ItemSlotRanged
+	if slots := itemfit.TypeSlots[it]; len(slots) > 0 {
+		return slots[0]
 	}
-
+	if it == proto.ItemType_ItemTypeWeapon {
+		return proto.ItemSlot_ItemSlotMainHand
+	}
 	return 255
-}
-
-// See getEligibleItemSlots in proto_utils/utils.ts.
-var ItemTypeToSlotsMap = map[proto.ItemType][]proto.ItemSlot{
-	proto.ItemType_ItemTypeHead:     {proto.ItemSlot_ItemSlotHead},
-	proto.ItemType_ItemTypeNeck:     {proto.ItemSlot_ItemSlotNeck},
-	proto.ItemType_ItemTypeShoulder: {proto.ItemSlot_ItemSlotShoulder},
-	proto.ItemType_ItemTypeBack:     {proto.ItemSlot_ItemSlotBack},
-	proto.ItemType_ItemTypeChest:    {proto.ItemSlot_ItemSlotChest},
-	proto.ItemType_ItemTypeWrist:    {proto.ItemSlot_ItemSlotWrist},
-	proto.ItemType_ItemTypeHands:    {proto.ItemSlot_ItemSlotHands},
-	proto.ItemType_ItemTypeWaist:    {proto.ItemSlot_ItemSlotWaist},
-	proto.ItemType_ItemTypeLegs:     {proto.ItemSlot_ItemSlotLegs},
-	proto.ItemType_ItemTypeFeet:     {proto.ItemSlot_ItemSlotFeet},
-	proto.ItemType_ItemTypeFinger:   {proto.ItemSlot_ItemSlotFinger1, proto.ItemSlot_ItemSlotFinger2},
-	proto.ItemType_ItemTypeTrinket:  {proto.ItemSlot_ItemSlotTrinket1, proto.ItemSlot_ItemSlotTrinket2},
-	proto.ItemType_ItemTypeRanged:   {proto.ItemSlot_ItemSlotRanged},
-	// ItemType_ItemTypeWeapon is excluded intentionally - the slot cannot be decided based on type alone for weapons.
 }
 
 // EligibleSlotsForItem returns the item slots an item can occupy.
@@ -726,22 +790,7 @@ func EligibleSlotsForItem(item *Item) []proto.ItemSlot {
 	if item == nil {
 		return nil
 	}
-	if slots, ok := ItemTypeToSlotsMap[item.Type]; ok {
-		return slots
-	}
-
-	if item.Type == proto.ItemType_ItemTypeWeapon {
-		switch item.HandType {
-		case proto.HandType_HandTypeTwoHand, proto.HandType_HandTypeMainHand:
-			return []proto.ItemSlot{proto.ItemSlot_ItemSlotMainHand}
-		case proto.HandType_HandTypeOffHand:
-			return []proto.ItemSlot{proto.ItemSlot_ItemSlotOffHand}
-		case proto.HandType_HandTypeOneHand:
-			return []proto.ItemSlot{proto.ItemSlot_ItemSlotMainHand, proto.ItemSlot_ItemSlotOffHand}
-		}
-	}
-
-	return nil
+	return itemfit.ItemSlots(item.fit())
 }
 
 // GemEligibleForSocket reports whether a gem may be placed in a socket of the given color

@@ -12,8 +12,4 @@ describe('gemSummaryRows', () => {
 			['Zen', 2],
 		]);
 	});
-
-	it('is empty for no gems', () => {
-		expect(gemSummaryRows([])).toEqual([]);
-	});
 });

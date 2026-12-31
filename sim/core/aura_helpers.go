@@ -25,12 +25,69 @@ const (
 	CallbackOnCastComplete
 	CallbackOnApplyEffects
 	CallbackOnPeriodicDamageTaken
+	CallbackOnTargetDies // Any enemy's death. The handler and ExtraCondition get a nil spell and a result whose Target is the dying target; a deferred handler runs after the target is disabled.
+	CallbackOnKill       // A death that is the kill of this unit's player (its own or its pet's). The handler and ExtraCondition get a nil spell and a result whose Target is the dying target; a deferred handler runs after the target is disabled.
 
 	CallbackLast
 )
 
 type ProcHandler func(sim *Simulation, spell *Spell, result *SpellResult)
 type ProcExtraCondition func(sim *Simulation, spell *Spell, result *SpellResult) bool
+
+// A proc that casts the spell at the unit the hit landed on. Like the handlers below it binds what it is given, so the
+// spell or aura has to exist when the trigger is built.
+func CastAtTarget(spell *Spell) ProcHandler {
+	return func(sim *Simulation, _ *Spell, result *SpellResult) { spell.Cast(sim, result.Target) }
+}
+
+// A proc that casts the spell on its own caster.
+func CastOnSelf(spell *Spell) ProcHandler {
+	return func(sim *Simulation, _ *Spell, _ *SpellResult) { spell.Cast(sim, spell.Unit) }
+}
+
+// A proc that casts the spell at the unit whose spell triggered it: the attacker, on a hit taken.
+func CastAtAttacker(spell *Spell) ProcHandler {
+	return func(sim *Simulation, trigger *Spell, _ *SpellResult) { spell.Cast(sim, trigger.Unit) }
+}
+
+// A proc that activates the aura.
+func ActivateAura(aura *Aura) ProcHandler {
+	return func(sim *Simulation, _ *Spell, _ *SpellResult) { aura.Activate(sim) }
+}
+
+// The handler that activates the aura and gives it a stack.
+func ActivateAndStack(aura *Aura) ProcHandler {
+	return func(sim *Simulation, _ *Spell, _ *SpellResult) {
+		aura.Activate(sim)
+		aura.AddStack(sim)
+	}
+}
+
+// Activates the aura at its most stacks, also when it is up with fewer.
+func (aura *Aura) ActivateAtMaxStacks(sim *Simulation) {
+	aura.Activate(sim)
+	aura.SetStacks(sim, aura.MaxStacks)
+}
+
+// The aura's activation as a spell's ApplyEffects.
+func (aura *Aura) ActivateOnCast(sim *Simulation, _ *Unit, _ *Spell) { aura.Activate(sim) }
+
+// A spell's ApplyEffects that rolls the magic hit and, once its outcome is dealt, puts the aura on a target it landed on.
+func (auras AuraArray) ActivateOnMagicHit(sim *Simulation, target *Unit, spell *Spell) {
+	if spell.CalcAndDealOutcome(sim, target, spell.OutcomeMagicHit).Landed() {
+		auras.Get(target).Activate(sim)
+	}
+}
+
+// The OnCastComplete of an aura that the next cast of a spell in the mask uses up. The mask -1 stands for every class
+// spell.
+func ConsumedByCast(classSpellMask int64) OnCastComplete {
+	return func(aura *Aura, sim *Simulation, spell *Spell) {
+		if spell.ClassSpellMask&classSpellMask != 0 {
+			aura.Deactivate(sim)
+		}
+	}
+}
 
 type ProcTrigger struct {
 	Name               string
@@ -44,6 +101,12 @@ type ProcTrigger struct {
 	SpellFlagsExclude  SpellFlag
 	Outcome            HitOutcome
 	RequireDamageDealt bool
+
+	// The trigger must be a spell with a damage component: a hit that deals damage, or the landed
+	// cast of a spell with a DoT, whose application deals none. A DoT counts whether or not its
+	// ticks deal damage, and a hit absorbed to 0 from a spell without one does not count.
+	RequireDamageComponent bool
+
 	ProcChance         float64
 	DPM                *DynamicProcManager
 	ICD                time.Duration
@@ -196,6 +259,9 @@ func (procAura *Aura) AttachProcTriggerCallback(unit *Unit, config ProcTrigger) 
 		if config.RequireDamageDealt && result.Damage == 0 && !(spell.Flags.Matches(SpellFlagHitCountsAsDamage) && result.Landed()) {
 			return
 		}
+		if config.RequireDamageComponent && result.Damage == 0 && !spell.hasDot(result.Target) {
+			return
+		}
 		if icd.Duration != 0 && !icd.IsReady(sim) {
 			return
 		}
@@ -218,31 +284,40 @@ func (procAura *Aura) AttachProcTriggerCallback(unit *Unit, config ProcTrigger) 
 		config.ProcChance = 1
 	}
 
-	callback := func(_ *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
-		hear(sim, spell, result, false)
-	}
-
-	if config.Callback.Matches(CallbackOnSpellHitDealt) {
-		procAura.OnSpellHitDealt = callback
-	}
-	if config.Callback.Matches(CallbackOnSpellHitTaken) {
-		procAura.OnSpellHitTaken = callback
-	}
-	if config.Callback.Matches(CallbackOnPeriodicDamageDealt) {
-		// Only the damage ticks the caster deals are measured as reaching every listener (EV-0048).
-		procAura.OnPeriodicDamageDealt = func(_ *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
-			hear(sim, spell, result, true)
+	// The caster's procs skip a spell flagged Suppress Caster Procs, its cast included, and the target's
+	// skip one flagged Suppress Target Procs; the hit still reaches every other listener, rage and health
+	// included.
+	skipping := func(suppressed SpellFlag, tick bool) func(aura *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
+		return func(aura *Aura, sim *Simulation, spell *Spell, result *SpellResult) {
+			if spell.Flags.Matches(suppressed) {
+				return
+			}
+			hear(sim, spell, result, tick)
 		}
 	}
+	dealt := skipping(SpellFlagSuppressCasterProcs, false)
+	// Only the damage ticks the caster deals are measured as reaching every listener (EV-0048).
+	tickDealt := skipping(SpellFlagSuppressCasterProcs, true)
+	taken := skipping(SpellFlagSuppressTargetProcs, false)
+
+	if config.Callback.Matches(CallbackOnSpellHitDealt) {
+		procAura.OnSpellHitDealt = dealt
+	}
+	if config.Callback.Matches(CallbackOnSpellHitTaken) {
+		procAura.OnSpellHitTaken = taken
+	}
+	if config.Callback.Matches(CallbackOnPeriodicDamageDealt) {
+		procAura.OnPeriodicDamageDealt = tickDealt
+	}
 	if config.Callback.Matches(CallbackOnHealDealt) {
-		procAura.OnHealDealt = callback
+		procAura.OnHealDealt = dealt
 	}
 	if config.Callback.Matches(CallbackOnPeriodicHealDealt) {
-		procAura.OnPeriodicHealDealt = callback
+		procAura.OnPeriodicHealDealt = dealt
 	}
 	if config.Callback.Matches(CallbackOnCastComplete) {
 		procAura.OnCastComplete = func(aura *Aura, sim *Simulation, spell *Spell) {
-			if !config.matchesSpell(spell, false) {
+			if spell.Flags.Matches(SpellFlagSuppressCasterProcs) || !config.matchesSpell(spell, false) {
 				return
 			}
 			if icd.Duration != 0 && !icd.IsReady(sim) {
@@ -286,7 +361,37 @@ func (procAura *Aura) AttachProcTriggerCallback(unit *Unit, config ProcTrigger) 
 		}
 	}
 	if config.Callback.Matches(CallbackOnPeriodicDamageTaken) {
-		procAura.OnPeriodicDamageTaken = callback
+		procAura.OnPeriodicDamageTaken = taken
+	}
+
+	// A death has no spell and deals no damage, so only the ICD, the condition and the chance gate it.
+	// The handler gets a nil spell and a result whose Target is the dead unit. The trigger reuses that one
+	// result for every death; a deferred handler gets a copy of it.
+	if config.Callback.Matches(CallbackOnTargetDies | CallbackOnKill) {
+		deathResult := &SpellResult{}
+		onDeath := func(aura *Aura, sim *Simulation, target *Unit) {
+			if icd.Duration != 0 && !icd.IsReady(sim) {
+				return
+			}
+			*deathResult = SpellResult{Target: target}
+			if config.ExtraCondition != nil && !config.ExtraCondition(sim, nil, deathResult) {
+				return
+			}
+			if config.ProcChance != 1 && sim.RandomFloat(config.Name) > config.ProcChance {
+				return
+			}
+
+			if icd.Duration != 0 {
+				icd.Use(sim)
+			}
+			applyHandler(sim, nil, deathResult)
+		}
+		if config.Callback.Matches(CallbackOnTargetDies) {
+			procAura.OnTargetDies = onDeath
+		}
+		if config.Callback.Matches(CallbackOnKill) {
+			procAura.OnKill = onDeath
+		}
 	}
 }
 
@@ -343,10 +448,13 @@ func (aura *StatBuffAura) CanProc(sim *Simulation) bool {
 	return !aura.IsSwapped && ((aura.CustomProcCondition == nil) || aura.CustomProcCondition(sim, aura.Aura))
 }
 
+// The stats that make a cooldown one for survival.
+var SurvivalStats = []stats.Stat{stats.Armor, stats.BlockPercent, stats.DodgeRating, stats.ParryRating, stats.Health}
+
 func (aura *StatBuffAura) InferCDType() CooldownType {
 	cdType := CooldownTypeUnknown
 
-	if aura.BuffsMatchingStat([]stats.Stat{stats.Armor, stats.BlockPercent, stats.DodgeRating, stats.ParryRating, stats.Health}) {
+	if aura.BuffsMatchingStat(SurvivalStats) {
 		cdType |= CooldownTypeSurvival
 	} else {
 		cdType |= CooldownTypeDPS
@@ -463,12 +571,7 @@ func (character *Character) NewTemporaryStatBuffWithStacks(config TemporaryStatB
 }
 
 // Helper for the common case of making an aura that adds stats.
-func (character *Character) NewTemporaryStatsAura(auraLabel string, actionID ActionID, tempStats stats.Stats, duration time.Duration) *StatBuffAura {
-	return character.NewTemporaryStatsAuraWrapped(auraLabel, actionID, tempStats, duration, nil)
-}
-
-// Alternative that allows modifying the Aura config.
-func (character *Character) NewTemporaryStatsAuraWrapped(auraLabel string, actionID ActionID, buffs stats.Stats, duration time.Duration, modConfig func(*Aura)) *StatBuffAura {
+func (character *Character) NewTemporaryStatsAura(auraLabel string, actionID ActionID, buffs stats.Stats, duration time.Duration) *StatBuffAura {
 	// If one of the stat bonuses is a health bonus, then set up healing metrics for the associated
 	// heal, since all temporary max health bonuses also instantaneously heal the player.
 	var healthMetrics *ResourceMetrics
@@ -514,10 +617,6 @@ func (character *Character) NewTemporaryStatsAuraWrapped(auraLabel string, actio
 				character.OnTemporaryStatsChanges[i](sim, aura, buffs.Invert())
 			}
 		},
-	}
-
-	if modConfig != nil {
-		modConfig(&config)
 	}
 
 	return &StatBuffAura{
@@ -613,124 +712,72 @@ func (parentAura *Aura) AttachStatBuff(stat stats.Stat, value float64) *Aura {
 	return parentAura
 }
 
+// Applies a change to the unit while the aura is up, at once on an aura that already is.
+func (parentAura *Aura) attachChange(apply, undo func(unit *Unit)) *Aura {
+	parentAura.ApplyOnGain(func(aura *Aura, _ *Simulation) { apply(aura.Unit) })
+	parentAura.ApplyOnExpire(func(aura *Aura, _ *Simulation) { undo(aura.Unit) })
+	if parentAura.IsActive() {
+		apply(parentAura.Unit)
+	}
+	return parentAura
+}
+
 // Attaches a multiplicative PseudoStat buff to a parent Aura
 // Returns parent aura for chaining
 func (parentAura *Aura) AttachMultiplicativePseudoStatBuff(fieldPointer *float64, multiplier float64) *Aura {
-	parentAura.ApplyOnGain(func(_ *Aura, _ *Simulation) {
-		*fieldPointer *= multiplier
-	})
-
-	parentAura.ApplyOnExpire(func(_ *Aura, _ *Simulation) {
-		*fieldPointer /= multiplier
-	})
-
-	if parentAura.IsActive() {
-		*fieldPointer *= multiplier
-	}
-
-	return parentAura
+	return parentAura.attachChange(func(*Unit) { *fieldPointer *= multiplier }, func(*Unit) { *fieldPointer /= multiplier })
 }
 
 // Attaches an additive PseudoStat buff to a parent Aura
 // Returns parent aura for chaining
 func (parentAura *Aura) AttachAdditivePseudoStatBuff(fieldPointer *float64, bonus float64) *Aura {
-	parentAura.ApplyOnGain(func(_ *Aura, _ *Simulation) {
-		*fieldPointer += bonus
-	})
-
-	parentAura.ApplyOnExpire(func(_ *Aura, _ *Simulation) {
-		*fieldPointer -= bonus
-	})
-
-	if parentAura.IsActive() {
-		*fieldPointer += bonus
-	}
-
-	return parentAura
+	return parentAura.attachChange(func(*Unit) { *fieldPointer += bonus }, func(*Unit) { *fieldPointer -= bonus })
 }
 
 // Attaches a ReducedCritTakenPercent buff that updates the base and recalculates totals.
 // Returns parent aura for chaining.
 func (parentAura *Aura) AttachReducedCritTakenPercentBuff(bonus float64) *Aura {
-	parentAura.ApplyOnGain(func(_ *Aura, _ *Simulation) {
-		parentAura.Unit.AddReducedCritTakenPercent(bonus)
+	return parentAura.attachChange(func(unit *Unit) {
+		unit.AddReducedCritTakenPercent(bonus)
+	}, func(unit *Unit) {
+		unit.AddReducedCritTakenPercent(-bonus)
 	})
+}
 
-	parentAura.ApplyOnExpire(func(_ *Aura, _ *Simulation) {
-		parentAura.Unit.AddReducedCritTakenPercent(-bonus)
+// Applies a speed multiplier while the aura is up. An aura already up takes it at its next gain, as the change needs a
+// Simulation.
+func (parentAura *Aura) attachSpeed(multiply func(*Unit, *Simulation, float64), multiplier float64) *Aura {
+	return parentAura.ApplyOnGain(func(aura *Aura, sim *Simulation) {
+		multiply(aura.Unit, sim, multiplier)
+	}).ApplyOnExpire(func(aura *Aura, sim *Simulation) {
+		multiply(aura.Unit, sim, 1/multiplier)
 	})
-
-	if parentAura.IsActive() {
-		parentAura.Unit.AddReducedCritTakenPercent(bonus)
-	}
-
-	return parentAura
 }
 
 func (parentAura *Aura) AttachMultiplyCastSpeed(multiplier float64) *Aura {
-	parentAura.ApplyOnGain(func(_ *Aura, sim *Simulation) {
-		parentAura.Unit.MultiplyCastSpeed(sim, multiplier)
-	})
-
-	parentAura.ApplyOnExpire(func(_ *Aura, sim *Simulation) {
-		parentAura.Unit.MultiplyCastSpeed(sim, 1/multiplier)
-	})
-
-	return parentAura
+	return parentAura.attachSpeed((*Unit).MultiplyCastSpeed, multiplier)
 }
 
 func (parentAura *Aura) AttachMultiplyMeleeSpeed(multiplier float64) *Aura {
-	parentAura.ApplyOnGain(func(_ *Aura, sim *Simulation) {
-		parentAura.Unit.MultiplyMeleeSpeed(sim, multiplier)
-	})
-
-	parentAura.ApplyOnExpire(func(_ *Aura, sim *Simulation) {
-		parentAura.Unit.MultiplyMeleeSpeed(sim, 1/multiplier)
-	})
-
-	return parentAura
+	return parentAura.attachSpeed((*Unit).MultiplyMeleeSpeed, multiplier)
 }
 
 func (parentAura *Aura) AttachMultiplyAttackSpeed(multiplier float64) *Aura {
-	parentAura.ApplyOnGain(func(_ *Aura, sim *Simulation) {
-		parentAura.Unit.MultiplyAttackSpeed(sim, multiplier)
-	})
-
-	parentAura.ApplyOnExpire(func(_ *Aura, sim *Simulation) {
-		parentAura.Unit.MultiplyAttackSpeed(sim, 1/multiplier)
-	})
-
-	return parentAura
+	return parentAura.attachSpeed((*Unit).MultiplyAttackSpeed, multiplier)
 }
 
 func (parentAura *Aura) AttachMultiplyRangedHaste(multiplier float64) *Aura {
-	parentAura.ApplyOnGain(func(_ *Aura, sim *Simulation) {
-		parentAura.Unit.MultiplyRangedHaste(sim, multiplier)
-	})
-
-	parentAura.ApplyOnExpire(func(_ *Aura, sim *Simulation) {
-		parentAura.Unit.MultiplyRangedHaste(sim, 1/multiplier)
-	})
-
-	return parentAura
+	return parentAura.attachSpeed((*Unit).MultiplyRangedHaste, multiplier)
 }
 
 // Attaches a Damage Done By Caster buff to a parent Aura
 // Returns parent aura for chaining
 func (parentAura *Aura) AttachDDBC(index int, maxIndex int, attackTables *[]*AttackTable, handler DynamicDamageDoneByCaster) *Aura {
-	parentAura.ApplyOnGain(func(_ *Aura, _ *Simulation) {
-		EnableDamageDoneByCaster(index, maxIndex, (*attackTables)[parentAura.Unit.UnitIndex], handler)
+	return parentAura.attachChange(func(unit *Unit) {
+		EnableDamageDoneByCaster(index, maxIndex, (*attackTables)[unit.UnitIndex], handler)
+	}, func(unit *Unit) {
+		DisableDamageDoneByCaster(index, (*attackTables)[unit.UnitIndex])
 	})
-
-	parentAura.ApplyOnExpire(func(aura *Aura, _ *Simulation) {
-		DisableDamageDoneByCaster(index, (*attackTables)[parentAura.Unit.UnitIndex])
-	})
-
-	if parentAura.IsActive() {
-		EnableDamageDoneByCaster(index, maxIndex, (*attackTables)[parentAura.Unit.UnitIndex], handler)
-	}
-
-	return parentAura
 }
 
 func (parentAura *Aura) AttachPeriodicAction(config PeriodicActionOptions) *Aura {
@@ -875,13 +922,7 @@ func (auras DamageAbsorptionAuraArray) FindLabel() string {
 }
 
 func (caster *Unit) NewAllyDamageAbsorptionAuraArray(makeAura func(*Unit) *DamageAbsorptionAura) DamageAbsorptionAuraArray {
-	auras := make([]*DamageAbsorptionAura, len(caster.Env.AllUnits))
-	for _, target := range caster.Env.AllUnits {
-		if target.Type != EnemyUnit {
-			auras[target.UnitIndex] = makeAura(target)
-		}
-	}
-	return auras
+	return newUnitArray(caster, false, makeAura)
 }
 
 func ApplyFixedUptimeAura(aura *Aura, uptime float64, tickLength time.Duration, startTime time.Duration) {
@@ -889,10 +930,20 @@ func ApplyFixedUptimeAura(aura *Aura, uptime float64, tickLength time.Duration, 
 	ticksPerAura := float64(auraDuration) / float64(tickLength)
 	chancePerTick := TernaryFloat64(uptime == 1, 1, 1.0-math.Pow(1-uptime, 1/ticksPerAura))
 
+	// A landing of the raid's debuffs (Target.ApplyRaidDebuffsAt) runs the reset effect again, and the schedules it
+	// starts replace the ones still running. A tick on a target with the raid's debuffs disabled does nothing.
+	var ticks, first *PendingAction
 	aura.Unit.RegisterResetEffect(func(sim *Simulation) {
-		StartPeriodicAction(sim, PeriodicActionOptions{
+		if ticks != nil {
+			ticks.Cancel(sim)
+			first.Cancel(sim)
+		}
+		ticks = StartPeriodicAction(sim, PeriodicActionOptions{
 			Period: tickLength,
 			OnAction: func(sim *Simulation) {
+				if aura.Unit.RaidDebuffsDisabled() {
+					return
+				}
 				if sim.RandomFloat("FixedAura") < chancePerTick {
 					aura.Activate(sim)
 					if aura.MaxStacks > 0 {
@@ -903,10 +954,13 @@ func ApplyFixedUptimeAura(aura *Aura, uptime float64, tickLength time.Duration, 
 		})
 
 		// Also try once at the start.
-		StartPeriodicAction(sim, PeriodicActionOptions{
+		first = StartPeriodicAction(sim, PeriodicActionOptions{
 			Period:   startTime,
 			NumTicks: 1,
 			OnAction: func(sim *Simulation) {
+				if aura.Unit.RaidDebuffsDisabled() {
+					return
+				}
 				if sim.RandomFloat("FixedAura") < uptime {
 					// Use random duration to compensate for increased chance collapsed into single tick.
 					randomDur := tickLength + time.Duration(float64(auraDuration-tickLength)*sim.RandomFloat("FixedAuraDur"))

@@ -35,7 +35,7 @@ func (warlock *Warlock) registerLifeTap() {
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			// Life tap adds 0.8*sp to mana restore
 			restore := baseRestore + (warlock.GetSpellDamageValue(spell, nil) * 0.8)
-			warlock.RemoveHealth(sim, healthCost)
+			warlock.SpendHealth(sim, healthCost, spell.HealthMetrics(&warlock.Unit))
 			warlock.AddMana(sim, restore, manaMetrics)
 
 			if warlock.Talents.ManaFeed > 0 && warlock.ActivePet != nil {

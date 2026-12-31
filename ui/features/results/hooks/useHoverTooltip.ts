@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const VIEWPORT_PADDING = 8;
 const CURSOR_OFFSET = 12;
@@ -7,10 +7,9 @@ const CURSOR_OFFSET = 12;
 /**
  * Places a hover tooltip near a point in client coordinates, flipping and clamping so it stays whole
  * inside the viewport. Written as custom properties rather than `left`/`top` so the stylesheet keeps
- * the units — and anchored to the viewport rather than to an element, which is what keeps a tooltip
- * out of the scroller it is drawn over.
+ * the units, and anchored to the viewport, which keeps a tooltip out of the scroller it is drawn over.
  */
-export const placeTooltip = (host: HTMLElement | null, anchorX: number, anchorY: number) => {
+const placeTooltip = (host: HTMLElement | null, anchorX: number, anchorY: number) => {
 	if (!host) return;
 	const rect = host.getBoundingClientRect();
 
@@ -27,7 +26,7 @@ export const placeTooltip = (host: HTMLElement | null, anchorX: number, anchorY:
 };
 
 export interface HoverTooltip<T> {
-	/** Put it on the tooltip's own element; the hook positions that element and nothing else. */
+	/** Put it on the tooltip's own element. The hook positions that element and nothing else. */
 	ref: RefObject<HTMLDivElement | null>;
 	content: T | null;
 	/** Opens the tooltip on `content`, anchored at a point in client coordinates. */
@@ -39,10 +38,9 @@ export interface HoverTooltip<T> {
 
 /**
  * A tooltip anchored to a point rather than to an element: what the timeline's chart and its rotation
- * both need, because neither anchor is a stable element — one is a caret on a canvas, the other is one
- * of hundreds of bars that come and go as the window moves.
+ * both need, because neither anchor is a stable element. `owner` is the element whose items open it.
  */
-export const useHoverTooltip = <T>(): HoverTooltip<T> => {
+export const useHoverTooltip = <T>(owner: RefObject<HTMLElement | null>): HoverTooltip<T> => {
 	const ref = useRef<HTMLDivElement>(null);
 	const anchor = useRef({ x: 0, y: 0 });
 	const [content, setContent] = useState<T | null>(null);
@@ -64,6 +62,22 @@ export const useHoverTooltip = <T>(): HoverTooltip<T> => {
 	}, []);
 
 	const hide = useCallback(() => setContent(null), []);
+
+	// The point it was opened at moves with a scroll, and a tap opens it with no `mouseleave` to follow, so a scroll or a
+	// press outside the owner closes it. A press inside the owner is left to the item it lands on.
+	const open = content !== null;
+	useEffect(() => {
+		if (!open) return;
+		const onPointerDown = (event: PointerEvent) => {
+			if (!(event.target instanceof Node && owner.current?.contains(event.target))) hide();
+		};
+		document.addEventListener('scroll', hide, { capture: true, passive: true });
+		document.addEventListener('pointerdown', onPointerDown, { capture: true, passive: true });
+		return () => {
+			document.removeEventListener('scroll', hide, { capture: true });
+			document.removeEventListener('pointerdown', onPointerDown, { capture: true });
+		};
+	}, [open, hide, owner]);
 
 	return { ref, content, show, moveTo, hide };
 };

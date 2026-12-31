@@ -16,13 +16,6 @@ func RegisterEnhancementShaman() {
 		func(character *core.Character, options *proto.Player, _ *proto.Raid) core.Agent {
 			return NewEnhancementShaman(character, options)
 		},
-		func(player *proto.Player, spec interface{}) {
-			playerSpec, ok := spec.(*proto.Player_EnhancementShaman)
-			if !ok {
-				panic("Invalid spec value for Enhancement Shaman!")
-			}
-			player.Spec = playerSpec
-		},
 	)
 }
 
@@ -74,22 +67,22 @@ func (enh *EnhancementShaman) dropCoveredStones() {
 	if enh.SelfBuffs.ImbueOH != proto.ShamanImbue_NoImbue {
 		enh.Consumables.OhImbueId = 0
 	}
+	if enh.SelfBuffs.ImbueMHSwap != proto.ShamanImbue_NoImbue {
+		enh.Consumables.SwapMhImbueId = 0
+	}
+	if enh.SelfBuffs.ImbueOHSwap != proto.ShamanImbue_NoImbue {
+		enh.Consumables.SwapOhImbueId = 0
+	}
 }
 
 type EnhancementShaman struct {
 	*shaman.Shaman
 }
 
-func (enh *EnhancementShaman) GetShaman() *shaman.Shaman {
-	return enh.Shaman
-}
-
-func (enh *EnhancementShaman) AddRaidBuffs(raidBuffs *proto.RaidBuffs) {
-	enh.Shaman.AddRaidBuffs(raidBuffs)
-}
-
-func (enh *EnhancementShaman) ApplyTalents() {
-	enh.Shaman.ApplyTalents()
+// The melee crit cap counts Elemental Devastation's crit as taken. The buff is up for almost every
+// swing, and the sheet, worked out at rest, does not show it.
+func (enh *EnhancementShaman) ModifyMeleeCritCap(info *proto.MeleeCritCapInfo) {
+	info.SpecOffset += enh.ElementalDevastationCritPercent()
 }
 
 func (enh *EnhancementShaman) Initialize() {
@@ -99,10 +92,6 @@ func (enh *EnhancementShaman) Initialize() {
 	enh.RegisterFlametongueImbue(enh.GetImbueProcMask(proto.ShamanImbue_FlametongueWeapon))
 	enh.RegisterWindfuryImbue(enh.GetImbueProcMask(proto.ShamanImbue_WindfuryWeapon))
 	enh.RegisterMainHandImbueBlocksWindfuryTotem()
-}
-
-func (enh *EnhancementShaman) Reset(sim *core.Simulation) {
-	enh.Shaman.Reset(sim)
 }
 
 func (enh *EnhancementShaman) ApplySyncType(syncType proto.ShamanSyncType) {

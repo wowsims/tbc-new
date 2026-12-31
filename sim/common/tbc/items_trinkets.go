@@ -5,12 +5,11 @@ import (
 
 	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
-	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/stats"
 )
 
 func init() {
-	// The Alchemist's Stones raise what a potion gives (makePotionActivationSpellInternal in sim/core/consumes.go).
+	// The Alchemist's Stones raise what a potion gives (sim/common/shared/consumable_potion.go).
 	core.AddEffectsToTest = false
 	for _, itemID := range core.AlchStoneItemIDs {
 		core.NewItemEffect(itemID, func(_ core.Agent) {})
@@ -20,7 +19,6 @@ func init() {
 	// Figurine - Dawnstone Crab
 	core.NewItemEffect(24125, func(agent core.Agent) {
 		character := agent.GetCharacter()
-		actionId := core.ActionID{SpellID: 31039, ItemID: 24125}
 
 		aura := character.NewTemporaryStatsAura(
 			"Dawnstone Crab",
@@ -29,34 +27,13 @@ func init() {
 			time.Second*20,
 		)
 
-		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    actionId,
-			SpellSchool: core.SpellSchoolNature,
-			ProcMask:    core.ProcMaskEmpty,
-
-			Cast: core.CastConfig{
-				CD: core.Cooldown{
-					Timer:    character.NewTimer(),
-					Duration: time.Minute * 2,
-				},
-			},
-
-			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-				aura.Activate(sim)
-			},
-
+		spell := registerSurvivalOnUse(character, aura, core.SpellConfig{
+			SpellID:         31039,
+			SpellSchool:     core.SpellSchoolNature,
+			ApplyEffects:    aura.ActivateOnCast,
 			RelatedSelfBuff: aura.Aura,
 		})
 		character.ItemSwap.RegisterActiveSpell(24125, spell)
-
-		character.AddMajorCooldown(core.MajorCooldown{
-			Spell:    spell,
-			Type:     core.CooldownTypeSurvival,
-			BuffAura: aura,
-			ShouldActivate: func(_ *core.Simulation, character *core.Character) bool {
-				return character.CurrentHealthPercent() < 0.4
-			},
-		})
 	})
 
 	// Summoning figurines. The generator skips a spell with a summon effect (type 28) outright,
@@ -77,7 +54,7 @@ func init() {
 			stats.Stats{stats.HealingPower: 450, stats.SpellDamage: 150},
 			time.Second*30,
 			core.SpellConfig{
-				ActionID: core.ActionID{ItemID: 23047},
+				ItemID: 23047,
 				Cast: core.CastConfig{
 					CD: core.Cooldown{
 						Timer:    character.NewTimer(),
@@ -108,30 +85,30 @@ func init() {
 		character := agent.GetCharacter()
 		actionID := core.ActionID{SpellID: 29602}
 		duration := time.Second * 20
-		bonusPerStack := stats.Stats{
-			stats.AttackPower:       65,
-			stats.RangedAttackPower: 65,
-		}
 
-		jomGabbarAura := character.GetOrRegisterAura(core.Aura{
-			Label:     "Jom Gabbar",
-			ActionID:  actionID,
-			Duration:  duration,
-			MaxStacks: 10,
-			OnGain: func(aura *core.Aura, sim *core.Simulation) {
-				core.StartPeriodicAction(sim, core.PeriodicActionOptions{
-					Period:          time.Second * 2,
-					NumTicks:        10,
-					Priority:        core.ActionPriorityAuto,
-					TickImmediately: true,
-					OnAction: func(sim *core.Simulation) {
-						aura.AddStack(sim)
-					},
-				})
+		var stacking *core.PendingAction
+		jomGabbarAura := core.MakeStackingAura(character, core.StackingStatAura{
+			Aura: core.Aura{
+				Label:     "Jom Gabbar",
+				ActionID:  actionID,
+				Duration:  duration,
+				MaxStacks: 10,
+				OnGain: func(aura *core.Aura, sim *core.Simulation) {
+					stacking = core.StartPeriodicAction(sim, core.PeriodicActionOptions{
+						Period:          time.Second * 2,
+						NumTicks:        10,
+						Priority:        core.ActionPriorityAuto,
+						TickImmediately: true,
+						OnAction: func(sim *core.Simulation) {
+							aura.AddStack(sim)
+						},
+					})
+				},
+				OnExpire: func(_ *core.Aura, sim *core.Simulation) {
+					stacking.Cancel(sim)
+				},
 			},
-			OnStacksChange: func(aura *core.Aura, sim *core.Simulation, oldStacks, newStacks int32) {
-				character.AddStatsDynamic(sim, bonusPerStack.Multiply(float64(newStacks-oldStacks)))
-			},
+			BonusPerStack: stats.Stats{stats.AttackPower: 65, stats.RangedAttackPower: 65},
 		})
 
 		spell := character.RegisterSpell(core.SpellConfig{
@@ -147,9 +124,7 @@ func init() {
 					Duration: duration,
 				},
 			},
-			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-				jomGabbarAura.Activate(sim)
-			},
+			ApplyEffects: jomGabbarAura.ActivateOnCast,
 		})
 		character.ItemSwap.RegisterActiveSpell(23570, spell)
 
@@ -165,7 +140,7 @@ func init() {
 		actionId := core.ActionID{ItemID: 27529}
 
 		healSpell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 33090},
+			SpellID:     33090,
 			ProcMask:    core.ProcMaskEmpty,
 			SpellSchool: core.SpellSchoolHoly,
 			DefenseType: core.DefenseTypeMagic,
@@ -191,38 +166,16 @@ func init() {
 			Duration:        time.Second * 20,
 			Outcome:         core.OutcomeBlock,
 			Callback:        core.CallbackOnSpellHitTaken,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				healSpell.Cast(sim, &character.Unit)
-			},
+			Handler:         core.CastOnSelf(healSpell),
 		})
 
-		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    actionId,
-			SpellSchool: core.SpellSchoolHoly,
-			ProcMask:    core.ProcMaskEmpty,
-
-			Cast: core.CastConfig{
-				CD: core.Cooldown{
-					Timer:    character.NewTimer(),
-					Duration: time.Minute * 2,
-				},
-			},
-
-			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-				procAura.Activate(sim)
-			},
-		})
-
-		character.AddMajorCooldown(core.MajorCooldown{
-			Spell: spell,
-			Type:  core.CooldownTypeSurvival,
-			BuffAura: &core.StatBuffAura{
-				Aura:            procAura,
-				BuffedStatTypes: []stats.Stat{stats.Health},
-			},
-			ShouldActivate: func(_ *core.Simulation, character *core.Character) bool {
-				return character.CurrentHealthPercent() < 0.4
-			},
+		registerSurvivalOnUse(character, &core.StatBuffAura{
+			Aura:            procAura,
+			BuffedStatTypes: []stats.Stat{stats.Health},
+		}, core.SpellConfig{
+			ActionID:     actionId,
+			SpellSchool:  core.SpellSchoolHoly,
+			ApplyEffects: procAura.ActivateOnCast,
 		})
 	})
 
@@ -242,32 +195,14 @@ func init() {
 			},
 		})
 
-		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 27770},
+		registerSurvivalOnUse(character, &core.StatBuffAura{
+			Aura:            damageAbsorptionAura.Aura,
+			BuffedStatTypes: []stats.Stat{stats.Health},
+		}, core.SpellConfig{
+			ItemID:      27770,
 			SpellSchool: core.SpellSchoolHoly,
-			ProcMask:    core.ProcMaskEmpty,
-
-			Cast: core.CastConfig{
-				CD: core.Cooldown{
-					Timer:    character.NewTimer(),
-					Duration: time.Minute * 2,
-				},
-			},
-
 			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
 				damageAbsorptionAura.Activate(sim)
-			},
-		})
-
-		character.AddMajorCooldown(core.MajorCooldown{
-			Spell: spell,
-			Type:  core.CooldownTypeSurvival,
-			BuffAura: &core.StatBuffAura{
-				Aura:            damageAbsorptionAura.Aura,
-				BuffedStatTypes: []stats.Stat{stats.Health},
-			},
-			ShouldActivate: func(_ *core.Simulation, character *core.Character) bool {
-				return character.CurrentHealthPercent() < 0.4
 			},
 		})
 	})
@@ -277,7 +212,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 34587},
+			SpellID:     34587,
 			SpellSchool: core.SpellSchoolNature,
 			DefenseType: core.DefenseTypeMagic,
 
@@ -287,25 +222,16 @@ func init() {
 			DamageMultiplier: 1,
 			ThreatMultiplier: 1,
 
-			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-				baseDamage := sim.Roll(222, 332)
-				spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit) // Logs: 45 crits in 1,071 hits.
-			},
+			ApplyEffects: shared.DealRoll(222, 332, shared.OutcomeSpellCanCrit), // Logs: 45 crits in 1,071 hits.
 		})
 
-		procAura := character.MakeProcTriggerAura(core.ProcTrigger{
-			Name:               "Romulo's Poison Vial",
-			ActionID:           core.ActionID{ItemID: 28579},
+		registerItemProc(character, 28579, "Romulo's Poison Vial", core.ProcTrigger{
 			DPM:                character.NewLegacyPPMManager(1, core.ProcMaskMeleeOrRanged),
 			RequireDamageDealt: true,
 			Outcome:            core.OutcomeLanded,
 			Callback:           core.CallbackOnSpellHitDealt,
-			Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
-				spell.Cast(sim, result.Target)
-			},
+			Handler:            core.CastAtTarget(spell),
 		})
-
-		character.ItemSwap.RegisterProc(28579, procAura)
 	})
 
 	// The Lightning Capacitor
@@ -313,7 +239,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		lightningBolt := character.RegisterSpell(core.SpellConfig{
-			ActionID:     core.ActionID{SpellID: 37661},
+			SpellID:      37661,
 			SpellSchool:  core.SpellSchoolNature,
 			DefenseType:  core.DefenseTypeMagic,
 			ProcMask:     core.ProcMaskEmpty,
@@ -354,9 +280,7 @@ func init() {
 			},
 		})
 
-		procAura := character.MakeProcTriggerAura(core.ProcTrigger{
-			Name:             "The Lightning Capacitor",
-			ActionID:         core.ActionID{ItemID: 28785},
+		registerItemProc(character, 28785, "The Lightning Capacitor", core.ProcTrigger{
 			ProcMask:         core.ProcMaskSpellDamage,
 			CanProcFromProcs: true, // 37657 carries the bit.
 			Outcome:          core.OutcomeCrit,
@@ -370,8 +294,6 @@ func init() {
 				lightningCapacitorAura.AddStack(sim)
 			},
 		})
-
-		character.ItemSwap.RegisterProc(28785, procAura)
 	})
 
 	// Eye of Magtheridon
@@ -386,20 +308,14 @@ func init() {
 			time.Second*10,
 		)
 
-		procAura := character.MakeProcTriggerAura(core.ProcTrigger{
-			Name:            "Eye of Magtheridon",
-			ActionID:        core.ActionID{ItemID: 28789},
+		eligibleSlots := character.ItemSwap.EligibleSlotsForItem(28789)
+		character.AddStatProcBuff(34747, aura, false, eligibleSlots)
+		registerItemProc(character, 28789, "Eye of Magtheridon", core.ProcTrigger{
 			ClassSpellsOnly: true,
 			Outcome:         core.OutcomeMiss,
 			Callback:        core.CallbackOnSpellHitDealt,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				aura.Activate(sim)
-			},
+			Handler:         core.ActivateAura(aura.Aura),
 		})
-
-		eligibleSlots := character.ItemSwap.EligibleSlotsForItem(28789)
-		character.AddStatProcBuff(34747, aura, false, eligibleSlots)
-		character.ItemSwap.RegisterProc(28789, procAura)
 	})
 
 	// Spyglass of the Hidden Fleet
@@ -407,7 +323,7 @@ func init() {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 30620},
+			ItemID:      30620,
 			SpellSchool: core.SpellSchoolNature,
 			DefenseType: core.DefenseTypeMagic, // Regeneration (38325)
 
@@ -465,7 +381,7 @@ func init() {
 		// (38329) and 38327 takes spell crits off by 1000 (38328).
 		threatReduction := func(spellID int32, threat float64) *core.Spell {
 			return character.RegisterSpell(core.SpellConfig{
-				ActionID:        core.ActionID{SpellID: spellID},
+				SpellID:         spellID,
 				ProcMask:        core.ProcMaskEmpty,
 				Flags:           core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagNoOnDamageDealt,
 				FlatThreatBonus: -threat,
@@ -475,9 +391,7 @@ func init() {
 			})
 		}
 		attackCrit, spellCrit := threatReduction(38329, 150), threatReduction(38328, 1000)
-		procAura := character.MakeProcTriggerAura(core.ProcTrigger{
-			Name:               "Prism of Inner Calm",
-			ActionID:           core.ActionID{ItemID: 30621},
+		registerItemProc(character, 30621, "Prism of Inner Calm", core.ProcTrigger{
 			Outcome:            core.OutcomeCrit,
 			Callback:           core.CallbackOnSpellHitDealt,
 			RequireDamageDealt: true,
@@ -490,8 +404,6 @@ func init() {
 				}
 			},
 		})
-
-		character.ItemSwap.RegisterProc(30621, procAura)
 	})
 
 	// Darkmoon Card: Crusade
@@ -524,10 +436,7 @@ func init() {
 			ProcMask: core.ProcMaskMeleeOrRanged,
 			Outcome:  core.OutcomeLanded,
 			Callback: core.CallbackOnSpellHitDealt,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				meleeAura.Activate(sim)
-				meleeAura.AddStack(sim)
-			},
+			Handler:  core.ActivateAndStack(meleeAura.Aura),
 		})
 
 		casterProcAura := character.MakeProcTriggerAura(core.ProcTrigger{
@@ -538,10 +447,7 @@ func init() {
 			ClassSpellsOnly:  true,
 			Outcome:          core.OutcomeLanded,
 			Callback:         core.CallbackOnSpellHitDealt,
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				casterAura.Activate(sim)
-				casterAura.AddStack(sim)
-			},
+			Handler:          core.ActivateAndStack(casterAura.Aura),
 		})
 
 		eligibleSlots := character.ItemSwap.EligibleSlotsForItem(31856)
@@ -565,9 +471,9 @@ func init() {
 			BonusPerStack: stats.Stats{stats.MeleeCritRating: 17, stats.SpellCritRating: 17},
 		})
 
-		procAura := character.MakeProcTriggerAura(core.ProcTrigger{
-			Name:     "Darkmoon Card: Wrath",
-			ActionID: core.ActionID{ItemID: 31857},
+		eligibleSlots := character.ItemSwap.EligibleSlotsForItem(31857)
+		character.AddStatProcBuff(31857, aura, false, eligibleSlots)
+		registerItemProc(character, 31857, "Darkmoon Card: Wrath", core.ProcTrigger{
 			ProcMask: core.ProcMaskDirect,
 			Outcome:  core.OutcomeLanded,
 			Callback: core.CallbackOnSpellHitDealt,
@@ -580,10 +486,6 @@ func init() {
 				}
 			},
 		})
-
-		eligibleSlots := character.ItemSwap.EligibleSlotsForItem(31857)
-		character.AddStatProcBuff(31857, aura, false, eligibleSlots)
-		character.ItemSwap.RegisterProc(31857, procAura)
 	})
 
 	// Darkmoon Card: Vengeance
@@ -591,37 +493,28 @@ func init() {
 		character := agent.GetCharacter()
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{SpellID: 39445},
+			SpellID:     39445,
 			SpellSchool: core.SpellSchoolHoly,
-			// Vengeance has no SpellCategories row. Kept as Melee so it keeps rolling its melee-crit-only outcome.
-			DefenseType: core.DefenseTypeMelee,
-
-			ProcMask: core.ProcMaskEmpty,
-			Flags:    core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete | core.SpellFlagIgnoreResists,
+			ProcMask:    core.ProcMaskEmpty,
+			Flags:       core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete,
 
 			DamageMultiplier: 1,
 			ThreatMultiplier: 1,
 
 			ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 				baseDamage := sim.Roll(95, 115)
-				spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeSpecialCritOnly)
+				spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeBaseSpellCrit) // No defense type (EV-0046).
 			},
 		})
 
-		procAura := character.MakeProcTriggerAura(core.ProcTrigger{
-			Name:               "Darkmoon Card: Vengeance",
-			ActionID:           core.ActionID{ItemID: 31858},
+		registerItemProc(character, 31858, "Darkmoon Card: Vengeance", core.ProcTrigger{
 			ProcMask:           core.ProcMaskDirect,
 			ProcChance:         0.1,
 			RequireDamageDealt: true,
 			Outcome:            core.OutcomeLanded,
 			Callback:           core.CallbackOnSpellHitTaken,
-			Handler: func(sim *core.Simulation, triggeringSpell *core.Spell, _ *core.SpellResult) {
-				spell.Cast(sim, triggeringSpell.Unit)
-			},
+			Handler:            core.CastAtAttacker(spell),
 		})
-
-		character.ItemSwap.RegisterProc(31858, procAura)
 	})
 
 	// Commendation of Kael'thas
@@ -635,9 +528,7 @@ func init() {
 			time.Second*10,
 		)
 
-		procAura := character.MakeProcTriggerAura(core.ProcTrigger{
-			Name:               "Evasive Maneuvers Trigger",
-			ActionID:           core.ActionID{ItemID: 34473},
+		registerItemProc(character, 34473, "Evasive Maneuvers Trigger", core.ProcTrigger{
 			ProcMask:           core.ProcMaskMelee,
 			ICD:                time.Second * 30,
 			RequireDamageDealt: true,
@@ -651,8 +542,6 @@ func init() {
 				aura.Activate(sim)
 			},
 		})
-
-		character.ItemSwap.RegisterProc(34473, procAura)
 	})
 
 	// Figurine - Empyrean Tortoise
@@ -666,30 +555,10 @@ func init() {
 			time.Second*20,
 		)
 
-		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 35693},
-			SpellSchool: core.SpellSchoolNature,
-			ProcMask:    core.ProcMaskEmpty,
-
-			Cast: core.CastConfig{
-				CD: core.Cooldown{
-					Timer:    character.NewTimer(),
-					Duration: time.Minute * 2,
-				},
-			},
-
-			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
-				aura.Activate(sim)
-			},
-		})
-
-		character.AddMajorCooldown(core.MajorCooldown{
-			Spell:    spell,
-			Type:     core.CooldownTypeSurvival,
-			BuffAura: aura,
-			ShouldActivate: func(_ *core.Simulation, character *core.Character) bool {
-				return character.CurrentHealthPercent() < 0.4
-			},
+		registerSurvivalOnUse(character, aura, core.SpellConfig{
+			ItemID:       35693,
+			SpellSchool:  core.SpellSchoolNature,
+			ApplyEffects: aura.ActivateOnCast,
 		})
 	})
 
@@ -723,14 +592,11 @@ func init() {
 				return spell.CurCast.Cost > 0
 			},
 
-			Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-				stackingAura.Activate(sim)
-				stackingAura.AddStack(sim)
-			},
+			Handler: core.ActivateAndStack(stackingAura.Aura),
 		})
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 28727},
+			ItemID:      28727,
 			SpellSchool: core.SpellSchoolPhysical,
 			ProcMask:    core.ProcMaskEmpty,
 
@@ -741,10 +607,7 @@ func init() {
 				},
 			},
 
-			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-				spell.RelatedSelfBuff.Activate(sim)
-			},
-
+			ApplyEffects:    procAura.ActivateOnCast,
 			RelatedSelfBuff: procAura,
 		})
 
@@ -765,7 +628,7 @@ func init() {
 		aura := character.NewTemporaryStatsAura("Power Circle", core.ActionID{SpellID: 45042}, stats.Stats{stats.SpellDamage: 320, stats.HealingPower: 320}, duration)
 
 		spell := character.RegisterSpell(core.SpellConfig{
-			ActionID:    core.ActionID{ItemID: 34429},
+			ItemID:      34429,
 			SpellSchool: core.SpellSchoolPhysical,
 			ProcMask:    core.ProcMaskEmpty,
 
@@ -780,9 +643,7 @@ func init() {
 				},
 			},
 
-			ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-				aura.Activate(sim)
-			},
+			ApplyEffects: aura.ActivateOnCast,
 		})
 
 		character.AddMajorCooldown(core.MajorCooldown{
@@ -790,51 +651,5 @@ func init() {
 			Type:     core.CooldownTypeDPS,
 			BuffAura: aura,
 		})
-	})
-
-	// Mark of the Champion (physical): +150 AP vs Undead and Demons.
-	core.NewItemEffect(23206, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		bonus := stats.Stats{stats.AttackPower: 150, stats.RangedAttackPower: 150}
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label:    "Mark of the Champion (Physical)",
-			ActionID: core.ActionID{ItemID: 23206},
-		})).
-			ApplyOnGain(func(_ *core.Aura, _ *core.Simulation) {
-				for _, at := range character.AttackTables {
-					at.MobTypeBonusStats[proto.MobType_MobTypeUndead] = at.MobTypeBonusStats[proto.MobType_MobTypeUndead].Add(bonus)
-					at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Add(bonus)
-				}
-			}).
-			ApplyOnExpire(func(_ *core.Aura, _ *core.Simulation) {
-				for _, at := range character.AttackTables {
-					at.MobTypeBonusStats[proto.MobType_MobTypeUndead] = at.MobTypeBonusStats[proto.MobType_MobTypeUndead].Subtract(bonus)
-					at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Subtract(bonus)
-				}
-			})
-		character.ItemSwap.RegisterProc(23206, aura)
-	})
-
-	// Mark of the Champion (spell): +85 spell damage vs Undead and Demons.
-	core.NewItemEffect(23207, func(agent core.Agent) {
-		character := agent.GetCharacter()
-		bonus := stats.Stats{stats.SpellDamage: 85}
-		aura := core.MakePermanent(character.RegisterAura(core.Aura{
-			Label:    "Mark of the Champion (Spell)",
-			ActionID: core.ActionID{ItemID: 23207},
-		})).
-			ApplyOnGain(func(_ *core.Aura, _ *core.Simulation) {
-				for _, at := range character.AttackTables {
-					at.MobTypeBonusStats[proto.MobType_MobTypeUndead] = at.MobTypeBonusStats[proto.MobType_MobTypeUndead].Add(bonus)
-					at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Add(bonus)
-				}
-			}).
-			ApplyOnExpire(func(_ *core.Aura, _ *core.Simulation) {
-				for _, at := range character.AttackTables {
-					at.MobTypeBonusStats[proto.MobType_MobTypeUndead] = at.MobTypeBonusStats[proto.MobType_MobTypeUndead].Subtract(bonus)
-					at.MobTypeBonusStats[proto.MobType_MobTypeDemon] = at.MobTypeBonusStats[proto.MobType_MobTypeDemon].Subtract(bonus)
-				}
-			})
-		character.ItemSwap.RegisterProc(23207, aura)
 	})
 }

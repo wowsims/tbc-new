@@ -1,7 +1,6 @@
 package core
 
 import (
-	"reflect"
 	"time"
 
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -27,12 +26,16 @@ type APLValue interface {
 
 	// Pretty-print string for debugging.
 	String() string
+
+	setUuid(*proto.UUID) // From DefaultAPLValueImpl, which every value embeds.
 }
 
 // Provides empty implementations for the GetX() value interface functions.
 type DefaultAPLValueImpl struct {
 	Uuid *proto.UUID
 }
+
+func (impl *DefaultAPLValueImpl) setUuid(uuid *proto.UUID) { impl.Uuid = uuid }
 
 func (impl DefaultAPLValueImpl) GetInnerValues() []APLValue { return nil }
 func (impl DefaultAPLValueImpl) Finalize(*APLRotation)      {}
@@ -52,6 +55,19 @@ func (impl DefaultAPLValueImpl) GetDuration(sim *Simulation) time.Duration {
 func (impl DefaultAPLValueImpl) GetString(sim *Simulation) string {
 	panic("Unimplemented GetString")
 }
+
+// Each gives the value that embeds it its Type. It comes first in the struct, as an empty last field adds padding.
+type (
+	APLBoolValue     struct{}
+	APLIntValue      struct{}
+	APLFloatValue    struct{}
+	APLDurationValue struct{}
+)
+
+func (APLBoolValue) Type() proto.APLValueType     { return proto.APLValueType_ValueTypeBool }
+func (APLIntValue) Type() proto.APLValueType      { return proto.APLValueType_ValueTypeInt }
+func (APLFloatValue) Type() proto.APLValueType    { return proto.APLValueType_ValueTypeFloat }
+func (APLDurationValue) Type() proto.APLValueType { return proto.APLValueType_ValueTypeDuration }
 
 func (rot *APLRotation) newAPLValue(config *proto.APLValue) APLValue {
 	return rot.newAPLValueWithContext(config, nil)
@@ -100,6 +116,14 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueIsExecutePhase(config.GetIsExecutePhase(), config.Uuid)
 	case *proto.APLValue_NumberTargets:
 		value = rot.newValueNumberTargets(config.GetNumberTargets(), config.Uuid)
+	case *proto.APLValue_TargetIsActive:
+		value = rot.newValueTargetIsActive(config.GetTargetIsActive(), config.Uuid)
+	case *proto.APLValue_NumActiveAdds:
+		value = rot.newValueNumActiveAdds(config.GetNumActiveAdds(), config.Uuid)
+	case *proto.APLValue_TimeUntilTargetActive:
+		value = rot.newValueTimeUntilTargetActive(config.GetTimeUntilTargetActive(), config.Uuid)
+	case *proto.APLValue_TimeUntilTargetDies:
+		value = rot.newValueTimeUntilTargetDies(config.GetTimeUntilTargetDies(), config.Uuid)
 
 	// Boss
 	case *proto.APLValue_BossSpellIsCasting:
@@ -108,6 +132,10 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueBossSpellTimeToReady(config.GetBossSpellTimeToReady(), config.Uuid)
 	case *proto.APLValue_BossCurrentTarget:
 		value = rot.newValueBossCurrentTarget(config.GetBossCurrentTarget(), config.Uuid)
+	case *proto.APLValue_TargetIsMobType:
+		value = rot.newValueTargetIsMobType(config.GetTargetIsMobType(), config.Uuid)
+	case *proto.APLValue_TargetIsBleedImmune:
+		value = rot.newValueTargetIsBleedImmune(config.GetTargetIsBleedImmune(), config.Uuid)
 
 	// Resources
 	case *proto.APLValue_CurrentHealth:
@@ -146,6 +174,8 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueUnitIsMoving(config.GetUnitIsMoving(), config.Uuid)
 	case *proto.APLValue_UnitDistance:
 		value = rot.newValueUnitDistance(config.GetUnitDistance(), config.Uuid)
+	case *proto.APLValue_UnitMovementSpeed:
+		value = rot.newValueUnitMovementSpeed(config.GetUnitMovementSpeed(), config.Uuid)
 
 	// GCD
 	case *proto.APLValue_GcdIsReady:
@@ -166,6 +196,8 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueSpellIsKnown(config.GetSpellIsKnown(), config.Uuid)
 	case *proto.APLValue_SpellCanCast:
 		value = rot.newValueSpellCanCast(config.GetSpellCanCast(), config.Uuid)
+	case *proto.APLValue_SpellInRange:
+		value = rot.newValueSpellInRange(config.GetSpellInRange(), config.Uuid)
 	case *proto.APLValue_SpellIsReady:
 		value = rot.newValueSpellIsReady(config.GetSpellIsReady(), config.Uuid)
 	case *proto.APLValue_SpellTimeToReady:
@@ -176,6 +208,8 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueSpellTravelTime(config.GetSpellTravelTime(), config.Uuid)
 	case *proto.APLValue_SpellCpm:
 		value = rot.newValueSpellCPM(config.GetSpellCpm(), config.Uuid)
+	case *proto.APLValue_RemainingCastTime:
+		value = rot.newValueRemainingCastTime(config.GetRemainingCastTime(), config.Uuid)
 	case *proto.APLValue_SpellIsCasting:
 		value = rot.newValueSpellIsCasting(config.GetSpellIsCasting(), config.Uuid)
 	case *proto.APLValue_SpellIsChanneling:
@@ -194,6 +228,12 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueSpellFullCooldown(config.GetSpellFullCooldown(), config.Uuid)
 	case *proto.APLValue_SpellInFlight:
 		value = rot.newValueSpellInFlight(config.GetSpellInFlight(), config.Uuid)
+	case *proto.APLValue_SpellExpectedDpet:
+		value = rot.newValueSpellExpectedDpet(config.GetSpellExpectedDpet(), config.Uuid)
+	case *proto.APLValue_SpellIsHitCapped:
+		value = rot.newValueSpellIsHitCapped(config.GetSpellIsHitCapped(), config.Uuid)
+	case *proto.APLValue_SpellIsExpertiseCapped:
+		value = rot.newValueSpellIsExpertiseCapped(config.GetSpellIsExpertiseCapped(), config.Uuid)
 
 	// Auras
 	case *proto.APLValue_AuraIsKnown:
@@ -202,6 +242,10 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueAuraIsActive(config.GetAuraIsActive(), config.Uuid)
 	case *proto.APLValue_AuraIsInactive:
 		value = rot.newValueAuraIsInactive(config.GetAuraIsInactive(), config.Uuid)
+	case *proto.APLValue_AuraIsActiveOnAllTargets:
+		value = rot.newValueAuraIsActiveOnAllTargets(config.GetAuraIsActiveOnAllTargets(), config.Uuid)
+	case *proto.APLValue_AuraIsActiveOnAnyTarget:
+		value = rot.newValueAuraIsActiveOnAnyTarget(config.GetAuraIsActiveOnAnyTarget(), config.Uuid)
 	case *proto.APLValue_AuraRemainingTime:
 		value = rot.newValueAuraRemainingTime(config.GetAuraRemainingTime(), config.Uuid)
 	case *proto.APLValue_AuraNumStacks:
@@ -240,6 +284,8 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 		value = rot.newValueDotIsActive(config.GetDotIsActive(), config.Uuid)
 	case *proto.APLValue_DotIsActiveOnAllTargets:
 		value = rot.newValueDotIsActiveOnAllTargets(config.GetDotIsActiveOnAllTargets(), config.Uuid)
+	case *proto.APLValue_DotIsActiveOnAnyTarget:
+		value = rot.newValueDotIsActiveOnAnyTarget(config.GetDotIsActiveOnAnyTarget(), config.Uuid)
 	case *proto.APLValue_DotRemainingTime:
 		value = rot.newValueDotRemainingTime(config.GetDotRemainingTime(), config.Uuid)
 	case *proto.APLValue_DotLowestRemainingTime:
@@ -305,10 +351,7 @@ func (rot *APLRotation) newAPLValueWithContext(config *proto.APLValue, groupVari
 	}
 
 	if value != nil {
-		// The APLValue type doesn't embed APLValueDefaultImpl,
-		// but all of the concrete subtypes do (e.g. APLValueConst)
-		// Using reflection, we can set the field on the concrete type without casting.
-		reflect.ValueOf(value).Elem().FieldByName("Uuid").Set(reflect.ValueOf(config.Uuid))
+		value.setUuid(config.Uuid)
 	}
 
 	return value

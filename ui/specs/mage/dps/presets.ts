@@ -1,4 +1,5 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { makeSpecChangeWarningToast } from '@features/settings/utils/spec_change_warning_toast';
 import { ReforgeSettings } from '@generated/proto/api';
 import { APLRotation_Type } from '@generated/proto/apl';
@@ -18,7 +19,6 @@ import {
 	TristateEffect,
 } from '@generated/proto/common';
 import { Mage_Options as MageOptions, Mage_Rotation, MageArmor } from '@generated/proto/mage';
-import { SavedTalents } from '@generated/proto/ui';
 import { Phase } from '@sim/constants/other';
 import { Player } from '@sim/player/player';
 import { Stats } from '@sim/proto/stats';
@@ -45,7 +45,7 @@ export const P2_BIS_ARCANE = PresetUtils.makePresetGear('Arcane - BIS', P2BISArc
 export const P3_BIS_ARCANE_STAFF = PresetUtils.makePresetGear('Arcane - Staff', P3BISArcaneGearStaff, { phase: Phase.Phase3 });
 export const P3_BIS_ARCANE_SWORD = PresetUtils.makePresetGear('Arcane - Sword', P3BISArcaneGearSword, { phase: Phase.Phase3 });
 
-export const ARCANE_TALENTS = PresetUtils.makePresetTalents('Arcane', SavedTalents.create({ talentsString: '2500052300030150330125--053500031003001' }));
+export const ARCANE_TALENTS = PresetUtils.makePresetTalents('Arcane', '2500052300030150330125--053500031003001');
 export const ROTATION_PRESET_ARCANE = PresetUtils.makePresetAPLRotation('Arcane', ArcaneApl);
 export const doesNotHaveSerpentCoilBraid = (player: Player<Spec.SpecMage>) =>
 	player.getEquippedItem(ItemSlot.ItemSlotTrinket1)?.id != 30720 && player.getEquippedItem(ItemSlot.ItemSlotTrinket2)?.id != 30720;
@@ -143,12 +143,7 @@ export const P3_EP_PRESET = PresetUtils.makePresetEpWeights(
 	),
 );
 
-export const Talents = {
-	name: 'Blank',
-	data: SavedTalents.create({
-		talentsString: '',
-	}),
-};
+export const Talents = PresetUtils.makePresetTalents('Blank', '');
 
 export const DefaultOptions = MageOptions.create({
 	classOptions: {
@@ -165,11 +160,11 @@ export const OtherDefaults = {
 };
 
 export const DefaultConsumables = ConsumesSpec.create({
-	guardianElixirId: 32067, // Elixir of Draenic Wisdom
-	battleElixirId: 28103, // Adept's Elixir
-	foodId: 27657, // Blackened Basilisk
-	mhImbueId: 25122, // Brilliant Wizard Oil
-	potId: 22832, // Super Mana Potion
+	guardianElixirId: Consumables.ElixirOfDraenicWisdom.id,
+	battleElixirId: Consumables.AdeptsElixir.id,
+	foodId: Consumables.BlackenedBasilisk.id,
+	mhImbueId: Consumables.BrilliantWizardOil.id,
+	resourcePotId: Consumables.SuperManaPotion.id,
 });
 
 export const DefaultRaidBuffs = RaidBuffs.create({

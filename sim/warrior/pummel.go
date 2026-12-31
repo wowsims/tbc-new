@@ -9,7 +9,7 @@ var pummelBaseDamage, _ = pummelRank.Direct.Range()
 
 func (war *Warrior) registerPummel() {
 	war.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: pummelRank.SpellID},
+		SpellID:        pummelRank.SpellID,
 		Flags:          core.SpellFlagMeleeMetrics | core.SpellFlagAPL,
 		ClassSpellMask: SpellMaskPummel,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
@@ -32,16 +32,12 @@ func (war *Warrior) registerPummel() {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BerserkerStance)
-		},
+		ExtraCastCondition: war.inStance(BerserkerStance),
 
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
 			result := spell.CalcAndDealDamage(sim, target, pummelBaseDamage, spell.OutcomeMeleeSpecialHitAndCrit)
 
-			if !result.Landed() {
-				spell.IssueRefund(sim)
-			}
+			spell.RefundOnMiss(sim, result)
 		},
 	})
 }

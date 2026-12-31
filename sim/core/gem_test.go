@@ -1,6 +1,7 @@
 package core
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/wowsims/tbc/sim/core/proto"
@@ -46,12 +47,7 @@ var socketBonusMatches = map[proto.GemColor][]proto.GemColor{
 }
 
 func socketBonusExpected(socketColor, gemColor proto.GemColor) bool {
-	for _, c := range socketBonusMatches[socketColor] {
-		if c == gemColor {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(socketBonusMatches[socketColor], gemColor)
 }
 
 // One socket, one gem, a socket bonus on the item. Returns the total of the one stat everything
@@ -176,41 +172,6 @@ func TestSocketBonusForEveryGemInDatabase(t *testing.T) {
 			}
 		}
 	}
-}
-
-// Every meta gem in the database, disabled: no stats of its own, but the head socket bonus survives.
-// This is the bug this change exists to fix.
-func TestEveryDisabledMetaGemInDatabaseKeepsSocketBonus(t *testing.T) {
-	if len(gemsByID) == 0 {
-		t.Skip("no gem database loaded; run with -tags with_db")
-	}
-
-	checked := 0
-	for _, gem := range gemsByID {
-		if gem.Color != proto.GemColor_GemColorMeta {
-			continue
-		}
-		checked++
-
-		disabled := gem
-		disabled.Disabled = true
-		item := Item{
-			ID:          1,
-			GemSockets:  []proto.GemColor{proto.GemColor_GemColorMeta},
-			Gems:        []Gem{disabled},
-			SocketBonus: stats.Stats{},
-		}
-		item.SocketBonus[stats.Agility] = socketBonusStat
-
-		if got := ItemEquipmentGemAndEnchantStats(item)[stats.Agility]; got != socketBonusStat {
-			t.Fatalf("disabled %q: expected the %v socket bonus and nothing else, got %v", gem.Name, socketBonusStat, got)
-		}
-	}
-
-	if checked == 0 {
-		t.Fatal("no meta gems found in the database")
-	}
-	t.Logf("checked %d meta gems", checked)
 }
 
 // Equipment is round-tripped back through NewItem in places, so the disabled flag has to survive

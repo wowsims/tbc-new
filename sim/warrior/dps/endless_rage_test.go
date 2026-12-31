@@ -11,24 +11,11 @@ import (
 func TestEndlessRageWhiteHitRage(t *testing.T) {
 	// White hits only, so both runs roll the same swings.
 	whiteHitRage := func(talents string) float64 {
-		result := core.RunRaidSim(&proto.RaidSimRequest{
-			Raid: core.SinglePlayerRaidProto(
-				&proto.Player{
-					Class:         proto.Class_ClassWarrior,
-					Race:          proto.Race_RaceOrc,
-					TalentsString: talents,
-					Equipment:     core.GetGearSet("../../../ui/specs/warrior/dps/gear_sets", "p1_arms").GearSet,
-					Spec:          DefaultOptions,
-					Rotation:      core.APLRotationFromJsonString(`{"type": "TypeAPL"}`),
-				},
-				nil, nil, nil,
-			),
-			Encounter:  &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.FreshDefaultTargetConfig()}},
-			SimOptions: &proto.SimOptions{Iterations: 3, RandomSeed: 101, IsTest: true},
+		encounter := &proto.Encounter{Duration: 60, Targets: []*proto.Target{core.FreshDefaultTargetConfig()}}
+		result := runArms(t, encounter, 3, func(player *proto.Player) {
+			player.TalentsString = talents
+			player.Rotation = core.APLRotationFromJsonString(`{"type": "TypeAPL"}`)
 		})
-		if result.Error != nil {
-			t.Fatalf("the sim failed: %s", result.Error.Message)
-		}
 		rage := 0.0
 		for _, resource := range result.RaidMetrics.Parties[0].Players[0].Resources {
 			if resource.Type == proto.ResourceType_ResourceTypeRage && resource.Id.GetOtherId() == proto.OtherAction_OtherActionAttack {

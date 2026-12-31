@@ -6,13 +6,6 @@ import (
 	"github.com/wowsims/tbc/sim/core/proto"
 )
 
-func (paladin *Paladin) getHolyWrathTimer() *core.Timer {
-	if paladin.holyWrathTimer == nil {
-		paladin.holyWrathTimer = paladin.NewTimer()
-	}
-	return paladin.holyWrathTimer
-}
-
 var HolyWrathRankMap = spellData.HolyWrath
 
 // Holy Wrath
@@ -27,7 +20,7 @@ func (paladin *Paladin) registerHolyWrath(rankConfig shared.SpellData) {
 	coefficient := rankConfig.Direct.BonusCoefficient()
 
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: spellID},
+		SpellID:        spellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -50,13 +43,10 @@ func (paladin *Paladin) registerHolyWrath(rankConfig shared.SpellData) {
 				CastTime: rankConfig.CastTime,
 			},
 			CD: core.Cooldown{
-				Timer:    paladin.getHolyWrathTimer(),
+				Timer:    paladin.GetOrInitTimer(&paladin.holyWrathTimer),
 				Duration: rankConfig.Cooldown,
 			},
-			ModifyCast: func(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
-				castTime := paladin.ApplyCastSpeedForSpell(cast.CastTime, spell)
-				paladin.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+castTime)
-			},
+			ModifyCast: paladin.stopMeleeForCast,
 		},
 
 		BonusCoefficient: coefficient,

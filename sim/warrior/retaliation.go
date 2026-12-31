@@ -11,7 +11,7 @@ func (war *Warrior) registerRetaliation() {
 
 	attackSpell := war.RegisterSpell(core.SpellConfig{
 		ClassSpellMask: SpellMaskRetaliationHit,
-		ActionID:       core.ActionID{SpellID: 20240},
+		SpellID:        20240,
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
@@ -57,13 +57,10 @@ func (war *Warrior) registerRetaliation() {
 			},
 		},
 
-		ExtraCastCondition: func(sim *core.Simulation, target *core.Unit) bool {
-			return war.StanceMatches(BattleStance)
-		},
+		ExtraCastCondition: war.inStance(BattleStance),
 
 		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			aura.Activate(sim)
-			aura.SetStacks(sim, 30)
+			aura.ActivateAtMaxStacks(sim)
 		},
 
 		RelatedSelfBuff: aura,

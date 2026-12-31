@@ -18,7 +18,7 @@ export interface FloatingActionBarProps {
 	/** Builds the bar's test ids: `<prefix>-floating-action-bar-root`, `<prefix>-floating-action-bar-toggle` and the rest. */
 	testIdPrefix: string;
 	rootClassName: string;
-	/** The bar's own anchor class; the shared sheet class is applied here. */
+	/** The bar's own anchor class. The shared sheet class is applied here. */
 	sheetClassName: string;
 	/** Slotted mid-list, so the bar's own utilities keep the order they are written in today. */
 	toolbarClassName?: string;

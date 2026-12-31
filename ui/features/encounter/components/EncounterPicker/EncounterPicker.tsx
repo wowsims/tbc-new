@@ -1,56 +1,97 @@
+import { ConnectedChoiceField } from '@features/inputs/components/ConnectedChoiceField';
+import { ConnectedNumberField } from '@features/inputs/components/ConnectedTextField';
 import i18n from '@i18n/config';
 import { useSimHost } from '@sim/context/SimHostContext';
 import { useDisplayMetrics } from '@sim/hooks/useDisplayMetrics';
-import { Button } from '@ui-kit/Button';
-import { EnumPicker } from '@ui-kit/EnumPicker';
-import { NumberPicker } from '@ui-kit/NumberPicker';
-import { PickerGroup } from '@ui-kit/PickerGroup';
-import { useMemo, useState } from 'react';
+import { useStoreField } from '@sim/hooks/useStoreField';
+import { useStoreSubscribe } from '@sim/hooks/useStoreSubscribe';
+import type { Encounter } from '@sim/raid/encounter';
+import { FieldGrid } from '@ui-kit/FieldGrid';
+import { FieldSection } from '@ui-kit/FieldSection';
+import { type ReactNode, useMemo } from 'react';
 
-import { AdvancedEncounterModal } from '../AdvancedEncounterModal';
-import { TargetInputsPicker } from '../TargetsPicker';
+import { targetsSummaryText } from '../../model/encounter_card';
+import { presetEncounterCard } from '../EncounterCard';
+import { EncounterOptions } from '../EncounterOptions';
 import { durationConfigs, executeConfigs, minBaseDamageConfig, numAlliesConfig, presetEncounterConfig } from './utils/configs';
 
-export interface EncounterPickerProps {
-	showExecuteProportion: boolean;
+export interface EncounterPickerViewProps {
+	duration: ReactNode;
+	execute: ReactNode;
+	preset: ReactNode;
+	allies?: ReactNode;
+	minBaseDamage?: ReactNode;
+	targetInputs: ReactNode;
 }
 
-export const EncounterPicker = ({ showExecuteProportion }: EncounterPickerProps) => {
+export const EncounterPickerView = ({ duration, execute, preset, allies, minBaseDamage, targetInputs }: EncounterPickerViewProps) => (
+	// Wide enough, the timing sits beside the targets.
+	<div className="@container" data-testid="encounter-picker-root">
+		<div className="grid gap-x-section gap-y-4 @xl:grid-cols-2">
+			<FieldSection title={i18n.t('settings_tab.encounter.groups.timing')} testId="encounter-timing">
+				<FieldGrid columns={2}>
+					{duration}
+					{execute}
+				</FieldGrid>
+			</FieldSection>
+			<FieldSection title={i18n.t('settings_tab.encounter.groups.targets')}>
+				{preset}
+				{(allies || minBaseDamage) && (
+					<FieldGrid columns={2}>
+						{allies}
+						{minBaseDamage}
+					</FieldGrid>
+				)}
+			</FieldSection>
+			{targetInputs}
+		</div>
+	</div>
+);
+
+export const EncounterPicker = () => {
 	const host = useSimHost();
 	const encounter = host.sim.encounter;
 	const player = host.player;
 	const { damage: showDamage } = useDisplayMetrics(host.sim);
 
-	const duration = useMemo(() => durationConfigs(encounter), [encounter]);
-	const execute = useMemo(() => (showExecuteProportion ? executeConfigs(encounter) : []), [encounter, showExecuteProportion]);
+	const duration = useMemo(() => durationConfigs(), []);
+	const execute = useMemo(() => executeConfigs(), []);
 	const preset = useMemo(() => presetEncounterConfig(encounter), [encounter]);
-	const allies = useMemo(() => numAlliesConfig(player), [player]);
+	const allies = useMemo(() => numAlliesConfig(), []);
+	const showAllies = useStoreSubscribe(useStoreField('itemSwap')!, () => player.shouldEnableTargetDummies());
 	const minBaseDamage = useMemo(() => minBaseDamageConfig(), []);
-
-	const [advancedOpen, setAdvancedOpen] = useState(false);
+	const presetCard = useMemo(() => presetEncounterCard(encounter), [encounter]);
 
 	return (
-		<div className="flex flex-wrap gap-3 [&_.ui-list-picker-compact_.ui-field]:mb-0" data-testid="encounter-picker-root">
-			<PickerGroup>
-				{duration.map(config => (
-					<NumberPicker key={config.id} modObject={encounter} config={config} />
-				))}
-			</PickerGroup>
-			{showExecuteProportion && (
-				<PickerGroup className="w-full flex-col flex-nowrap">
-					{execute.map(config => (
-						<NumberPicker key={config.id} modObject={encounter} config={config} />
-					))}
-				</PickerGroup>
-			)}
-			{showDamage && <EnumPicker modObject={encounter} config={preset} />}
-			{player.canEnableTargetDummies() && <NumberPicker modObject={host.sim.raid} config={allies} />}
-			{player.getPlayerSpec().isTankSpec && <NumberPicker modObject={encounter} config={minBaseDamage} />}
-			<TargetInputsPicker encounter={encounter} targetIndex={0} />
-			<Button className="min-w-[calc(50%-0.5rem)] max-xxl:w-full" data-testid="advanced-button" onClick={() => setAdvancedOpen(true)}>
-				{i18n.t('settings_tab.encounter.advanced')}
-			</Button>
-			<AdvancedEncounterModal open={advancedOpen} onOpenChange={setAdvancedOpen} />
-		</div>
+		<EncounterPickerView
+			duration={duration.map(config => (
+				<ConnectedNumberField key={config.id} modObject={encounter} config={config} />
+			))}
+			execute={execute.map(config => (
+				<ConnectedNumberField key={config.id} modObject={encounter} config={config} />
+			))}
+			preset={
+				<div className="flex w-full flex-col gap-1">
+					<ConnectedChoiceField modObject={encounter} config={preset} renderOptionTooltip={presetCard} />
+					{showDamage && <TargetsSummary encounter={encounter} />}
+				</div>
+			}
+			allies={
+				player.canEnableTargetDummies() &&
+				!player.getPlayerSpec().isHealingSpec &&
+				showAllies && <ConnectedNumberField modObject={host.sim.raid} config={allies} />
+			}
+			minBaseDamage={player.getPlayerSpec().isTankSpec && <ConnectedNumberField modObject={encounter} config={minBaseDamage} />}
+			targetInputs={<EncounterOptions encounter={encounter} />}
+		/>
+	);
+};
+
+const TargetsSummary = ({ encounter }: { encounter: Encounter }) => {
+	const targets = useStoreSubscribe(useStoreField('encounter:targets')!, () => encounter.toProto().targets);
+	return (
+		<span className="text-xs text-muted" data-testid="encounter-targets-summary">
+			{targetsSummaryText(targets)}
+		</span>
 	);
 };

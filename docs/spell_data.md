@@ -4,6 +4,9 @@ Every ranked spell in the game has a table generated from the client database, c
 `sim/<class>/spell_data_auto_gen.go`. A spell reads its numbers from that table instead of carrying
 hand-transcribed literals.
 
+The spell store, `sim/core/spelldata`, is a separate table of every spell row the sim can reach, which the
+class code does not read: see [spell_store.md](spell_store.md).
+
 - [Using a rank](#using-a-rank)
 - [The value shapes](#the-value-shapes)
 - [Reaching a single effect](#reaching-a-single-effect)

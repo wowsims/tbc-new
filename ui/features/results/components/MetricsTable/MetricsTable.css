@@ -1,21 +1,22 @@
 @layer components {
-	.ui-metrics-table {
-		@apply w-full;
-	}
+	.ui-metrics-table-scroll {
+		@apply max-lg:overflow-x-auto;
 
-	.ui-metrics-table th,
-	.ui-metrics-table td {
-		@apply border-x border-solid border-x-white/20;
-	}
+		& > .ui-table > * > .ui-table-row > :first-child {
+			@apply max-lg:sticky! max-lg:left-0 max-lg:z-1 max-lg:bg-background max-lg:before:absolute max-lg:before:inset-x-0 max-lg:before:bottom-0 max-lg:before:border-b max-lg:before:border-white/20 max-lg:after:absolute max-lg:after:inset-y-0 max-lg:after:right-0 max-lg:after:w-px max-lg:after:bg-white/20;
+		}
 
-	.ui-metrics-table th:first-child,
-	.ui-metrics-table td:first-child {
-		@apply border-l-0 border-l-current;
-	}
+		& > .ui-table > thead > .ui-table-row > :first-child {
+			@apply max-lg:before:border-b-2 max-lg:before:border-white/80;
+		}
 
-	.ui-metrics-table th:last-child,
-	.ui-metrics-table td:last-child {
-		@apply border-r-0 border-r-current;
+		& > .ui-table[data-striped=''] > tbody > .ui-table-row:nth-child(even) > :first-child {
+			@apply max-lg:bg-linear-to-r max-lg:from-white/5 max-lg:to-white/5;
+		}
+
+		& > .ui-table[data-hover] > tbody > .ui-table-row:hover > :first-child {
+			@apply max-lg:bg-linear-to-r max-lg:from-scrim max-lg:to-scrim;
+		}
 	}
 
 	.ui-metrics-table tbody td:first-child {
@@ -26,28 +27,12 @@
 		@apply text-right;
 	}
 
-	.ui-metrics-header-row {
-		@apply border-b-2 border-solid border-b-white/80;
-	}
-
 	.ui-metrics-header-cell {
-		@apply w-0 cursor-pointer px-2 py-1 text-center whitespace-nowrap;
-	}
-
-	.ui-metrics-row {
-		@apply border-b border-solid border-b-white/20;
-	}
-
-	.ui-metrics-row:nth-child(even) {
-		@apply bg-white/5;
-	}
-
-	.ui-metrics-row:hover {
-		@apply bg-scrim;
+		@apply w-0 cursor-pointer;
 	}
 
 	.ui-metrics-cell {
-		@apply w-0 px-2 py-1 fhd:whitespace-nowrap;
+		@apply w-0 fhd:whitespace-nowrap;
 	}
 
 	.ui-metrics-tooltip th {

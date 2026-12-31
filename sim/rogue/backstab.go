@@ -11,7 +11,7 @@ func (rogue *Rogue) registerBackstabSpell() {
 	weaponDamage := 1.5
 
 	rogue.Backstab = rogue.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: backstabRank.SpellID},
+		SpellID:        backstabRank.SpellID,
 		SpellSchool:    backstabRank.SpellSchool,
 		DefenseType:    backstabRank.DefenseType,
 		ProcMask:       core.ProcMaskMeleeMHSpecial,
@@ -38,18 +38,6 @@ func (rogue *Rogue) registerBackstabSpell() {
 
 		BonusCoefficient: backstabRank.Direct.BonusCoefficient(),
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			rogue.BreakStealth(sim)
-			baseDamage := baseDamage +
-				spell.Unit.MHNormalizedWeaponDamage(sim, spell.MeleeAttackPower(target))
-
-			result := spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMeleeWeaponSpecialHitAndCrit)
-
-			if result.Landed() {
-				rogue.AddComboPoints(sim, 1, spell.ComboPointMetrics())
-			} else {
-				spell.IssueRefund(sim)
-			}
-		},
+		ApplyEffects: rogue.weaponStrike(baseDamage),
 	})
 }

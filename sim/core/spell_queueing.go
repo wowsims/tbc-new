@@ -10,8 +10,9 @@ type QueuedSpell struct {
 	queueAction *PendingAction
 	castFn      func(*Simulation)
 
-	afterHardcast bool // Queued under a hardcast that holds the rotation, as the cast that follows it.
-	line          int  // The priority list line it was queued from; -1 for a controlling action's step.
+	afterHardcast bool   // Queued under a hardcast that holds the rotation, as the cast that follows it.
+	line          int    // The priority list line it was queued from; -1 for a controlling action's step.
+	entryPath     string // The path of the APL entry that queued the spell, which its cast carries when it fires.
 
 	// Stores the time at which QueueSpell() was called to ensure that only one spell can be queued up per timestep
 	QueueInitiatedAt time.Duration
@@ -25,6 +26,7 @@ func (qs *QueuedSpell) Cancel(sim *Simulation) {
 		qs.afterHardcast = false
 	}
 
+	qs.entryPath = ""
 	qs.QueueInitiatedAt = -NeverExpires
 }
 
@@ -42,12 +44,13 @@ func (qs *QueuedSpell) InitiateQueue(sim *Simulation, spell *Spell, target *Unit
 	if qs.queueAction == nil {
 		if qs.castFn == nil {
 			qs.castFn = func(sim *Simulation) {
+				qs.spell.Unit.setRotationCastEntryPath(qs.entryPath)
 				// The rotation goes on from a queued instant at once, as it does after one it casts itself, so
 				// an action off the GCD, such as a move, does not wait for the next GCD. A queued cast that fails,
 				// such as one with a cast time while the unit moves, which TBC's CanQueue lets through, leaves the
 				// rotation's look where it is; looking at once would queue it again a nanosecond later. A Wait the
 				// rotation is parked in keeps its own wake.
-				if unit := qs.spell.Unit; qs.spell.Cast(sim, qs.target) && unit.Hardcast.Expires <= sim.CurrentTime &&
+				if unit := qs.spell.Unit; qs.spell.castForRotation(sim, qs.target) && unit.Hardcast.Expires <= sim.CurrentTime &&
 					!unit.Rotation.HasBlockingControllingAction() {
 					unit.SetRotationTimer(sim, sim.CurrentTime)
 				}
@@ -95,14 +98,6 @@ func (spell *Spell) CanQueue(sim *Simulation, target *Unit) bool {
 		return false
 	}
 
-	if !spell.CanCompleteCast(sim, target, false) {
-		return false
-	}
-
-	if spell.Flags.Matches(SpellFlagSwapped) {
-		return false
-	}
-
 	// Apply SQW leniency to any pending hardcasts
 	if spell.Flags.Matches(SpellFlagChanneled) && spell.Unit.Hardcast.Expires > sim.CurrentTime+MaxSpellQueueWindow {
 		return false
@@ -119,6 +114,11 @@ func (spell *Spell) CanQueue(sim *Simulation, target *Unit) bool {
 	}
 
 	if spell.waitsForCastEnd(sim) {
+		return false
+	}
+
+	// These change no state, so the cheap timer checks may run first.
+	if !spell.CanCompleteCast(sim, target, false) || spell.Flags.Matches(SpellFlagSwapped) {
 		return false
 	}
 
@@ -191,19 +191,22 @@ func (unit *Unit) castDueQueuedSpell(sim *Simulation) {
 	queueAction.OnAction(sim)
 }
 
+// When the timers a cast from the rotation waits for are all ready: the hardcast, the cooldowns and the GCD.
+func (spell *Spell) timersReadyAt() time.Duration {
+	readyAt := max(spell.Unit.Hardcast.Expires, BothTimersReadyAt(spell.CD.Timer, spell.SharedCD.Timer))
+	if (spell.DefaultCast.GCD > 0) || spell.Flags.Matches(SpellFlagMCD) {
+		readyAt = max(readyAt, spell.Unit.GCD.ReadyAt())
+	}
+	return readyAt
+}
+
 func (spell *Spell) CastOrQueue(sim *Simulation, target *Unit) {
 	if spell.CanCast(sim, target) {
-		spell.Cast(sim, target)
+		spell.CastForRotation(sim, target)
 	} else if spell.CanQueue(sim, target) {
-		// Determine which timer the spell is waiting on
-		queueTime := max(spell.Unit.Hardcast.Expires, BothTimersReadyAt(spell.CD.Timer, spell.SharedCD.Timer))
-
-		if (spell.DefaultCast.GCD > 0) || spell.Flags.Matches(SpellFlagMCD) {
-			queueTime = max(queueTime, spell.Unit.GCD.ReadyAt())
-		}
-
 		// Schedule the cast to go off without delay
-		spell.Unit.QueueSpell(sim, spell, target, queueTime)
+		spell.Unit.QueueSpell(sim, spell, target, spell.timersReadyAt())
+		spell.Unit.QueuedSpell.entryPath = spell.Unit.currentEntryPath()
 		spell.Unit.QueuedSpell.line = -1
 		if rot := spell.Unit.Rotation; rot != nil {
 			spell.Unit.QueuedSpell.line = rot.lookLine
@@ -211,6 +214,80 @@ func (spell *Spell) CastOrQueue(sim *Simulation, target *Unit) {
 		spell.Unit.QueuedSpell.afterHardcast = spell.Unit.hardcastHoldsRotation(sim)
 	} else {
 		// Fallback to make sure there is always log output
-		spell.Cast(sim, target)
+		spell.CastForRotation(sim, target)
+	}
+}
+
+// The path of the APL entry running now, kept only while the sim logs. It is empty when the sim does not log.
+func (unit *Unit) currentEntryPath() string {
+	if unit.Rotation == nil {
+		return ""
+	}
+	return unit.Rotation.runningEntryPath
+}
+
+// Hands the APL entry path to the next rotation cast, which holds it until its Cast returns.
+func (unit *Unit) setRotationCastEntryPath(entryPath string) {
+	if entryPath != "" {
+		unit.rotationCastEntryPath = entryPath
+	}
+}
+
+// The suffix a Casting log line ends with: the APL entry path of the rotation cast. Only the rotation cast itself
+// carries it, so a spell cast while it runs, such as one its effects cast, names no entry path. A spell a press
+// credited, such as one queued for the next swing, names the press's entry path once, on its next Casting line.
+func (spell *Spell) aplEntrySuffix() string {
+	if unit := spell.Unit; spell == unit.rotationCast && unit.rotationCastEntryPath != "" {
+		return " APL: " + unit.rotationCastEntryPath
+	}
+	if entryPath := spell.creditedEntryPath; entryPath != "" {
+		spell.creditedEntryPath = ""
+		return " APL: " + entryPath
+	}
+	return ""
+}
+
+// A cast the rotation or a major cooldown makes now, for the APL entry running. A class action that picks its own
+// spells, such as the feral druids', casts them through this.
+func (spell *Spell) CastForRotation(sim *Simulation, target *Unit) bool {
+	spell.Unit.setRotationCastEntryPath(spell.Unit.currentEntryPath())
+	return spell.castForRotation(sim, target)
+}
+
+// Aimed at an enemy, as a Cast Spell with no target is, a heal goes to its caster.
+func (spell *Spell) rotationTarget(target *Unit) *Unit {
+	if target != nil && spell.ProcMask.Matches(ProcMaskSpellHealing) && spell.Flags.Matches(SpellFlagHelpful) && spell.Unit.IsOpponent(target) {
+		return spell.Unit
+	}
+	return target
+}
+
+// A cast by the rotation or a major cooldown. A press that starts counts one ManualCast on its target. A cast that
+// calls Cast directly (a proc, a swing, a spell another spell casts) counts none.
+func (spell *Spell) castForRotation(sim *Simulation, target *Unit) bool {
+	unit := spell.Unit
+	if target == nil {
+		target = unit.CurrentTarget
+	}
+	target = spell.rotationTarget(target)
+	unit.rotationCast = spell
+	cast := spell.Cast(sim, target)
+	unit.rotationCast = nil
+	unit.rotationCastEntryPath = ""
+	if cast {
+		spell.CountManualCast(target)
+	}
+	return cast
+}
+
+// Counts one press the player makes by hand on this spell. A press that is not the cast of this spell itself,
+// such as the one that queues it for the next swing, credits it here.
+func (spell *Spell) CountManualCast(target *Unit) {
+	spell.SpellMetrics[target.UnitIndex].ManualCasts++
+	// The press's entry path goes with its credit. A walk picked in a nested rotation pass runs its own entry path,
+	// so it takes none from the cast in flight.
+	running := spell.Unit.currentEntryPath()
+	if entryPath := spell.Unit.rotationCastEntryPath; entryPath != "" && (running == "" || running == entryPath) {
+		spell.creditedEntryPath = entryPath
 	}
 }

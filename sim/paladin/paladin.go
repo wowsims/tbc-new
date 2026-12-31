@@ -100,14 +100,10 @@ func (paladin *Paladin) Reset(sim *core.Simulation) {
 func (paladin *Paladin) OnEncounterStart(sim *core.Simulation) {
 }
 
-func (paladin *Paladin) GetMainHandType() proto.HandType {
-	mh := paladin.GetMHWeapon()
-
-	if mh != nil && (mh.HandType == proto.HandType_HandTypeTwoHand) {
-		return proto.HandType_HandTypeTwoHand
-	}
-
-	return proto.HandType_HandTypeOneHand
+// The ModifyCast of a spell whose cast time holds the melee swing back.
+func (paladin *Paladin) stopMeleeForCast(sim *core.Simulation, spell *core.Spell, cast *core.Cast) {
+	castTime := paladin.ApplyCastSpeedForSpell(cast.CastTime, spell)
+	paladin.AutoAttacks.StopMeleeUntil(sim, sim.CurrentTime+castTime)
 }
 
 func NewPaladin(character *core.Character, talentsStr string, options *proto.PaladinOptions) *Paladin {

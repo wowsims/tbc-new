@@ -3,12 +3,14 @@ package shaman
 import (
 	"time"
 
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 )
 
 func (fireElemental *FireElemental) registerFireBlast() {
+	scalingCoeff := 46.977695 / 11.334235
 	fireElemental.FireBlast = fireElemental.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 13339},
+		SpellID:     13339,
 		SpellSchool: core.SpellSchoolFire,
 		DefenseType: core.DefenseTypeMagic,
 		ProcMask:    core.ProcMaskSpellDamage,
@@ -20,17 +22,14 @@ func (fireElemental *FireElemental) registerFireBlast() {
 
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			scalingCoeff := 46.977695 / 11.334235
-			baseDamage := fireElemental.CalcAndRollDamageRange(sim, 110*scalingCoeff, 130*scalingCoeff)
-			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-		},
+		ApplyEffects:     shared.DealDamage(shared.SpellDataRange{Min: 110 * scalingCoeff, Max: 130 * scalingCoeff}),
 	})
 }
 
 func (fireElemental *FireElemental) registerFireNova() {
+	scalingCoeff := 46.977695 / 11.334235
 	fireElemental.FireNova = fireElemental.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 12470},
+		SpellID:     12470,
 		SpellSchool: core.SpellSchoolFire,
 		DefenseType: core.DefenseTypeMagic,
 		ProcMask:    core.ProcMaskSpellDamage,
@@ -50,11 +49,7 @@ func (fireElemental *FireElemental) registerFireNova() {
 		ThreatMultiplier: 1,
 		BonusCoefficient: 0.332, // https://discord.com/channels/260297137554849794/699626629152112730/904088040992026655
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
-			scalingCoeff := 46.977695 / 11.334235
-			baseDamage := fireElemental.CalcAndRollDamageRange(sim, 148*scalingCoeff, 170*scalingCoeff)
-			spell.CalcAndDealAoeDamage(sim, baseDamage, spell.OutcomeMagicHitAndCrit)
-		},
+		ApplyEffects: shared.DealAreaDamage(shared.SpellDataRange{Min: 148 * scalingCoeff, Max: 170 * scalingCoeff}),
 	})
 }
 

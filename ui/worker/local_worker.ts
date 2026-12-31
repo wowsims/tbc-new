@@ -1,3 +1,3 @@
 import { setupHttpWorker } from './worker_http';
 
-setupHttpWorker('http://localhost:3333');
+setupHttpWorker(`http://localhost:${import.meta.env.VITE_SIM_PORT}`);

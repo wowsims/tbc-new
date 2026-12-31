@@ -9,6 +9,13 @@ import (
 
 type ApplySetBonus func(agent Agent, setBonusAura *Aura)
 
+// The set bonus that is one spell mod, shown in the APL as the spell.
+func SpellModSetBonus(spellID int32, config SpellModConfig) ApplySetBonus {
+	return func(_ Agent, setBonusAura *Aura) {
+		setBonusAura.AttachSpellMod(config).ExposeToAPL(spellID)
+	}
+}
+
 type ItemSet struct {
 	ID              int32
 	Name            string
@@ -58,6 +65,9 @@ func (set ItemSet) Items() []Item {
 }
 
 var sets []*ItemSet
+
+// The registered sets.
+func ItemSets() []*ItemSet { return sets }
 
 // Registers a new ItemSet with item IDs populated.
 func NewItemSet(set ItemSet) *ItemSet {
@@ -112,13 +122,13 @@ type SetBonus struct {
 
 type SetBonusCollection []SetBonus
 
-// Returns a list describing all active set bonuses.
-func (equipment *Equipment) getSetBonuses() SetBonusCollection {
+// Returns a list describing all active set bonuses. A piece the class cannot use does not count toward its set.
+func (equipment *Equipment) getSetBonuses(class proto.Class) SetBonusCollection {
 	var activeBonuses SetBonusCollection
 
 	setItemCount := make(map[*ItemSet]int32)
 	for _, item := range equipment {
-		if item.SetName == "" {
+		if item.SetName == "" || !item.UsableBy(class) {
 			continue
 		}
 
@@ -161,11 +171,11 @@ func (equipment *Equipment) getSetBonuses() SetBonusCollection {
 }
 
 func (character *Character) getActiveSetBonuses() SetBonusCollection {
-	return character.Equipment.getSetBonuses()
+	return character.Equipment.getSetBonuses(character.Class)
 }
 
 func (character *Character) getUnequippedSetBonuses() SetBonusCollection {
-	return character.ItemSwap.unEquippedItems.getSetBonuses()
+	return character.ItemSwap.unEquippedItems.getSetBonuses(character.Class)
 }
 
 func (collection SetBonusCollection) ContainsBonus(setName string, count int32) bool {
@@ -206,7 +216,7 @@ func (character *Character) applyItemSetBonusEffects(agent Agent) {
 				continue
 			}
 			setBonusAura := character.makeSetBonusStatusAura(unequippedSetBonus.Name, unequippedSetBonus.NumPieces, unequippedSetBonus.Slots, false)
-			unequippedSetBonus.BonusEffect(agent, setBonusAura)
+			character.registerSwapOnly(func() { unequippedSetBonus.BonusEffect(agent, setBonusAura) })
 		}
 	}
 }
@@ -254,19 +264,7 @@ func (setBonusTracker *Aura) ExposeToAPL(spellID int32) *Aura {
 
 // Adds a Spellmod to PVP GLoves
 func (character *Character) RegisterPvPGloveMod(itemIDs []int32, config SpellModConfig) {
-	spellMod := character.AddDynamicMod(config)
-
-	checkGloves := func() {
-		if slices.Contains(itemIDs, character.Hands().ID) {
-			spellMod.Activate()
-		} else {
-			spellMod.Deactivate()
-		}
-	}
-
-	checkGloves()
-
-	character.RegisterItemSwapCallback([]proto.ItemSlot{proto.ItemSlot_ItemSlotHands}, func(_ *Simulation, _ proto.ItemSlot) {
-		checkGloves()
-	})
+	character.ActivateModsWhile([]proto.ItemSlot{proto.ItemSlot_ItemSlotHands}, func() bool {
+		return slices.Contains(itemIDs, character.Hands().ID)
+	}, character.AddDynamicMod(config))
 }

@@ -160,6 +160,154 @@ func TestResolveStatDeltaTankStatsMatchSheet(t *testing.T) {
 	}
 }
 
+// Hit and crit rating move each hand's and the ranged percent as the sheet does, and an off-hand percent is a constraint
+// gems can meet. Without dual wielding the off hand's stay 0.
+func TestStatConstraintsOnEachHand(t *testing.T) {
+	sim.RegisterAll()
+	request := loadPreset(t, "gem-limits.test.json") // A dual-wielding rogue.
+	attackPercents := []proto.PseudoStat{
+		proto.PseudoStat_PseudoStatMeleeHitPercent, proto.PseudoStat_PseudoStatOffHandHitPercent, proto.PseudoStat_PseudoStatRangedHitPercent,
+		proto.PseudoStat_PseudoStatMeleeCritPercent, proto.PseudoStat_PseudoStatOffHandCritPercent, proto.PseudoStat_PseudoStatRangedCritPercent,
+	}
+	for _, tc := range []struct {
+		name         string
+		dualWielding bool
+	}{{"dual wielding", true}, {"one weapon", false}} {
+		preset := googleProto.Clone(request).(*proto.ReforgeOptimizeRequest)
+		if !tc.dualWielding {
+			preset.Raid.Parties[0].Players[0].Equipment.Items[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{}
+		}
+		optimizer, err := newReforgeOptimizer(preset, simsignals.CreateSignals())
+		if err != nil {
+			t.Fatalf("newReforgeOptimizer: %v", err)
+		}
+		bonus := stats.Stats{stats.MeleeHitRating: 30, stats.MeleeCritRating: 40}
+		raid := googleProto.Clone(optimizer.baseRaidProto).(*proto.Raid)
+		raid.Parties[0].Players[0].BonusStats = &proto.UnitStats{Stats: bonus[:]}
+		result := computeReforgeStats(&proto.ComputeStatsRequest{Raid: raid})
+		if result.ErrorResult != "" {
+			t.Fatalf("ComputeStats: %s", result.ErrorResult)
+		}
+		withBonus := protoToCoreUnitStats(result.RaidStats.Parties[0].Players[0].FinalStats)
+		modelled := resolveStatDelta(optimizer.statDeps, optimizer.baseStats, rawUnitStatsFromStats(bonus))
+		for _, pseudoStat := range attackPercents {
+			unitStat := stats.UnitStatFromPseudoStat(pseudoStat)
+			sheetDelta := getUnitStat(withBonus, unitStat) - getUnitStat(optimizer.baseStats, unitStat)
+			offHand := pseudoStat == proto.PseudoStat_PseudoStatOffHandHitPercent || pseudoStat == proto.PseudoStat_PseudoStatOffHandCritPercent
+			if moves := !offHand || tc.dualWielding; (sheetDelta > 0) != moves {
+				t.Fatalf("%s: the ratings move the sheet's %s by %v", tc.name, pseudoStat, sheetDelta)
+			}
+			if got := getUnitStat(modelled, unitStat); math.Abs(got-sheetDelta) > 1e-9 {
+				t.Errorf("%s: the model credits %v %s, the sheet moves %v", tc.name, got, pseudoStat, sheetDelta)
+			}
+		}
+	}
+
+	// A constraint is judged with the raid's debuffs in, as the sheet shows the value.
+	const offHandCrit = proto.PseudoStat_PseudoStatOffHandCritPercent
+	sheetOffHandCrit := func(request *proto.ReforgeOptimizeRequest) (sheet, withoutDebuffs float64) {
+		result := Optimize(request)
+		if result.GetError() != nil {
+			t.Fatalf("Optimize failed: %s", result.GetError().GetMessage())
+		}
+		final := result.GetOptimizedPlayerStats().GetFinalStats()
+		return core.WithCharacterSheetDebuffs(final, request.Raid.Debuffs, request.Raid.Parties[0].Players[0]).PseudoStats[offHandCrit], final.PseudoStats[offHandCrit]
+	}
+	request.Raid.Debuffs = &proto.Debuffs{ImprovedSealOfTheCrusader: proto.TristateEffect_TristateEffectImproved}
+	free, withoutDebuffs := sheetOffHandCrit(request)
+	if math.Abs(free-withoutDebuffs-3) > 1e-9 {
+		t.Fatalf("Improved Seal of the Crusader gives %v%% off hand crit, want 3%%", free-withoutDebuffs)
+	}
+	request.StatConstraints = []*proto.BulkStatConstraint{pseudoStatConstraint(offHandCrit, proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThanOrEqual, free+0.3)}
+	if constrained, _ := sheetOffHandCrit(request); constrained < free+0.3 {
+		t.Errorf("the gems give %v%% off hand crit, want at least %v%%", constrained, free+0.3)
+	}
+}
+
+// The model starts from the number the stats sheet shows and credits each variable what it moves that number by, so a
+// bound put exactly on the gear's own number holds without gems and one just past it does not. An expertise cap goes on
+// counting the racial, as the sim does.
+func TestStatConstraintsAreModelledOnTheSheetsNumber(t *testing.T) {
+	sim.RegisterAll()
+	const atLeast, atMost = proto.BulkStatConstraintOp_BulkStatConstraintOpGreaterThanOrEqual, proto.BulkStatConstraintOp_BulkStatConstraintOpLessThanOrEqual
+	for _, tc := range []struct {
+		fixture string
+		stat    proto.Stat
+		sheet   func(final *proto.UnitStats) float64
+	}{
+		{"tank-soft-caps.test.json", proto.Stat_StatExpertiseRating, func(final *proto.UnitStats) float64 {
+			return final.PseudoStats[proto.PseudoStat_PseudoStatMainHandExpertiseRating]
+		}},
+		{"tank-caps.test.json", proto.Stat_StatBlockValue, func(final *proto.UnitStats) float64 {
+			return final.Stats[proto.Stat_StatBlockValue] * final.PseudoStats[proto.PseudoStat_PseudoStatBlockValueMultiplier]
+		}},
+		{"gem-pool-wide.test.json", proto.Stat_StatShadowDamage, func(final *proto.UnitStats) float64 {
+			return final.Stats[proto.Stat_StatShadowDamage] + final.Stats[proto.Stat_StatSpellDamage]
+		}},
+	} {
+		t.Run(tc.stat.String(), func(t *testing.T) {
+			request := loadPreset(t, tc.fixture)
+			request.Debug = false
+			if tc.stat == proto.Stat_StatExpertiseRating {
+				request.Raid.Parties[0].Players[0].Race = proto.Race_RaceHuman // With the fixture's sword.
+			}
+			optimizer, err := newReforgeOptimizer(request, simsignals.CreateSignals())
+			if err != nil {
+				t.Fatalf("newReforgeOptimizer: %v", err)
+			}
+			unitStat := stats.UnitStatFromStat(stats.Stat(tc.stat))
+			base := tc.sheet(&proto.UnitStats{Stats: optimizer.baseStats.Stats.ToProtoArray(), PseudoStats: optimizer.baseStats.PseudoStats})
+			if raw := getUnitStat(optimizer.baseStats, unitStat); math.Abs(raw-base) < 1 {
+				t.Fatalf("the sheet shows %v and the stat is %v; the fixture is unsuitable", base, raw)
+			}
+
+			final := func(op proto.BulkStatConstraintOp, value float64) (float64, bool) {
+				request.StatConstraints = []*proto.BulkStatConstraint{statConstraint(tc.stat, op, value)}
+				result := Optimize(request)
+				if result.GetInfeasibleStatConstraints() {
+					return 0, false
+				}
+				if result.GetError() != nil {
+					t.Fatalf("Optimize failed: %s", result.GetError().GetMessage())
+				}
+				return tc.sheet(result.GetOptimizedPlayerStats().GetFinalStats()), true
+			}
+			if _, ok := final(atMost, base-1); ok {
+				t.Errorf("a limit under the %v the bare gear shows was met", base)
+			}
+			free, ok := final(atLeast, base)
+			if !ok {
+				t.Fatalf("the %v the bare gear shows is no longer reached", base)
+			}
+			// Halfway to what the free gems give: reachable from both sides.
+			if free > base+2 {
+				middle := math.Floor(base + (free-base)/2)
+				if got, ok := final(atMost, middle); !ok || got > middle+1e-6 {
+					t.Errorf("at most %v: the sheet shows %v (feasible %v)", middle, got, ok)
+				}
+			}
+			// One gem's worth more than the free gems give, where gems can give more.
+			if got, ok := final(atLeast, free+4); ok && got < free+4-1e-6 {
+				t.Errorf("at least %v: the sheet shows %v", free+4, got)
+			}
+		})
+	}
+
+	request := loadPreset(t, "tank-soft-caps.test.json")
+	request.Raid.Parties[0].Players[0].Race = proto.Race_RaceHuman
+	optimizer, err := newReforgeOptimizer(request, simsignals.CreateSignals())
+	if err != nil {
+		t.Fatalf("newReforgeOptimizer: %v", err)
+	}
+	expertise := stats.UnitStatFromStat(stats.ExpertiseRating)
+	caps := setUnitStat(core.NewUnitStats(), expertise, 200)
+	racial := getUnitStat(optimizer.baseStats, expertise) - optimizer.baseStats.PseudoStats[proto.PseudoStat_PseudoStatMainHandExpertiseRating]
+	gap := getUnitStat(computeStatCapsDelta(optimizer.capBaseStats, caps), expertise)
+	if want := 200 - getUnitStat(optimizer.baseStats, expertise); racial < 1 || math.Abs(gap-want) > 1e-9 {
+		t.Errorf("a cap of 200 leaves %v expertise rating to go, want %v with the racial's %v counted", gap, want, racial)
+	}
+}
+
 // Constraints on crit reduction, dodge, parry and block are met by choosing gems. They used to be judged
 // on the gem-stripped base alone, which made every raised threshold infeasible.
 func TestStatConstraintsOnTankStats(t *testing.T) {
@@ -374,7 +522,7 @@ func TestStatConstraintRowsAreAddedInAFixedOrder(t *testing.T) {
 	if len(want) < 3 {
 		t.Fatalf("only %d constraint rows were added; the fixture's gems should move at least 3 of the stats", len(want))
 	}
-	for repeat := 0; repeat < 20; repeat++ {
+	for range 20 {
 		if got := rowOrder(request); !slices.Equal(got, want) {
 			t.Fatalf("the rows were added in a different order on a repeat build:\n got: %v\nwant: %v", got, want)
 		}

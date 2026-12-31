@@ -1,10 +1,11 @@
+import { resolvePresetEncounter } from '@sim/presets/resolve_encounter';
 import type { PresetBuild } from '@sim/presets/types';
 import { Stats } from '@sim/proto/stats';
 import type { IndividualSimHost } from '@sim/sim_host';
 import { batch } from '@sim/state/batch';
 
 export const applyBuild = (
-	{ gear, itemSwap, rotation, rotationType, talents, epWeights, encounter, settings, reforgeSettings }: PresetBuild,
+	{ gear, itemSwap, rotation, rotationType, talents, epWeights, encounter: encounterPreset, settings, reforgeSettings }: PresetBuild,
 	simUI: IndividualSimHost<any>,
 ): void => {
 	batch(() => {
@@ -44,9 +45,17 @@ export const applyBuild = (
 		if (epWeights) simUI.player.setEpWeights(epWeights.epWeights);
 		if (settings) {
 			if (settings.race) simUI.player.setRace(settings.race);
+			if (settings.playerOptions?.enableItemSwap !== undefined && settings.playerOptions?.itemSwap) {
+				simUI.player.itemSwapSettings.setItemSwapSettings(
+					settings.playerOptions.enableItemSwap,
+					simUI.sim.db.lookupItemSwap(settings.playerOptions.itemSwap),
+					Stats.fromProto(settings.playerOptions.itemSwap.prepullBonusStats),
+				);
+			}
 			if (settings.consumables) simUI.player.setConsumes(settings.consumables);
 			if (settings.playerOptions?.profession1) simUI.player.setProfession1(settings.playerOptions.profession1);
 			if (settings.playerOptions?.profession2) simUI.player.setProfession2(settings.playerOptions.profession2);
+			if (settings.playerOptions?.shattFaction !== undefined) simUI.player.setShattFaction(settings.playerOptions.shattFaction);
 			if (typeof settings.playerOptions?.distanceFromTarget === 'number') simUI.player.setDistanceFromTarget(settings.playerOptions.distanceFromTarget);
 			// Reachable only when the preset states a timing: `makePresetSettingsHelper` omits these
 			// two rather than copying a parsed 0, which a JSON that never mentioned them also yields.
@@ -63,13 +72,6 @@ export const applyBuild = (
 				simUI.player.setChannelClipDelayMax(settings.playerOptions.channelClipDelayMaxMs ?? 0);
 			}
 			if (typeof settings.playerOptions?.inFrontOfTarget === 'boolean') simUI.player.setInFrontOfTarget(settings.playerOptions.inFrontOfTarget);
-			if (settings.playerOptions?.enableItemSwap !== undefined && settings.playerOptions?.itemSwap) {
-				simUI.player.itemSwapSettings.setItemSwapSettings(
-					settings.playerOptions.enableItemSwap,
-					simUI.sim.db.lookupItemSwap(settings.playerOptions.itemSwap),
-					Stats.fromProto(settings.playerOptions.itemSwap.prepullBonusStats),
-				);
-			}
 			if (settings.specOptions) {
 				simUI.player.setSpecOptions({
 					...simUI.player.getSpecOptions(),
@@ -81,6 +83,7 @@ export const applyBuild = (
 			if (settings.buffs) simUI.player.setBuffs(settings.buffs);
 			if (settings.debuffs) simUI.sim.raid.setDebuffs(settings.debuffs);
 		}
+		const encounter = resolvePresetEncounter(encounterPreset, simUI.sim);
 		if (encounter) {
 			if (encounter.encounter) simUI.sim.encounter.fromProto(encounter.encounter);
 			if (encounter.healingModel) simUI.player.setHealingModel(encounter.healingModel);

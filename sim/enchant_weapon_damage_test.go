@@ -29,11 +29,7 @@ func TestEnchantWeaponDamage(t *testing.T) {
 		{"Khorium Scope", 0, 0, 2723, hand{189, 285}, hand{189, 285}, hand{181, 326}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			gear := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-			swap := make([]*proto.ItemSpec, proto.ItemSlot_ItemSlotRanged+1)
-			for i := range gear {
-				gear[i], swap[i] = &proto.ItemSpec{}, &proto.ItemSpec{}
-			}
+			gear, swap := core.EmptyItemSpecs(), core.EmptyItemSpecs()
 			gear[proto.ItemSlot_ItemSlotMainHand] = &proto.ItemSpec{Id: slicer, Enchant: tc.mhEnchant}
 			gear[proto.ItemSlot_ItemSlotOffHand] = &proto.ItemSpec{Id: slicer, Enchant: tc.ohEnchant}
 			gear[proto.ItemSlot_ItemSlotRanged] = &proto.ItemSpec{Id: bow, Enchant: tc.rangedEnchant}

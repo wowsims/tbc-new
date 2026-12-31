@@ -27,9 +27,9 @@ func (war *Warrior) registerBloodrage() {
 			},
 		},
 
-		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, _ *core.Spell) {
+		ApplyEffects: func(sim *core.Simulation, _ *core.Unit, spell *core.Spell) {
 			war.AddRage(sim, instantRage, rageMetrics)
-			war.RemoveHealth(sim, healthCost)
+			war.SpendHealth(sim, healthCost, spell.HealthMetrics(&war.Unit))
 
 			core.StartPeriodicAction(sim, core.PeriodicActionOptions{
 				NumTicks: 10,

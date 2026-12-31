@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/wowsims/tbc/sim/common/shared"
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 )
@@ -18,7 +19,7 @@ const (
 
 func (shaman *Shaman) RegisterOnItemSwapWithImbue(effectID int32, aura *core.Aura) {
 	shaman.RegisterItemSwapCallback(core.AllWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		if shaman.MainHand().TempEnchant == effectID || shaman.OffHand().TempEnchant == effectID {
+		if shaman.MainHand().WeaponImbue == effectID || shaman.OffHand().WeaponImbue == effectID {
 			aura.Activate(sim)
 		} else {
 			aura.Deactivate(sim)
@@ -31,15 +32,29 @@ func holdsImbue(item *core.Item) bool {
 	return item.ID != 0 && item.WeaponType != proto.WeaponType_WeaponTypeShield && item.WeaponType != proto.WeaponType_WeaponTypeOffHand
 }
 
-func (shaman *Shaman) setupItemSwapImbue(imbue proto.ShamanImbue, imbueID int32) {
+// Puts the imbue on the weapons that take it, worn and in the swap set.
+func (shaman *Shaman) setupImbue(imbue proto.ShamanImbue, imbueID int32) {
+	if mh := shaman.MainHand(); mh != nil && shaman.SelfBuffs.ImbueMH == imbue {
+		mh.WeaponImbue = imbueID
+		if shaman.ItemSwap.IsEnabled() {
+			shaman.ItemSwap.AddWeaponImbue(imbueID, proto.ItemSlot_ItemSlotMainHand, false)
+		}
+	}
+	if oh := shaman.OffHand(); oh != nil && shaman.SelfBuffs.ImbueOH == imbue {
+		oh.WeaponImbue = imbueID
+		if shaman.ItemSwap.IsEnabled() {
+			shaman.ItemSwap.AddWeaponImbue(imbueID, proto.ItemSlot_ItemSlotOffHand, false)
+		}
+	}
+
 	if shaman.ItemSwap.IsEnabled() {
 		if mhSwap := shaman.ItemSwap.GetUnequippedItemBySlot(proto.ItemSlot_ItemSlotMainHand); holdsImbue(mhSwap) && shaman.SelfBuffs.ImbueMHSwap == imbue {
-			mhSwap.TempEnchant = imbueID
-			shaman.ItemSwap.AddTempEnchant(imbueID, proto.ItemSlot_ItemSlotMainHand, true)
+			mhSwap.WeaponImbue = imbueID
+			shaman.ItemSwap.AddWeaponImbue(imbueID, proto.ItemSlot_ItemSlotMainHand, true)
 		}
 		if ohSwap := shaman.ItemSwap.GetUnequippedItemBySlot(proto.ItemSlot_ItemSlotOffHand); holdsImbue(ohSwap) && shaman.SelfBuffs.ImbueOHSwap == imbue {
-			ohSwap.TempEnchant = imbueID
-			shaman.ItemSwap.AddTempEnchant(imbueID, proto.ItemSlot_ItemSlotOffHand, true)
+			ohSwap.WeaponImbue = imbueID
+			shaman.ItemSwap.AddWeaponImbue(imbueID, proto.ItemSlot_ItemSlotOffHand, true)
 		}
 	}
 }
@@ -55,7 +70,7 @@ func (shaman *Shaman) RegisterMainHandImbueBlocksWindfuryTotem() {
 	})
 
 	update := func(sim *core.Simulation) {
-		if shaman.MainHand().TempEnchant != 0 {
+		if shaman.MainHand().WeaponImbue != 0 {
 			aura.Activate(sim)
 		} else {
 			aura.Deactivate(sim)
@@ -76,7 +91,7 @@ func (shaman *Shaman) newWindfuryImbueSpell(isMH bool) *core.Spell {
 	}
 
 	spellConfig := core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 25505, Tag: int32(tag)},
+		SpellID: 25505, Tag: int32(tag),
 		SpellSchool:    core.SpellSchoolPhysical,
 		DefenseType:    core.DefenseTypeMelee, // Windfury Attack (25504)
 		ProcMask:       procMask,
@@ -134,22 +149,7 @@ func (shaman *Shaman) RegisterWindfuryImbue(procMask core.ProcMask) {
 		return
 	}
 
-	mH := shaman.MainHand()
-	if mH != nil && shaman.SelfBuffs.ImbueMH == proto.ShamanImbue_WindfuryWeapon {
-		mH.TempEnchant = windfuryEnchantID
-		if shaman.ItemSwap.IsEnabled() {
-			shaman.ItemSwap.AddTempEnchant(windfuryEnchantID, proto.ItemSlot_ItemSlotMainHand, false)
-		}
-	}
-	oH := shaman.OffHand()
-	if oH != nil && shaman.SelfBuffs.ImbueOH == proto.ShamanImbue_WindfuryWeapon {
-		oH.TempEnchant = windfuryEnchantID
-		if shaman.ItemSwap.IsEnabled() {
-			shaman.ItemSwap.AddTempEnchant(windfuryEnchantID, proto.ItemSlot_ItemSlotOffHand, false)
-		}
-	}
-
-	shaman.setupItemSwapImbue(proto.ShamanImbue_WindfuryWeapon, windfuryEnchantID)
+	shaman.setupImbue(proto.ShamanImbue_WindfuryWeapon, windfuryEnchantID)
 
 	dpm := shaman.NewDynamicLegacyProcForTempEnchant(windfuryEnchantID, 0, shaman.getWindfuryFixedProcChance)
 
@@ -163,7 +163,7 @@ func (shaman *Shaman) RegisterWindfuryImbue(procMask core.ProcMask) {
 
 func (shaman *Shaman) newFlametongueImbueSpell(weapon *core.Item) *core.Spell {
 	return shaman.RegisterSpell(core.SpellConfig{
-		ActionID:    core.ActionID{SpellID: 25489},
+		SpellID:     25489,
 		SpellSchool: core.SpellSchoolFire,
 		// The damage logs as Flametongue Attack (10444), Magic in SpellCategories; it crits for 1.5x
 		// (2.0x with Elemental Fury, see talents_elemental.go).
@@ -197,12 +197,10 @@ func (shaman *Shaman) makeFTProcTriggerAura(itemSlot proto.ItemSlot, triggerProc
 
 		// The weapon in this hand changes with an item swap.
 		ExtraCondition: func(_ *core.Simulation, _ *core.Spell, _ *core.SpellResult) bool {
-			return weapon.TempEnchant == flametongueEnchantID
+			return weapon.WeaponImbue == flametongueEnchantID
 		},
 
-		Handler: func(sim *core.Simulation, _ *core.Spell, result *core.SpellResult) {
-			flameTongueSpell.Cast(sim, result.Target)
-		},
+		Handler: core.CastAtTarget(flameTongueSpell),
 	})
 }
 
@@ -211,34 +209,19 @@ func (shaman *Shaman) RegisterFlametongueImbue(procMask core.ProcMask) {
 		return
 	}
 
-	mH := shaman.MainHand()
-	if mH != nil && shaman.SelfBuffs.ImbueMH == proto.ShamanImbue_FlametongueWeapon {
-		mH.TempEnchant = flametongueEnchantID
-		if shaman.ItemSwap.IsEnabled() {
-			shaman.ItemSwap.AddTempEnchant(flametongueEnchantID, proto.ItemSlot_ItemSlotMainHand, false)
-		}
-	}
-	oH := shaman.OffHand()
-	if oH != nil && shaman.SelfBuffs.ImbueOH == proto.ShamanImbue_FlametongueWeapon {
-		oH.TempEnchant = flametongueEnchantID
-		if shaman.ItemSwap.IsEnabled() {
-			shaman.ItemSwap.AddTempEnchant(flametongueEnchantID, proto.ItemSlot_ItemSlotOffHand, false)
-		}
-	}
-
-	shaman.setupItemSwapImbue(proto.ShamanImbue_FlametongueWeapon, flametongueEnchantID)
+	shaman.setupImbue(proto.ShamanImbue_FlametongueWeapon, flametongueEnchantID)
 
 	if shaman.SelfBuffs.ImbueMH == proto.ShamanImbue_FlametongueWeapon || shaman.SelfBuffs.ImbueMHSwap == proto.ShamanImbue_FlametongueWeapon {
-		shaman.makeFTProcTriggerAura(proto.ItemSlot_ItemSlotMainHand, core.ProcMaskMeleeMH, mH)
+		shaman.makeFTProcTriggerAura(proto.ItemSlot_ItemSlotMainHand, core.ProcMaskMeleeMH, shaman.MainHand())
 	}
 	if shaman.SelfBuffs.ImbueOH == proto.ShamanImbue_FlametongueWeapon || shaman.SelfBuffs.ImbueOHSwap == proto.ShamanImbue_FlametongueWeapon {
-		shaman.makeFTProcTriggerAura(proto.ItemSlot_ItemSlotOffHand, core.ProcMaskMeleeOH, oH)
+		shaman.makeFTProcTriggerAura(proto.ItemSlot_ItemSlotOffHand, core.ProcMaskMeleeOH, shaman.OffHand())
 	}
 }
 
 func (shaman *Shaman) newFrostbrandImbueSpell() *core.Spell {
 	return shaman.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: 8033},
+		SpellID:        8033,
 		SpellSchool:    core.SpellSchoolFrost,
 		DefenseType:    core.DefenseTypeMagic, // Frostbrand Attack (25501 / 38617) is Magic in SpellCategories
 		ClassSpellMask: SpellMaskFrostbrandWeapon,
@@ -249,10 +232,8 @@ func (shaman *Shaman) newFrostbrandImbueSpell() *core.Spell {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 		BonusCoefficient: 0.10000000149,
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := sim.Roll(245, 246) // Rank 6, 25501: base points 215, 1 die side, 7.3 per level above 66.
-			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-		},
+		// Rank 6, 25501: base points 215, 1 die side, 7.3 per level above 66.
+		ApplyEffects: shared.DealDamage(shared.SpellDataRange{Min: 245, Max: 246}),
 	})
 }
 
@@ -261,22 +242,7 @@ func (shaman *Shaman) RegisterFrostbrandImbue(procMask core.ProcMask) {
 		return
 	}
 
-	mH := shaman.MainHand()
-	if mH != nil && shaman.SelfBuffs.ImbueMH == proto.ShamanImbue_FrostbrandWeapon {
-		mH.TempEnchant = frostbrandEnchantID
-		if shaman.ItemSwap.IsEnabled() {
-			shaman.ItemSwap.AddTempEnchant(frostbrandEnchantID, proto.ItemSlot_ItemSlotMainHand, false)
-		}
-	}
-	oH := shaman.OffHand()
-	if oH != nil && shaman.SelfBuffs.ImbueOH == proto.ShamanImbue_FrostbrandWeapon {
-		oH.TempEnchant = frostbrandEnchantID
-		if shaman.ItemSwap.IsEnabled() {
-			shaman.ItemSwap.AddTempEnchant(frostbrandEnchantID, proto.ItemSlot_ItemSlotOffHand, false)
-		}
-	}
-
-	shaman.setupItemSwapImbue(proto.ShamanImbue_FrostbrandWeapon, frostbrandEnchantID)
+	shaman.setupImbue(proto.ShamanImbue_FrostbrandWeapon, frostbrandEnchantID)
 
 	dpm := shaman.NewDynamicLegacyProcForTempEnchant(frostbrandEnchantID, 9.0, func(pm core.ProcMask) float64 { return 0 })
 
@@ -290,9 +256,7 @@ func (shaman *Shaman) RegisterFrostbrandImbue(procMask core.ProcMask) {
 		DPM:                dpm,
 		TriggerImmediately: true,
 
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			fbSpell.Cast(sim, result.Target)
-		},
+		Handler: core.CastAtTarget(fbSpell),
 	})
 
 	shaman.RegisterOnItemSwapWithImbue(frostbrandEnchantID, aura)

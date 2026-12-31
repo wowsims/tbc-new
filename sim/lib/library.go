@@ -28,48 +28,44 @@ var _active_seed int64 = 1
 var _aura_labels = []string{}
 var _target_aura_labels = []string{}
 
-//export runSim
-func runSim(json *C.char) *C.char {
-	input := &proto.RaidSimRequest{}
-	jsonString := C.GoString(json)
-	err := protojson.Unmarshal([]byte(jsonString), input)
-	if err != nil {
+func readRequest(json *C.char, request goproto.Message) {
+	if err := protojson.Unmarshal([]byte(C.GoString(json)), request); err != nil {
 		log.Fatalf("failed to load input json file: %s", err)
 	}
-	sim.RegisterAll()
-	result := core.RunSim(input, nil, simsignals.Signals{})
-	out, err := protojson.Marshal(result)
+}
+
+func toJSON(message goproto.Message) *C.char {
+	out, err := protojson.Marshal(message)
 	if err != nil {
 		panic(err)
 	}
 	return C.CString(string(out))
+}
+
+func activePlayer() *core.Character {
+	return _active_sim.Raid.Parties[0].Players[0].GetCharacter()
+}
+
+//export runSim
+func runSim(json *C.char) *C.char {
+	input := &proto.RaidSimRequest{}
+	readRequest(json, input)
+	sim.RegisterAll()
+	return toJSON(core.RunSim(input, nil, simsignals.Signals{}))
 }
 
 //export computeStats
 func computeStats(json *C.char) *C.char {
 	input := &proto.ComputeStatsRequest{}
-	jsonString := C.GoString(json)
-	err := protojson.Unmarshal([]byte(jsonString), input)
-	if err != nil {
-		log.Fatalf("failed to load input json file: %s", err)
-	}
+	readRequest(json, input)
 	sim.RegisterAll()
-	result := core.ComputeStats(input)
-	out, err := protojson.Marshal(result)
-	if err != nil {
-		panic(err)
-	}
-	return C.CString(string(out))
+	return toJSON(core.ComputeStats(input))
 }
 
 //export encodeSettings
 func encodeSettings(json *C.char) *C.char {
 	input := &proto.RaidSimRequest{}
-	jsonString := C.GoString(json)
-	err := protojson.Unmarshal([]byte(jsonString), input)
-	if err != nil {
-		log.Fatalf("failed to load input json file: %s", err)
-	}
+	readRequest(json, input)
 	settings := &proto.IndividualSimSettings{
 		Settings: &proto.SimSettings{
 			Iterations: input.SimOptions.Iterations,
@@ -123,6 +119,7 @@ func getDatabase(itemIds *int32, numItems int32, enchantIds *int32, numEnchants 
 			LimitCategory:    item.LimitCategory,
 			SetName:          item.SetName,
 			SetId:            item.SetID,
+			ClassAllowlist:   item.ClassAllowlist,
 			ScalingOptions:   item.ScalingOptions,
 			ItemEffects:      item.ItemEffects,
 		}
@@ -146,27 +143,20 @@ func getDatabase(itemIds *int32, numItems int32, enchantIds *int32, numEnchants 
 	for i, gemId := range gids {
 		gem, _ := core.GetGemByID(gemId)
 		simDB.Gems[i] = &proto.SimGem{
-			Id:    gem.ID,
-			Name:  gem.Name,
-			Color: gem.Color,
-			Stats: gem.Stats[:],
+			Id:     gem.ID,
+			Name:   gem.Name,
+			Color:  gem.Color,
+			Stats:  gem.Stats[:],
+			Unique: gem.Unique,
 		}
 	}
-	out, err := protojson.Marshal(simDB)
-	if err != nil {
-		panic(err)
-	}
-	return C.CString(string(out))
+	return toJSON(simDB)
 }
 
 //export new
 func new(json *C.char) {
 	input := &proto.RaidSimRequest{}
-	jsonString := C.GoString(json)
-	err := protojson.Unmarshal([]byte(jsonString), input)
-	if err != nil {
-		log.Fatalf("failed to load input json file: %s", err)
-	}
+	readRequest(json, input)
 	sim.RegisterAll()
 	_active_sim = core.NewSim(input, simsignals.Signals{})
 	_active_sim.Reseed(_active_seed)
@@ -177,18 +167,18 @@ func new(json *C.char) {
 
 //export trySpell
 func trySpell(act int) bool {
-	player := _active_sim.Raid.Parties[0].Players[0]
-	spells := player.GetCharacter().Spellbook
+	player := activePlayer()
+	spells := player.Spellbook
 	if act >= len(spells) || act < 0 {
 		return false
 	}
 	spell := spells[act]
-	target := player.GetCharacter().CurrentTarget
+	target := player.CurrentTarget
 	casted := false
 
 	// FIXME : This is a hack to allow Heroic strike to work
 	if spell.ActionID.SpellID == 47450 {
-		aura := player.GetCharacter().GetAura("HS Queue Aura")
+		aura := player.GetAura("HS Queue Aura")
 		if aura.IsActive() {
 			return false
 		}
@@ -218,20 +208,20 @@ func getRemainingDuration() float64 {
 
 //export getEnergy
 func getEnergy() float64 {
-	player := _active_sim.Raid.Parties[0].Players[0]
-	if !player.GetCharacter().HasEnergyBar() {
+	player := activePlayer()
+	if !player.HasEnergyBar() {
 		return 0.0
 	}
-	return player.GetCharacter().CurrentEnergy()
+	return player.CurrentEnergy()
 }
 
 //export getComboPoints
 func getComboPoints() int {
-	player := _active_sim.Raid.Parties[0].Players[0]
-	if !player.GetCharacter().HasEnergyBar() {
+	player := activePlayer()
+	if !player.HasEnergyBar() {
 		return 0
 	}
-	return int(player.GetCharacter().ComboPoints())
+	return int(player.ComboPoints())
 }
 
 //export getUnitCount
@@ -241,13 +231,13 @@ func getUnitCount() int {
 
 //export getSpellCount
 func getSpellCount() int {
-	return len(_active_sim.Raid.Parties[0].Players[0].GetCharacter().Spellbook)
+	return len(activePlayer().Spellbook)
 }
 
 //export getSpells
 func getSpells(storage *int32, n int32) {
-	player := _active_sim.Raid.Parties[0].Players[0]
-	spellbook := player.GetCharacter().Spellbook
+	player := activePlayer()
+	spellbook := player.Spellbook
 	spells := unsafe.Slice(storage, n)
 	for i, spell := range spellbook[:n] {
 		if spell.Tag != -1 {
@@ -261,8 +251,8 @@ func getSpells(storage *int32, n int32) {
 
 //export getCooldowns
 func getCooldowns(storage *float64, spellbookIndices *int32, n int32) {
-	player := _active_sim.Raid.Parties[0].Players[0]
-	spellbook := player.GetCharacter().Spellbook
+	player := activePlayer()
+	spellbook := player.Spellbook
 	spells := unsafe.Slice(spellbookIndices, n)
 	cds := unsafe.Slice(storage, n)
 	for i := int32(0); i < n; i++ {
@@ -292,10 +282,10 @@ func registerTargetAuras(strings **C.char) {
 
 //export getAuras
 func getAuras(storage *float64, n int32) {
-	player := _active_sim.Raid.Parties[0].Players[0]
+	player := activePlayer()
 	auras := unsafe.Slice(storage, n)
 	for i, label := range _aura_labels {
-		aura := player.GetCharacter().GetAura(label)
+		aura := player.GetAura(label)
 		if aura != nil {
 			auras[i] = aura.RemainingDuration(_active_sim).Seconds()
 		} else {
@@ -306,8 +296,8 @@ func getAuras(storage *float64, n int32) {
 
 //export getTargetAuras
 func getTargetAuras(storage *float64, n int32) {
-	player := _active_sim.Raid.Parties[0].Players[0]
-	target := player.GetCharacter().CurrentTarget
+	player := activePlayer()
+	target := player.CurrentTarget
 	auras := unsafe.Slice(storage, n)
 	for i, label := range _target_aura_labels {
 		aura := target.GetAura(label)
@@ -321,8 +311,8 @@ func getTargetAuras(storage *float64, n int32) {
 
 //export getDamageDone
 func getDamageDone() float64 {
-	player := _active_sim.Raid.Parties[0].Players[0]
-	spellbook := player.GetCharacter().Spellbook
+	player := activePlayer()
+	spellbook := player.Spellbook
 	totalDamage := 0.0
 	for _, spell := range spellbook {
 		for _, metrics := range spell.SpellMetrics {
@@ -335,8 +325,8 @@ func getDamageDone() float64 {
 //export getSpellMetrics
 func getSpellMetrics() *C.char {
 	all_metrics := make(map[int32][]core.SpellMetrics)
-	player := _active_sim.Raid.Parties[0].Players[0]
-	spellbook := player.GetCharacter().Spellbook
+	player := activePlayer()
+	spellbook := player.Spellbook
 	for _, spell := range spellbook {
 		spell_id := spell.ActionID.SpellID
 		for _, metrics := range spell.SpellMetrics {

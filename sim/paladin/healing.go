@@ -20,40 +20,7 @@ var HolyLightRankMap = spellData.HolyLight
 //
 // Heals a friendly target for a large amount.
 func (paladin *Paladin) registerHolyLight(rankConfig shared.SpellData) {
-	spellID := rankConfig.SpellID
-	cost := rankConfig.Cost
-	coefficient := rankConfig.Heal.BonusCoefficient()
-
-	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: spellID},
-		SpellSchool:    core.SpellSchoolHoly,
-		DefenseType:    core.DefenseTypeMagic,
-		ProcMask:       core.ProcMaskSpellHealing,
-		Flags:          core.SpellFlagAPL | core.SpellFlagHelpful,
-		Rank:           rankConfig.Rank,
-		ClassSpellMask: SpellMaskHolyLight,
-
-		DamageMultiplier: 1,
-		ThreatMultiplier: 1,
-
-		MaxRange: rankConfig.MaxRange,
-
-		ManaCost: core.ManaCostOptions{
-			FlatCost: cost,
-		},
-		Cast: core.CastConfig{
-			DefaultCast: core.Cast{
-				GCD:      rankConfig.GCD,
-				CastTime: rankConfig.CastTime,
-			},
-		},
-
-		BonusCoefficient: coefficient,
-
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			spell.CalcAndDealHealing(sim, target, rankConfig.Heal.Damage(sim), spell.OutcomeHealingCrit)
-		},
-	})
+	paladin.registerCastHeal(rankConfig, SpellMaskHolyLight)
 }
 
 var FlashOfLightRankMap = spellData.FlashOfLight
@@ -63,18 +30,23 @@ var FlashOfLightRankMap = spellData.FlashOfLight
 //
 // Heals a friendly target for a small amount.
 func (paladin *Paladin) registerFlashOfLight(rankConfig shared.SpellData) {
+	paladin.registerCastHeal(rankConfig, SpellMaskFlashOfLight)
+}
+
+// A heal with a cast time that rolls the row's amount.
+func (paladin *Paladin) registerCastHeal(rankConfig shared.SpellData, classMask int64) {
 	spellID := rankConfig.SpellID
 	cost := rankConfig.Cost
 	coefficient := rankConfig.Heal.BonusCoefficient()
 
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: spellID},
+		SpellID:        spellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellHealing,
 		Flags:          core.SpellFlagAPL | core.SpellFlagHelpful,
 		Rank:           rankConfig.Rank,
-		ClassSpellMask: SpellMaskFlashOfLight,
+		ClassSpellMask: classMask,
 
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
@@ -120,7 +92,7 @@ func (paladin *Paladin) registerLayOnHands(rankConfig shared.SpellData) {
 	restoreMetrics := map[*core.Unit]*core.ResourceMetrics{&paladin.Unit: manaMetrics}
 
 	paladin.RegisterSpell(core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: spellID},
+		SpellID:        spellID,
 		SpellSchool:    core.SpellSchoolHoly,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellHealing,

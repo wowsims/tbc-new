@@ -1,7 +1,6 @@
 package paladin
 
 import (
-	"slices"
 	"time"
 
 	"github.com/wowsims/tbc/sim/common/shared"
@@ -415,8 +414,7 @@ func (paladin *Paladin) applyRedoubt() {
 		Outcome:    core.OutcomeLanded,
 		ProcChance: 0.1,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			procAura.Activate(sim)
-			procAura.SetStacks(sim, 5)
+			procAura.ActivateAtMaxStacks(sim)
 		},
 	})
 }
@@ -529,10 +527,7 @@ func (paladin *Paladin) applyReckoning() {
 		Duration:  time.Second * 8,
 		MaxStacks: 4,
 		OnInit: func(aura *core.Aura, sim *core.Simulation) {
-			config := *paladin.AutoAttacks.MHConfig()
-			config.ActionID = config.ActionID.WithTag(20182)
-			config.Flags |= core.SpellFlagPassiveSpell
-			reckoningSpell = paladin.GetOrRegisterSpell(config)
+			reckoningSpell = paladin.RegisterExtraSwing(20182)
 		},
 	})
 
@@ -555,8 +550,7 @@ func (paladin *Paladin) applyReckoning() {
 		ProcChance:         spellData.Reckoning.ProcChanceAt(paladin.Talents.Reckoning),
 		RequireDamageDealt: true,
 		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			procAura.Activate(sim)
-			procAura.SetStacks(sim, 4)
+			procAura.ActivateAtMaxStacks(sim)
 		},
 	})
 }
@@ -660,15 +654,13 @@ func (paladin *Paladin) applyImprovedRetributionAura() {
 
 // Crusade - Increases all damage caused by 1/2/3% against Humanoids, Demons, Undead and Elementals
 func (paladin *Paladin) applyCrusade() {
+	source := core.ActionID{SpellID: spellData.Crusade.ByRank(paladin.Talents.Crusade).SpellID}
 	paladin.Env.RegisterPostFinalizeEffect(func() {
 		multiplier := spellData.Crusade.MultiplierAt(paladin.Talents.Crusade)
-		for _, at := range paladin.AttackTables {
-			if slices.Contains([]proto.MobType{proto.MobType_MobTypeDemon, proto.MobType_MobTypeHumanoid, proto.MobType_MobTypeUndead, proto.MobType_MobTypeElemental}, at.Defender.MobType) {
-				at.DamageDealtMultiplier *= multiplier
-				// The factor also scales the base crit multiplier, before additive crit talents (EV-0038).
-				at.CritMultiplier *= multiplier
-			}
-		}
+		mobTypes := []proto.MobType{proto.MobType_MobTypeDemon, proto.MobType_MobTypeHumanoid, proto.MobType_MobTypeUndead, proto.MobType_MobTypeElemental}
+		paladin.MultiplyDamageVersus(source, multiplier, mobTypes...)
+		// The factor also scales the base crit multiplier, before additive crit talents (EV-0038).
+		paladin.MultiplyCritDamageVersus(source, multiplier, mobTypes...)
 	})
 }
 
@@ -680,17 +672,9 @@ func (paladin *Paladin) applyTwoHandedWeaponSpecialization() {
 		FloatValue: spellData.TwoHandedWeaponSpecialization.FractionAt(paladin.Talents.TwoHandedWeaponSpecialization),
 	})
 
-	if paladin.GetMainHandType() == proto.HandType_HandTypeTwoHand {
-		weaponMod.Activate()
-	}
-
-	paladin.RegisterItemSwapCallback(core.AllMeleeWeaponSlots(), func(sim *core.Simulation, slot proto.ItemSlot) {
-		if paladin.GetMainHandType() == proto.HandType_HandTypeTwoHand {
-			weaponMod.Activate()
-		} else {
-			weaponMod.Deactivate()
-		}
-	})
+	paladin.ActivateModsWhile(core.AllMeleeWeaponSlots(), func() bool {
+		return paladin.GetMainHandType() == proto.HandType_HandTypeTwoHand
+	}, weaponMod)
 }
 
 // Improved Sanctity Aura - Increases the damage caused by all party members within 30 yards of the Paladin with Sanctity Aura active by 1/2%
@@ -731,10 +715,7 @@ func (paladin *Paladin) applyVengeance() {
 		Outcome:          core.OutcomeCrit,
 		ProcChance:       1,
 		CanProcFromProcs: true, // 20049/20056/20057 carry the bit: Seal of Blood crits count.
-		Handler: func(sim *core.Simulation, spell *core.Spell, result *core.SpellResult) {
-			aura.Activate(sim)
-			aura.AddStack(sim)
-		},
+		Handler:          core.ActivateAndStack(aura),
 	})
 }
 

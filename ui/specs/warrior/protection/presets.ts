@@ -1,19 +1,22 @@
 import * as PresetUtils from '@app/preset_utils';
+import * as Consumables from '@features/settings/model/consumables_auto_gen';
 import { ConsumesSpec, HealingModel, Profession, PseudoStat, Race, Spec, Stat } from '@generated/proto/common';
-import { SavedTalents } from '@generated/proto/ui';
 import { ProtectionWarrior_Options as ProtectionWarriorOptions, WarriorShout, WarriorStance } from '@generated/proto/warrior';
 import { Stats } from '@sim/proto/stats';
 import { OtherDefaults as SimUIOtherDefaults } from '@sim/spec_config';
 
+import {
+	ArchimondeEncounter,
+	GorefiendEncounter,
+	HydrossEncounter,
+	KarazhanEncounter,
+	MagtheridonEncounter,
+	MorogrimEncounter,
+	RaidTargetEncounter,
+	tankEncounterBuild,
+} from '../../tank_encounters';
 import * as WarriorPresets from '../shared/presets';
 import GenericApl from './apls/default.apl.json';
-import ArchimondeBuild from './builds/archimonde_encounter_only.build.json';
-import DefaultBuild from './builds/default_encounter_only.build.json';
-import GorefiendBuild from './builds/gorefiend_encounter_only.build.json';
-import HydrossBuild from './builds/hydross_encounter_only.build.json';
-import KarazhanBuild from './builds/karazhan_encounter_only.build.json';
-import MagtheridonBuild from './builds/magtheridon_encounter_only.build.json';
-import MorogrimBuild from './builds/morogrim_encounter_only.build.json';
 import P1BISGear from './gear_sets/p1_bis.gear.json';
 import P2BISGear from './gear_sets/p2_bis.gear.json';
 import P2HydrossGear from './gear_sets/p2_hydross.gear.json';
@@ -66,12 +69,7 @@ export const P1_EP_PRESET = PresetUtils.makePresetEpWeights(
 
 // Default talents. Uses the wowhead calculator format, make the talents on
 // https://wowhead.com/tbc/talent-calc and copy the numbers in the url.
-export const DefaultTalents = {
-	name: 'Default',
-	data: SavedTalents.create({
-		talentsString: '35000301302-03-0055511033001101501351',
-	}),
-};
+export const DefaultTalents = PresetUtils.makePresetTalents('Default', '35000301302-03-0055511033001101501351');
 
 export const DefaultOptions = ProtectionWarriorOptions.create({
 	classOptions: {
@@ -86,16 +84,13 @@ export const DefaultOptions = ProtectionWarriorOptions.create({
 
 export const DefaultConsumables = ConsumesSpec.create({
 	...WarriorPresets.DefaultConsumables,
-	conjuredId: 22105,
-	foodId: 27667,
+	conjuredId: Consumables.MasterHealthstone.id,
+	foodId: Consumables.SpicyCrawdad.id,
 	flaskId: undefined,
-	battleElixirId: 22831,
-	guardianElixirId: 9088,
-	potId: 22849,
-	nightmareSeed: true,
-	scrollStr: true,
-	scrollAgi: true,
-	scrollArm: true,
+	battleElixirId: Consumables.ElixirOfMajorAgility.id,
+	guardianElixirId: Consumables.GiftOfArthas.id,
+	defensivePotId: Consumables.IronshieldPotion.id,
+	extraIds: [Consumables.ScrollOfAgilityV.id, Consumables.ScrollOfStrengthV.id, Consumables.ScrollOfProtectionV.id],
 });
 
 export const OtherDefaults: Partial<SimUIOtherDefaults> = {
@@ -129,18 +124,10 @@ export const P1_PRESET_BUILD = PresetUtils.makePresetBuild('P1', {
 	rotation: ROTATION_DEFAULT,
 });
 
-export const DEFAULT_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Default', Spec.SpecProtectionWarrior, DefaultBuild, { group: 'Encounters' });
-export const MAGTHERIDON_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Magtheridon', Spec.SpecProtectionWarrior, MagtheridonBuild, {
-	group: 'Encounters',
-});
-export const KARAZHAN_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Karazhan (Boss Average)', Spec.SpecProtectionWarrior, KarazhanBuild, {
-	group: 'Encounters',
-});
-export const MOROGRIM_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Morogrim', Spec.SpecProtectionWarrior, MorogrimBuild, { group: 'Encounters' });
-export const HYDROSS_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Hydross', Spec.SpecProtectionWarrior, HydrossBuild, { group: 'Encounters' });
-export const GOREFIEND_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Teron Gorefiend', Spec.SpecProtectionWarrior, GorefiendBuild, {
-	group: 'Encounters',
-});
-export const ARCHIMONDE_PRESET_BUILD = PresetUtils.makePresetBuildFromJSON('Archimonde', Spec.SpecProtectionWarrior, ArchimondeBuild, {
-	group: 'Encounters',
-});
+export const DEFAULT_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionWarrior, RaidTargetEncounter, { group: 'Encounters' });
+export const MAGTHERIDON_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionWarrior, MagtheridonEncounter, { group: 'Encounters' });
+export const KARAZHAN_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionWarrior, KarazhanEncounter, { group: 'Encounters' });
+export const MOROGRIM_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionWarrior, MorogrimEncounter, { group: 'Encounters' });
+export const HYDROSS_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionWarrior, HydrossEncounter, { group: 'Encounters' });
+export const GOREFIEND_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionWarrior, GorefiendEncounter, { group: 'Encounters' });
+export const ARCHIMONDE_PRESET_BUILD = tankEncounterBuild(Spec.SpecProtectionWarrior, ArchimondeEncounter, { group: 'Encounters' });

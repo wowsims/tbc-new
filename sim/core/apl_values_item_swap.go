@@ -7,6 +7,7 @@ import (
 )
 
 type APLValueActiveItemSwapSet struct {
+	APLBoolValue
 	DefaultAPLValueImpl
 	character *Character
 	swapSet   proto.APLActionItemSwap_SwapSet
@@ -18,7 +19,7 @@ func (rot *APLRotation) newValueActiveItemSwapSet(config *proto.APLValueActiveIt
 		return nil
 	}
 
-	character := rot.unit.Env.Raid.GetPlayerFromUnit(rot.unit).GetCharacter()
+	character := rot.character()
 	if !character.ItemSwap.IsEnabled() {
 		if config.SwapSet != proto.APLActionItemSwap_Main {
 			rot.ValidationMessage(proto.LogLevel_Warning, "No swap set configured in Settings.")
@@ -30,9 +31,6 @@ func (rot *APLRotation) newValueActiveItemSwapSet(config *proto.APLValueActiveIt
 		character: character,
 		swapSet:   config.SwapSet,
 	}
-}
-func (value *APLValueActiveItemSwapSet) Type() proto.APLValueType {
-	return proto.APLValueType_ValueTypeBool
 }
 func (value *APLValueActiveItemSwapSet) GetBool(sim *Simulation) bool {
 	return value.character.ItemSwap.swapSet == value.swapSet

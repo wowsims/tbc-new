@@ -9,7 +9,7 @@ var StarfireRankMap = spellData.Starfire.Ranks(6, 8)
 
 func (druid *Druid) registerStarfireSpell(rankConfig shared.SpellData) {
 	spell := druid.RegisterSpell(Humanoid|Moonkin, core.SpellConfig{
-		ActionID:       core.ActionID{SpellID: rankConfig.SpellID},
+		SpellID:        rankConfig.SpellID,
 		SpellSchool:    core.SpellSchoolArcane,
 		DefenseType:    core.DefenseTypeMagic,
 		ProcMask:       core.ProcMaskSpellDamage,
@@ -33,10 +33,7 @@ func (druid *Druid) registerStarfireSpell(rankConfig shared.SpellData) {
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 
-		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {
-			baseDamage := rankConfig.Direct.Damage(sim)
-			spell.CalcAndDealDamage(sim, target, baseDamage, spell.OutcomeMagicHitAndCrit)
-		},
+		ApplyEffects: shared.DealDamage(rankConfig.Direct),
 	})
 
 	druid.Starfire = append(druid.Starfire, spell)
