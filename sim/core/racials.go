@@ -237,14 +237,7 @@ func applyRaceEffects(agent Agent) {
 		character.PseudoStats.BaseDodgeChance += 0.01
 
 	case proto.Race_RaceOrc:
-		// Command (Pet damage +5%)
-		for _, pet := range character.Pets {
-			MakePermanent(pet.GetOrRegisterAura(Aura{
-				Label:    "Command",
-				ActionID: ActionID{SpellID: TernaryInt32(character.Class == proto.Class_ClassWarlock, 20575, 20576)},
-				Duration: NeverExpires,
-			})).AttachMultiplicativePseudoStatBuff(&pet.PseudoStats.DamageDealtMultiplier, 1.05)
-		}
+		applyCommand(character)
 
 		// Blood Fury
 		actionID := ActionID{SpellID: 33697}
@@ -408,6 +401,20 @@ func applyRaceEffects(agent Agent) {
 
 	case proto.Race_RaceUndead:
 		character.stats[stats.ShadowResistance] += 10
+	}
+}
+
+// Command raises the damage of hunter and warlock pets by 5%.
+func applyCommand(character *Character) {
+	if character.Class != proto.Class_ClassHunter && character.Class != proto.Class_ClassWarlock {
+		return
+	}
+	for _, pet := range character.Pets {
+		MakePermanent(pet.GetOrRegisterAura(Aura{
+			Label:    "Command",
+			ActionID: ActionID{SpellID: TernaryInt32(character.Class == proto.Class_ClassWarlock, 20575, 20576)},
+			Duration: NeverExpires,
+		})).AttachMultiplicativePseudoStatBuff(&pet.PseudoStats.DamageDealtMultiplier, 1.05)
 	}
 }
 

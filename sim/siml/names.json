@@ -1403,7 +1403,7 @@
         "wrath_of_air_totem_external": {"spellId": 3738, "tag": -1, "registeredBy": ["elemental_shaman", "enhancement_shaman", "restoration_shaman"]}
       },
       "pet_aura": {
-        "command": {"spellId": 20576, "registeredBy": ["elemental_shaman", "enhancement_shaman", "restoration_shaman"]},
+        "command": {"spellId": 20576, "registeredBy": []},
         "fire_shield": {"spellId": 13376, "registeredBy": ["elemental_shaman", "enhancement_shaman", "restoration_shaman"]},
         "gift_of_the_naaru": {"spellId": 28880, "registeredBy": ["elemental_shaman", "enhancement_shaman", "restoration_shaman"]}
       },
