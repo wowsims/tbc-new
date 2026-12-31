@@ -291,14 +291,14 @@ func newConsumableShield(character *core.Character, consumable core.Consumable, 
 	}
 }
 
-// The damage a rune deals to its user, a hit of its own under tag 1. The row has no defense type, so it always lands and
-// crits at the class base spell crit (EV-0045, EV-0046).
+// The damage a rune deals to its user, a hit of its own under tag 1. The row has no defense type, so it always lands,
+// meets no resistance and crits at the class base spell crit (EV-0045, EV-0046).
 func newConsumableSelfDamage(character *core.Character, consumable core.Consumable, row *spelldata.Spell, damage *spelldata.Effect) func(sim *core.Simulation) {
 	hit := character.RegisterSpell(core.SpellConfig{
 		ItemID: consumable.Id, Tag: 1,
 		SpellSchool:      core.SpellSchool(row.School),
 		ProcMask:         core.ProcMaskEmpty,
-		Flags:            core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell,
+		Flags:            core.SpellFlagNoOnCastComplete | core.SpellFlagPassiveSpell | core.SpellFlagIgnoreResists,
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
 		ApplyEffects: func(sim *core.Simulation, target *core.Unit, spell *core.Spell) {

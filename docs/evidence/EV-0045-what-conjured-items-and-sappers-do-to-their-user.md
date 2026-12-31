@@ -1,14 +1,14 @@
 # EV-0045: What conjured items and sappers do to their user
 
-- Claim: A sapper deals its user less than it deals an enemy, a Dark Rune deals its user Shadow damage that always lands
-  and seldom crits, and Flame Cap and Nightmare Seed are not used again within 180 s.
+- Claim: A sapper deals its user less than it deals an enemy, a Dark Rune deals its user Shadow damage that always lands,
+  meets no resistance and seldom crits, and Flame Cap and Nightmare Seed are not used again within 180 s.
 - Sources: the casts and damage of Goblin Sapper Charge 13241, Super Sapper Charge 30486, Dark Rune 27869, Demonic Rune
   16666, Flame Cap 28714 and Nightmare Seed 28726 in the Warcraft Logs reports listed under Reports, with
   6YwvH2L1rWZAk7Vn left out as a second log of the CYQVt1HAD473Gkgr raid, and an event two reports hold counted once.
-  DwqH2BzLvCcZ6jVM is such a second log of the P3ZDFy8whHjXpzqQ raid from 87784 s on
-- Game build: not recorded (TBC Anniversary, public Warcraft Logs reports; the client build and hotfix are not in the
-  logs)
-- Date: 2026-02-25 to 2026-12-20
+  DwqH2BzLvCcZ6jVM is such a second log of the P3ZDFy8whHjXpzqQ raid from 87784 s on. §Resistance has reports of its own
+- Game build: not recorded (TBC Anniversary, and TBC Classic of 2022 in §Resistance, public Warcraft Logs reports; the
+  client build and hotfix are not in the logs)
+- Date: 2026-02-19 to 2026-12-20, and 2022-06-16 to 2022-08-04 in §Resistance
 - Pull request: #580
 
 Take each item's damage events whose target is the player who caused them, and add absorbed and resisted damage back.
@@ -36,6 +36,25 @@ report.
   1000 Shadow damage to the user as Dark Rune's.
 - Flame Cap and Nightmare Seed: no use follows another within 180 s, the category cooldown the items state, though the
   other conjured items share a category of 120 s.
+
+## Resistance
+
+Count the hits on the user that log a resisted part, in every stored report with a rune's hit on its user, against the
+sappers' hits on their users in the same reports.
+
+| Hit on its user              | Hits | Resisted in part |
+| ---------------------------- | ---: | ---------------: |
+| Dark Rune and Demonic Rune   |  159 |                0 |
+| Sappers, in the same reports |  183 |               45 |
+
+- Runes: their damage meets no resistance, as their spells have no defense type. 151 of the hits are Dark Rune's.
+- Shadow Protection (70 Shadow resistance) was up on 57 of the runes' hits by its last event on the user, 18 users in 9
+  reports. At 70 resistance the sim's roll would resist 26 of them in part.
+- Sappers: their spells have the magic defense type, and the user's Fire resistance takes part of a hit.
+- Reports: 4 of 2026-02-19 to 2026-10-16 (2pvDZmbkQLWhPAcH, C6hAv4gX2pzqjRJF, aMk2cw7bNpLtPRD6, xY8DQrLjcqPNXpT3) and 12
+  TBC Classic raids of 2022-06-16 to 2022-08-04 (6hFYH7mMRdxfkT8X, Ct3ncRQJgd9B4Zxk, GLfwb4xFYXcZRM2N, Gkqxr8LjXpvfyBTM,
+  K7dnwPmQAGztN4xH, QRp8qDBwhXkjv4L6, dNTmnFxGWp7gXDfA, fpKmvJtTz8yh9PcB, nNfVvQRgw9XcZPzB, pwrRx3gbZHnqzK6t,
+  z9cwaTRqd4BAG8pD, zPxvFBq8KwJhNMgt).
 
 ## Reports
 
