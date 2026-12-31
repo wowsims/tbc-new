@@ -121,12 +121,14 @@ func (rogue *Rogue) registerBladeFlurry() {
 		return
 	}
 
+	// The copy is the hit with the first target's armor taken out, even of an Envenom, which pays none. The second target's armor and percent damage
+	// taken then apply (EV-0050).
 	var curDmg float64
 	bfHit := rogue.GetOrRegisterSpell(core.SpellConfig{
 		SpellID:     22482,
 		SpellSchool: core.SpellSchoolPhysical,
 		ProcMask:    core.ProcMaskEmpty, // No proc mask, so it won't proc itself.
-		Flags:       core.SpellFlagIgnoreResists | core.SpellFlagIgnoreModifiers | core.SpellFlagMeleeMetrics | core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete,
+		Flags:       core.SpellFlagIgnoreAttackerModifiers | core.SpellFlagIgnoreTargetFlatPhysical | core.SpellFlagMeleeMetrics | core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete,
 
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,
@@ -151,9 +153,10 @@ func (rogue *Rogue) registerBladeFlurry() {
 				return
 			}
 
-			curDmg = result.Damage
-			bfHit.Cast(sim, rogue.Env.NextActiveTargetUnit(result.Target))
-			bfHit.SpellMetrics[result.Target.UnitIndex].Casts--
+			curDmg = result.Damage / rogue.AttackTables[result.Target.UnitIndex].GetArmorDamageModifier(bfHit)
+			next := rogue.Env.NextActiveTargetUnit(result.Target)
+			bfHit.Cast(sim, next)
+			bfHit.SpellMetrics[next.UnitIndex].Casts--
 		},
 	}).AttachMultiplyAttackSpeed(1.2)
 

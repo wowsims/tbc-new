@@ -94,6 +94,10 @@ entry measures them.
 - **In game Stormstrike, Judgement of Blood, Sweeping Strikes and Ignite never miss and are never avoided**
   (EV-0018). For a physical hit that cannot be dodged, parried or blocked, core reads `SpellFlagNoActiveDefense`,
   which a class sets by hand (Ambush, Overpower).
+- **A copied hit (Sweeping Strikes, Blade Flurry) is the hit with the second target's armor in place of the first's**
+  (EV-0050). The second target's percent damage taken applies, its flat physical damage taken does not
+  (`SpellFlagIgnoreTargetFlatPhysical`), and the attacker's bonuses do not apply again. No target's level takes anything
+  off a copy, a burn or a leech's heal.
 
 ## Cast order
 

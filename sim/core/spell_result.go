@@ -987,6 +987,9 @@ func (result *SpellResult) applyFlatDamageTaken(spell *Spell, attackTable *Attac
 	}
 
 	if spell.SpellSchool.Matches(SpellSchoolPhysical) {
+		if spell.Flags.Matches(SpellFlagIgnoreTargetFlatPhysical) {
+			return
+		}
 		result.Damage += attackTable.Defender.PseudoStats.BonusPhysicalDamageTaken
 	} else {
 		result.Damage += attackTable.Defender.PseudoStats.BonusSpellDamageTaken

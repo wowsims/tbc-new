@@ -161,13 +161,14 @@ func (war *Warrior) registerSweepingStrikes() {
 
 	actionID := core.ActionID{SpellID: 12723}
 
+	// The copy is the hit with the first target's armor taken out. The second target's armor and percent damage taken then apply (EV-0050).
 	var copyDamage float64
 	hitSpell := war.RegisterSpell(core.SpellConfig{
 		ActionID:       actionID,
 		ClassSpellMask: SpellMaskSweepingStrikesHit,
 		SpellSchool:    core.SpellSchoolPhysical,
 		ProcMask:       core.ProcMaskMeleeSpecial,
-		Flags:          core.SpellFlagIgnoreModifiers | core.SpellFlagMeleeMetrics | core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete,
+		Flags:          core.SpellFlagIgnoreAttackerModifiers | core.SpellFlagIgnoreTargetFlatPhysical | core.SpellFlagMeleeMetrics | core.SpellFlagPassiveSpell | core.SpellFlagNoOnCastComplete,
 
 		DamageMultiplier: 1,
 		ThreatMultiplier: 1,

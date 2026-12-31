@@ -393,8 +393,8 @@ func TestShadowstepThreat(t *testing.T) {
 	}
 }
 
-// Blade Flurry (13877) lacks Can Proc From Procs: it copies a white hit, not the hit of a proc.
-func TestBladeFlurryIgnoresProcs(t *testing.T) {
+// A rogue with Blade Flurry up on the first of two targets.
+func newBladeFlurryFight() (*core.Simulation, *Rogue, []*core.Unit) {
 	sim := core.NewSim(&proto.RaidSimRequest{
 		Raid: core.SinglePlayerRaidProto(&proto.Player{
 			Class: proto.Class_ClassRogue, Race: proto.Race_RaceHuman, Spec: DefaultOptions, TalentsString: "-00000000000001",
@@ -405,8 +405,13 @@ func TestBladeFlurryIgnoresProcs(t *testing.T) {
 	}, simsignals.CreateSignals())
 	sim.Reset()
 	rogue := sim.Raid.Parties[0].Players[0].(*Rogue)
-	targets := sim.Encounter.ActiveTargetUnits
 	rogue.BladeFlurryAura.Activate(sim)
+	return sim, rogue, sim.Encounter.ActiveTargetUnits
+}
+
+// Blade Flurry (13877) lacks Can Proc From Procs: it copies a white hit, not the hit of a proc.
+func TestBladeFlurryIgnoresProcs(t *testing.T) {
+	sim, rogue, targets := newBladeFlurryFight()
 	copies := &rogue.GetSpell(core.ActionID{SpellID: 22482}).SpellMetrics[targets[1].UnitIndex].Hits
 
 	swing := rogue.AutoAttacks.MHAuto()
@@ -423,6 +428,43 @@ func TestBladeFlurryIgnoresProcs(t *testing.T) {
 		rogue.OnSpellHitDealt(sim, swing, &core.SpellResult{Target: targets[0], Outcome: core.OutcomeHit, Damage: 100})
 		if got := *copies - before; got != tc.want {
 			t.Errorf("%s: %d copies, want %d", tc.name, got, tc.want)
+		}
+	}
+}
+
+// Blade Flurry's copy pays the second target's armor in place of the first's, also of an Envenom, which paid none. It takes the second's percent damage
+// taken, but no flat one (EV-0050).
+func TestBladeFlurryCopyDamage(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		set  func(second *core.Unit)
+		want float64
+	}{
+		{"nothing more", func(_ *core.Unit) {}, 1},
+		{"4% more damage taken", func(second *core.Unit) {
+			second.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical] *= 1.04
+		}, 1.04},
+		{"42 more damage taken", func(second *core.Unit) { second.PseudoStats.BonusPhysicalDamageTaken += 42 }, 1},
+	} {
+		sim, rogue, targets := newBladeFlurryFight()
+		first, second := targets[0], targets[1]
+		first.AddStatDynamic(sim, stats.Armor, -3000)
+		tc.set(second)
+		copied := rogue.GetSpell(core.ActionID{SpellID: 22482})
+		armor := func(target *core.Unit) float64 {
+			return rogue.AttackTables[target.UnitIndex].GetArmorDamageModifier(copied)
+		}
+		want := 100 / armor(first) * armor(second) * tc.want
+		for name, hit := range map[string]*core.Spell{"white hit": rogue.AutoAttacks.MHAuto(), "Envenom": rogue.Envenom} {
+			metrics := &copied.SpellMetrics[second.UnitIndex]
+			before := metrics.TotalDamage
+			rogue.OnSpellHitDealt(sim, hit, &core.SpellResult{Target: first, Outcome: core.OutcomeHit, Damage: 100})
+			if dealt := metrics.TotalDamage - before; !core.WithinToleranceFloat64(want, dealt, 1e-9) {
+				t.Errorf("second target with %s: %s copied for %.3f, want %.3f", tc.name, name, dealt, want)
+			}
+			if metrics.Casts != 0 || copied.SpellMetrics[first.UnitIndex].Casts != 0 {
+				t.Errorf("%s: the copy counts as %d casts on its target and %d on the first, want 0", name, metrics.Casts, copied.SpellMetrics[first.UnitIndex].Casts)
+			}
 		}
 	}
 }

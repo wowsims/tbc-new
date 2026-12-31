@@ -1331,8 +1331,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-Settings-Human-p1-Rogue-swords-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2493.06209
-  tps: 1239.05186
+  dps: 2509.20276
+  tps: 1247.07377
  }
 }
 dps_results: {
@@ -1352,8 +1352,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-Settings-Human-p1-Rogue-swords-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 818.41722
-  tps: 581.07622
+  dps: 794.32402
+  tps: 563.97006
  }
 }
 dps_results: {
@@ -1373,8 +1373,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-Settings-Human-preraid-Rogue-swords-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2305.09026
-  tps: 1145.62986
+  dps: 2320.14214
+  tps: 1153.11065
  }
 }
 dps_results: {
@@ -1394,8 +1394,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-Settings-Human-preraid-Rogue-swords-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 731.43931
-  tps: 519.32191
+  dps: 709.64511
+  tps: 503.84803
  }
 }
 dps_results: {
@@ -1415,8 +1415,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-Settings-Orc-p1-Rogue-swords-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2514.31074
-  tps: 1249.61244
+  dps: 2530.98164
+  tps: 1257.89787
  }
 }
 dps_results: {
@@ -1436,8 +1436,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-Settings-Orc-p1-Rogue-swords-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 821.03467
-  tps: 582.93461
+  dps: 795.66357
+  tps: 564.92114
  }
 }
 dps_results: {
@@ -1457,8 +1457,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-Settings-Orc-preraid-Rogue-swords-FullBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 2339.37424
-  tps: 1162.669
+  dps: 2355.19919
+  tps: 1170.534
  }
 }
 dps_results: {
@@ -1478,8 +1478,8 @@ dps_results: {
 dps_results: {
  key: "TestRogue-Settings-Orc-preraid-Rogue-swords-NoBuffs-0.0yards-LongMultiTarget"
  value: {
-  dps: 744.03304
-  tps: 528.26346
+  dps: 721.10562
+  tps: 511.98499
  }
 }
 dps_results: {

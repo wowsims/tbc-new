@@ -172,6 +172,7 @@ const (
 	SpellFlagNone                     SpellFlag = 0
 	SpellFlagIgnoreResists            SpellFlag = 1 << iota // skip spell resist/armor
 	SpellFlagIgnoreTargetModifiers                          // skip target damage modifiers
+	SpellFlagIgnoreTargetFlatPhysical                       // The target's flat physical damage taken (Hemorrhage, Gift of Arthas) adds nothing to the spell's hits, though its damage taken multipliers apply: the copied hits of Sweeping Strikes and Blade Flurry (EV-0050).
 	SpellFlagIgnoreAttackerModifiers                        // skip attacker damage modifiers
 	SpellFlagApplyArmorReduction                            // Forces damage reduction from armor to apply, even if it otherwise wouldn't.
 	SpellFlagCannotBeDodged                                 // Ignores dodge in physical hit rolls

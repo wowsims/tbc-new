@@ -8,6 +8,7 @@ import (
 	"github.com/wowsims/tbc/sim/core"
 	"github.com/wowsims/tbc/sim/core/proto"
 	"github.com/wowsims/tbc/sim/core/simsignals"
+	"github.com/wowsims/tbc/sim/core/stats"
 	"github.com/wowsims/tbc/sim/warrior"
 	googleProto "google.golang.org/protobuf/proto"
 )
@@ -257,6 +258,36 @@ func TestSweepingStrikesExtraHit(t *testing.T) {
 		}
 		if used := war.SweepingStrikesAura.GetStacks() < 10; used != tc.want {
 			t.Errorf("%s, %d targets: %d of 10 charges are left", tc.ability, tc.targets, war.SweepingStrikesAura.GetStacks())
+		}
+	}
+}
+
+// The copied hit of Sweeping Strikes pays the second target's armor in place of the first's and takes the second's percent damage taken, but no flat one
+// (EV-0050).
+func TestSweepingStrikesCopyDamage(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		set  func(second *core.Unit)
+		want float64
+	}{
+		{"nothing more", func(_ *core.Unit) {}, 1},
+		{"4% more damage taken", func(second *core.Unit) {
+			second.PseudoStats.SchoolDamageTakenMultiplier[stats.SchoolIndexPhysical] *= 1.04
+		}, 1.04},
+		{"42 more damage taken", func(second *core.Unit) { second.PseudoStats.BonusPhysicalDamageTaken += 42 }, 1},
+	} {
+		sim, war := newTalentsFightOn(2, "-0000000000001", 28429, 28429)
+		first, second := sim.Encounter.ActiveTargetUnits[0], sim.Encounter.ActiveTargetUnits[1]
+		tc.set(second)
+		copied := war.GetSpell(war.SweepingStrikesNormalizedAttack.ActionID.WithTag(0))
+		war.SweepingStrikesAura.Activate(sim)
+		war.SweepingStrikesAura.SetStacks(sim, 10)
+		war.OnSpellHitDealt(sim, war.AutoAttacks.MHAuto(), &core.SpellResult{
+			Target: first, Outcome: core.OutcomeHit, Damage: 100, PostOutcomeDamage: 100, ArmorAndResistanceMultiplier: 0.5,
+		})
+		armor := war.AttackTables[second.UnitIndex].GetArmorDamageModifier(copied)
+		if dealt, want := copied.SpellMetrics[second.UnitIndex].TotalDamage, 200*armor*tc.want; armor >= 1 || !core.WithinToleranceFloat64(want, dealt, 1e-9) {
+			t.Errorf("second target with %s: a copy of %.3f, want %.3f", tc.name, dealt, want)
 		}
 	}
 }
