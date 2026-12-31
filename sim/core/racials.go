@@ -404,12 +404,15 @@ func applyRaceEffects(agent Agent) {
 	}
 }
 
-// Command raises the damage of hunter and warlock pets by 5%.
+// Command raises the damage of hunter and warlock pets by 5%. A guardian is no such pet: an orc's Infernal hits no harder (EV-0051).
 func applyCommand(character *Character) {
 	if character.Class != proto.Class_ClassHunter && character.Class != proto.Class_ClassWarlock {
 		return
 	}
 	for _, pet := range character.Pets {
+		if pet.IsGuardian() {
+			continue
+		}
 		MakePermanent(pet.GetOrRegisterAura(Aura{
 			Label:    "Command",
 			ActionID: ActionID{SpellID: TernaryInt32(character.Class == proto.Class_ClassWarlock, 20575, 20576)},

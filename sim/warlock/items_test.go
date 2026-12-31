@@ -26,8 +26,8 @@ func TestCorruptorRaiment2pcHealsOnlyTheSummonedPet(t *testing.T) {
 	warlock.GetSpell(core.ActionID{SpellID: shadowBoltRank.SpellID}).Cast(sim, warlock.CurrentTarget)
 	core.StepFor(t, sim, 5*time.Second)
 
-	if len(warlock.Pets) != 5 {
-		t.Fatalf("the warlock has %d pets, want 5", len(warlock.Pets))
+	if len(warlock.Pets) != 6 {
+		t.Fatalf("the warlock has %d pets, want 6", len(warlock.Pets))
 	}
 	for _, pet := range warlock.Pets {
 		healing := 0.0

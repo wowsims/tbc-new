@@ -21,6 +21,7 @@ type Warlock struct {
 	DrainLife   *core.Spell
 	Hellfire    *core.Spell
 	Immolate    *core.Spell
+	Inferno     *core.Spell
 	Incinerate  *core.Spell
 	SearingPain *core.Spell
 	ShadowBolt  *core.Spell
@@ -51,12 +52,14 @@ type Warlock struct {
 	ShadowEmbraceAura      *core.Aura
 	DemonicKnowledgeAura   *core.Aura
 	MasterDemonologistAura *core.Aura
+	SoulLinkAura           *core.Aura
 
 	// Pets
 	ActivePet  *WarlockPet
 	Felhunter  *WarlockPet
 	Felguard   *WarlockPet
 	Imp        *WarlockPet
+	Infernal   *InfernalPet
 	Succubus   *WarlockPet
 	Voidwalker *WarlockPet
 
@@ -113,6 +116,7 @@ func (warlock *Warlock) Initialize() {
 	warlock.registerHellfire()
 	warlock.registerImmolate()
 	warlock.registerIncinerate()
+	warlock.registerInferno()
 	warlock.registerLifeTap()
 	warlock.registerShadowBolt()
 	warlock.registerSearingPain()
@@ -164,6 +168,7 @@ func NewWarlock(character *core.Character, options *proto.Player, warlockOptions
 	if !warlock.Options.SacrificeSummon {
 		warlock.registerPets()
 	}
+	warlock.Infernal = warlock.newInfernal()
 
 	warlock.T5_4PC_Multiplier = make(map[int32]map[*core.Spell]float64)
 

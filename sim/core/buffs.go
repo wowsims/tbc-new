@@ -1945,7 +1945,7 @@ func BloodlustAura(character *Character, actionTag int32) *Aura {
 	})
 
 	for _, pet := range character.Pets {
-		if !pet.IsGuardian() {
+		if pet.takesBloodlust {
 			BloodlustAura(&pet.Character, actionTag)
 		}
 	}
@@ -1958,7 +1958,7 @@ func BloodlustAura(character *Character, actionTag int32) *Aura {
 		OnGain: func(aura *Aura, sim *Simulation) {
 			aura.Unit.MultiplyAttackSpeed(sim, 1.3)
 			for _, pet := range character.Pets {
-				if pet.IsEnabled() && !pet.IsGuardian() {
+				if pet.IsEnabled() && pet.takesBloodlust {
 					pet.GetAura(aura.Label).Activate(sim)
 				}
 			}

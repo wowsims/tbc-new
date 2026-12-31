@@ -16365,6 +16365,10 @@ var generatedSpells = []Spell{
 		Effects: []Effect{
 			{ID: 697312, SpellID: 19480, Type: dbcenums.E_APPLY_AREA_AURA_PARTY, Aura: dbcenums.A_MOD_STEALTH_DETECT, BasePoints: 29, DieSides: 1, BaseLevel: 42, PvpMult: 1, RadiusMax: 30, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
 		}},
+	{ID: 19483, Name: "Immolation", Rank: "Rank 1", School: 4, Attr: [17]uint32{0: 0x40050}, SpellLevel: 50, BaseLevel: 50, DurationMs: -1, DefenseType: 1, RefIDs: []int32{20153},
+		Effects: []Effect{
+			{ID: 697458, SpellID: 19483, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_PERIODIC_TRIGGER_SPELL, BasePoints: -1, DieSides: 1, BaseLevel: 50, PvpMult: 1, PeriodMs: 2000, TriggerID: 20153, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
 	{ID: 19485, Name: "Mortal Shots", Rank: "Rank 1", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 70, BaseLevel: 70, NoSpellLevels: true, DurationMs: -1, ClassFlags: core.ClassFlags{Family: 9}, ProcHint: core.ProcHintCrit,
 		Effects: []Effect{
 			{ID: 696507, SpellID: 19485, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_ADD_PCT_MODIFIER, BasePoints: 5, DieSides: 1, BaseLevel: 70, SPCoef: 1, PvpMult: 1, Misc: 15, ClassFlags: core.ClassFlags{Family: 9, Mask: [4]uint32{0: 408065, 1: 1}}, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
@@ -17314,6 +17318,10 @@ var generatedSpells = []Spell{
 	{ID: 20150, Name: "Shield Specialization", Rank: "Rank 3", School: 1, Attr: [17]uint32{0: 0x1d0}, SpellLevel: 1, DurationMs: -1,
 		Effects: []Effect{
 			{ID: 697910, SpellID: 20150, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_SHIELD_BLOCKVALUE_PCT2, BasePoints: 29, DieSides: 1, PvpMult: 1, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{1, 0}},
+		}},
+	{ID: 20153, Name: "Immolation", Rank: "Rank 1", School: 4, Attr: [17]uint32{0: 0x50010, 1: 0x88, 2: 0x20000000}, SpellLevel: 50, BaseLevel: 50, DefenseType: 1,
+		Effects: []Effect{
+			{ID: 697280, SpellID: 20153, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 24, PPL: 0.5, DieSides: 1, BaseLevel: 50, PvpMult: 1, RadiusMax: 8, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
 		}},
 	{ID: 20154, Name: "Seal of Righteousness", Rank: "Rank 1", School: 2, Attr: [17]uint32{0: 0x50000, 3: 0x80000}, SpellLevel: 1, BaseLevel: 1, MaxLevel: 7, DurationMs: 30000, GCDMs: 1500, StartRecoveryCategory: 133, DefenseType: 1, DispelType: 1, PreventionType: 1, ProcChance: 100, ProcFlags: [2]uint32{0: 0x4}, ClassFlags: core.ClassFlags{Family: 10, Mask: [4]uint32{0: 134217728}}, Labels: []int16{1208}, ProcChanceSource: ProcChanceAlways,
 		Effects: []Effect{
@@ -19264,6 +19272,11 @@ var generatedSpells = []Spell{
 	{ID: 22699, Name: "Inferno", School: 4, Attr: [17]uint32{1: 0x88}, SpellLevel: 50, BaseLevel: 50, DefenseType: 1, PreventionType: 1,
 		Effects: []Effect{
 			{ID: 700473, SpellID: 22699, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 199, DieSides: 1, BaseLevel: 50, SPCoef: 1, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
+		}},
+	{ID: 22703, Name: "Inferno Effect", School: 4, Attr: [17]uint32{1: 0x88}, SpellLevel: 50, BaseLevel: 50, DurationMs: 2000, DefenseType: 1, PreventionType: 1,
+		Effects: []Effect{
+			{ID: 699353, SpellID: 22703, Type: dbcenums.E_SCHOOL_DAMAGE, BasePoints: 199, DieSides: 1, BaseLevel: 50, SPCoef: 1, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Target: [2]dbcenums.ImplicitTarget{22, 15}},
+			{ID: 699354, SpellID: 22703, Index: 1, Type: dbcenums.E_APPLY_AURA, Aura: dbcenums.A_MOD_STUN, BaseLevel: 50, SPCoef: 1, PvpMult: 1, RadiusMax: 10, ChainAmp: 1, Mechanic: 12, Target: [2]dbcenums.ImplicitTarget{22, 15}},
 		}},
 	{ID: 22729, Name: "Rejuvenation Potion", School: 1, Attr: [17]uint32{0: 0x28000000}, SpellLevel: 35, CategoryCooldownMs: 60000, Category: 4, DefenseType: 1, ClassFlags: core.ClassFlags{Family: 13}, ProcHint: core.ProcHintHeals,
 		Effects: []Effect{

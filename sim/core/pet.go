@@ -31,6 +31,7 @@ type PetConfig struct {
 	StatInheritance                 PetStatInheritance
 	EnabledOnStart                  bool
 	IsGuardian                      bool
+	TakesBloodlust                  bool // A guardian the owner's Bloodlust reaches too: the warlock's Infernal (EV-0051).
 	IsDynamic                       bool
 	HasDynamicMeleeSpeedInheritance bool
 	HasDynamicCastSpeedInheritance  bool
@@ -46,6 +47,7 @@ type Pet struct {
 	Owner *Character
 
 	isGuardian     bool
+	takesBloodlust bool
 	enabledOnStart bool
 
 	OnPetEnable  OnPetEnable
@@ -121,6 +123,7 @@ func NewPet(config PetConfig) Pet {
 		hasResourceRegenInheritance:     config.HasResourceRegenInheritance,
 		enabledOnStart:                  config.EnabledOnStart,
 		isGuardian:                      config.IsGuardian,
+		takesBloodlust:                  config.TakesBloodlust || !config.IsGuardian,
 	}
 
 	pet.GCD = pet.NewTimer()

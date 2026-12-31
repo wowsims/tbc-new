@@ -12,7 +12,10 @@ type Extra struct {
 }
 
 // The spells the generator adds to the store's roots by hand.
-var ExtraSpells = []Extra{}
+var ExtraSpells = []Extra{
+	{SpellID: 22703, Reason: "Inferno Effect, what the Infernal of Inferno (1122) deals as it lands; the summon names only the creature", Source: "EV-0051"},
+	{SpellID: 19483, Reason: "Immolation, the aura of the Infernal of Inferno (1122); its hit 20153 follows as its trigger", Source: "EV-0051"},
+}
 
 // A spell a server-side handler casts off another, which no effect of the caster states.
 type HandTrigger struct {

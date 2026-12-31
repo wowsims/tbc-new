@@ -135,10 +135,19 @@ func (warlock *Warlock) makePet(
 				}
 				warlock.MasterDemonologistAura.Activate(sim)
 			}
+			if warlock.SoulLinkAura != nil {
+				warlock.SoulLinkAura.Activate(sim)
+			}
 		}
 		pet.OnPetDisable = func(sim *core.Simulation) {
 			if warlock.Talents.DemonicKnowledge > 0 {
 				warlock.DemonicKnowledgeAura.Deactivate(sim)
+			}
+			if warlock.Talents.MasterDemonologist > 0 {
+				warlock.MasterDemonologistAura.Deactivate(sim)
+			}
+			if warlock.SoulLinkAura != nil {
+				warlock.SoulLinkAura.Deactivate(sim)
 			}
 		}
 		warlock.RegisterResetEffect(func(sim *core.Simulation) {
@@ -159,6 +168,19 @@ func (warlock *Warlock) setPetOptions(petAgent core.PetAgent, aaOptions *core.Au
 
 	pet.EnableManaBar()
 	warlock.AddPet(petAgent)
+}
+
+// The demons the talents reach. The Infernal takes none of them (EV-0051).
+func (warlock *Warlock) demons() []*core.Pet {
+	return core.FilterSlice(warlock.Pets, func(pet *core.Pet) bool { return !pet.IsGuardian() })
+}
+
+// Dismisses the demon out, and with it what it gives the warlock.
+func (warlock *Warlock) dismissDemon(sim *core.Simulation) {
+	if demon := warlock.ActivePet; demon != nil {
+		warlock.ActivePet = nil
+		demon.Disable(sim)
+	}
 }
 
 func (warlock *Warlock) registerPets() {

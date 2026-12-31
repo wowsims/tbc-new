@@ -287,7 +287,7 @@ func (warlock *Warlock) applyFelIntellect() {
 	}
 
 	warlock.MultiplyStat(stats.Mana, 1.0+(0.01)*float64(warlock.Talents.FelIntellect))
-	for _, pet := range warlock.Pets {
+	for _, pet := range warlock.demons() {
 		pet.MultiplyStat(stats.Mana, 1+(0.05)*float64(warlock.Talents.FelIntellect))
 	}
 
@@ -312,7 +312,7 @@ func (warlock *Warlock) applyFelStamina() {
 	}
 
 	warlock.MultiplyStat(stats.Health, spellData.FelStamina.Effect(shared.A_MOD_INCREASE_HEALTH_PERCENT, 0).MultiplierAt(warlock.Talents.FelStamina))
-	for _, pet := range warlock.Pets {
+	for _, pet := range warlock.demons() {
 		pet.MultiplyStat(stats.Health, 1+(0.05)*float64(warlock.Talents.FelStamina))
 	}
 
@@ -323,7 +323,7 @@ func (warlock *Warlock) applyUnholyPower() {
 		return
 	}
 
-	for _, pet := range warlock.Pets {
+	for _, pet := range warlock.demons() {
 		if pet != &warlock.Imp.Pet {
 			pet.PseudoStats.SchoolDamageDealtMultiplier[stats.SchoolIndexPhysical] *= spellData.UnholyPower.MultiplierAt(warlock.Talents.UnholyPower)
 		}
@@ -409,16 +409,19 @@ func (warlock *Warlock) applyMasterDemonologist() {
 }
 
 func (warlock *Warlock) applySoulLink() {
-	// It ends with the demon.
 	if !warlock.Talents.SoulLink || warlock.ActivePet == nil {
 		return
 	}
 
-	// TODO Add if/while pet is alive
-	warlock.PseudoStats.DamageTakenMultiplier *= 0.80
-	warlock.PseudoStats.DamageDealtMultiplier *= 1.05
+	// It ends with the demon.
+	warlock.SoulLinkAura = warlock.RegisterAura(core.Aura{
+		Label:    "Soul Link",
+		ActionID: core.ActionID{SpellID: 25228},
+		Duration: core.NeverExpires,
+	}).AttachMultiplicativePseudoStatBuff(&warlock.PseudoStats.DamageTakenMultiplier, 0.80).
+		AttachMultiplicativePseudoStatBuff(&warlock.PseudoStats.DamageDealtMultiplier, 1.05)
 
-	for _, pet := range warlock.Pets {
+	for _, pet := range warlock.demons() {
 		pet.PseudoStats.DamageDealtMultiplier *= 1.05
 	}
 }
@@ -452,7 +455,7 @@ func (warlock *Warlock) applyDemonicTactics() {
 	warlock.AddStat(stats.PhysicalCritPercent, points)
 	warlock.AddStat(stats.RangedCritPercent, points)
 
-	for _, pet := range warlock.Pets {
+	for _, pet := range warlock.demons() {
 		pet.AddStat(stats.SpellCritPercent, points)
 		pet.AddStat(stats.PhysicalCritPercent, points)
 		pet.AddStat(stats.RangedCritPercent, points)
@@ -502,7 +505,7 @@ func (warlock *Warlock) applyBane() {
 }
 
 func (warlock *Warlock) applyImprovedFirebolt() {
-	if warlock.Talents.ImprovedFirebolt == 0 {
+	if warlock.Talents.ImprovedFirebolt == 0 || warlock.Options.SacrificeSummon {
 		return
 	}
 
@@ -519,7 +522,7 @@ func (warlock *Warlock) applyImprovedFirebolt() {
 }
 
 func (warlock *Warlock) applyImprovedLashOfPain() {
-	if warlock.Talents.ImprovedLashOfPain == 0 {
+	if warlock.Talents.ImprovedLashOfPain == 0 || warlock.Options.SacrificeSummon {
 		return
 	}
 
